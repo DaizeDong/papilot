@@ -60,7 +60,7 @@ export function FocusApp() {
   const [token, setToken] = useState('');
   const [projects, setProjects] = useState<Project[]>([]);
   const [runtimes, setRuntimes] = useState<Record<string, Runtime>>({});
-  const [projectId, setProjectId] = useState(read('papilot:focus:project') || '');
+  const [projectId, setProjectId] = useState(new URLSearchParams(location.search).get('project') || read('papilot:focus:project') || '');
   const [main, setMain] = useState('');
   const [paras, setParas] = useState<Paragraph[]>([]);
   const [files, setFiles] = useState<Map<string, string>>(new Map());
