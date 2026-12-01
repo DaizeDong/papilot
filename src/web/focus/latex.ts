@@ -99,10 +99,11 @@ export function documentParagraphs(main: string, files: Map<string, string>, mac
     while (next < own.length && own[next].line <= i + 1) out.push(own[next++]);
     const file = join(dir, withTex(m[1].trim())), inner = files.get(file);
     if (inner === undefined) continue;
-    out.push(...paragraphs(file, inner, macros, { section: out.length ? out[out.length - 1].section : '' }));
+    out.push(...paragraphs(file, inner, macros, { section: out.length ? out[out.length - 1].section : 'Opening' }));
   }
   out.push(...own.slice(next));
-  return out.map((p, index) => ({ ...p, index: index + 1 }));
+  // A reference list is not prose to review.
+  return out.filter(p => !/^(references|bibliography)$/i.test(p.section)).map((p, index) => ({ ...p, index: index + 1 }));
 }
 
 const plainTitle = (title: string, macros: Record<string, string>) =>

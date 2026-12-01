@@ -78,3 +78,6 @@ html, body { margin: 0; }
 @keyframes fx-spin { to { transform: rotate(360deg); } }
 .fx-row:has(.fx-review) { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 .focus-return { position: fixed; left: 12px; bottom: 12px; z-index: 9999; padding: 5px 12px; border-radius: 999px; background: #0b6aa8; color: #fff; font: 13px system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 6px rgb(0 0 0 / .2); }
+.fx-banner { position: sticky; top: 8px; z-index: 20; box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
+.fx-toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: min(420px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 13px; box-shadow: 0 6px 20px rgb(0 0 0 / .2); }
+.fx .fx-status { border-radius: 999px; background: var(--accent-soft); border-color: transparent; color: var(--accent); font-size: 13px; }

@@ -63,6 +63,10 @@ export function FocusApp() {
   const [busy, setBusy] = useState<Record<string, string>>({});
   const [tasks, setTasks] = useState<Record<string, TaskLite>>({});
   const [banner, setBanner] = useState(''), [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState(''); const toastTimer = useRef<number>(0);
+  // Every action answers where the author is looking, not only at the top.
+  const say = (message: string) => { setToast(message); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 6000); };
+  const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   const stateRef = useRef(state); stateRef.current = state;
   const saveTimer = useRef<number>(0);
 
@@ -146,7 +150,7 @@ export function FocusApp() {
   // compiles it, and the author reviews and applies it with Papilot's review.
   const run = async (p: Paragraph, label: string, work: () => Promise<unknown>) => {
     setBusy(b => ({ ...b, [p.key]: label }));
-    try { await work(); } catch (error) { setBanner(`第 ${p.index} 段:` + (error as Error).message); }
+    try { await work(); } catch (error) { const message = `第 ${p.index} 段:` + (error as Error).message; setBanner(message); say(message); }
     setBusy(b => { const { [p.key]: _, ...rest } = b; return rest; });
   };
   const startTask = (p: Paragraph, text: string) => run(p, '创建任务…', async () => {
@@ -154,9 +158,10 @@ export function FocusApp() {
     await api('/api/tasks', { id, projectId, document: main, title: `¶${p.index} ${[...(text || '按问题改写')].slice(0, 40).join('')}`,
       instructions: TASK_RULES(p, text, stateRef.current.summaries[p.key]), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
     patchNote(p.key, { taskId: id, text, proposal: undefined });
+    say(`已交给 ${AGENT_NAMES[choice.agent] || choice.agent}:第 ${p.index} 段正在改写,进度显示在这一段下方`); reveal(p.key);
   });
   const followTask = (p: Paragraph, text: string) => run(p, '发送中…', async () => {
-    const id = stateRef.current.notes[p.key]?.taskId; if (id) await api(`/api/tasks/${id}/messages`, { text });
+    const id = stateRef.current.notes[p.key]?.taskId; if (id) { await api(`/api/tasks/${id}/messages`, { text }); say(`第 ${p.index} 段:要求已发给 agent,它会接着改`); }
   });
   const dropTask = (p: Paragraph) => run(p, '放弃中…', async () => {
     const id = stateRef.current.notes[p.key]?.taskId;
@@ -173,6 +178,7 @@ export function FocusApp() {
     const s = stateRef.current, { [p.key]: old, ...notes } = s.notes, { [p.key]: sum, ...summaries } = s.summaries;
     if (next) persist({ notes: { ...notes, [next.key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [next.key]: { ...sum, stale: true } } : summaries });
     await loadPaper();
+    say(`第 ${p.index} 段的改动已写入稿子,正在重新编译`);
   });
 
   // Open a local LaTeX folder in place (edits land in its own Git history).
@@ -207,6 +213,8 @@ export function FocusApp() {
   });
   const missing = paras.filter(p => !state.summaries[p.key] || state.summaries[p.key].stale).length;
   const project = projects.find(p => p.id === projectId);
+  const linked = paras.flatMap(p => { const id = state.notes[p.key]?.taskId, t = id ? tasks[id] : undefined; return t ? [{ p, t }] : []; });
+  const working = linked.filter(x => RUNNING.has(x.t.status)), waiting = linked.filter(x => x.t.status === 'reviewing' || x.t.status === 'waiting_input' || x.t.status === 'failed');
 
   return <div className="fx">
     <header className="fx-head">
@@ -229,6 +237,9 @@ export function FocusApp() {
           <option value="">默认强度</option>{models.find(m => m.id === choice.model)!.efforts!.map(e => <option key={e} value={e}>{e}</option>)}
         </select>}
         <button type="button" className="fx-primary" disabled={!paras.length || Boolean(busy.summary)} onClick={() => void summarize()}>{busy.summary ? `生成梗概 ${busy.summary}` : missing ? '生成中文梗概' : '梗概已齐'}</button>
+        {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
+          {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
+        </button>}
         <a className="fx-link" href="/?classic=1">经典界面</a>
       </div>
     </header>
@@ -259,6 +270,7 @@ export function FocusApp() {
         })}
       </main>
     </div>
+    {toast && <div className="fx-toast" role="status">{toast}</div>}
   </div>;
 }
 
