@@ -47,7 +47,9 @@ const HEADING = /^\s*\\(section|subsection|subsubsection)\*?\{((?:[^{}]|\{[^{}]*
 /** Body paragraphs from the abstract to the appendix, in reading order. */
 export function paragraphs(file: string, text: string, macros: Record<string, string>): Paragraph[] {
   const lines = text.split(/\r?\n/);
-  const start = lines.findIndex(line => /\\begin\{abstract\}/.test(line));
+  // From the abstract, or from \begin{document} in a paper or post without one.
+  let start = lines.findIndex(line => /\\begin\{abstract\}/.test(line));
+  if (start < 0) start = lines.findIndex(line => /\\begin\{document\}/.test(line)) + 1;
   let end = lines.findIndex(line => /^\s*\\appendix\b/.test(line));
   if (end < 0) end = lines.findIndex(line => /\\end\{document\}/.test(line));
   if (end < 0) end = lines.length;
