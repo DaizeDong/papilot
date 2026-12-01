@@ -1,7 +1,7 @@
 import 'katex/dist/katex.min.css';
 import './focus.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadSources, paragraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
+import { loadSources, paragraphs, documentParagraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -33,6 +33,8 @@ interface Choice { agent: string; model: string; effort: string }
 const AGENT_NAMES: Record<string, string> = { claude: 'Claude', codex: 'Codex', papilot: 'Papilot Writer', cursor: 'Cursor', copilot: 'Copilot', grok: 'Grok', antigravity: 'Antigravity', kimi: 'Kimi', glm: 'GLM', deepseek: 'DeepSeek', qwen: 'Qwen', opencode: 'OpenCode', pi: 'Pi' };
 // Review text quotes LaTeX now and then; show it as words.
 const tidy = (s: string) => s.replace(/\\([%$&_#])/g, '$1').replace(/~/g, ' ');
+// After an edit, a paragraph is found again by where it starts.
+const nearest = (list: Paragraph[], line: number) => list.reduce<Paragraph | undefined>((best, x) => !best || Math.abs(x.line - line) < Math.abs(best.line - line) ? x : best, undefined);
 const STATUS: Record<string, string> = { '': '未处理', todo: '待改', agree: '同意建议', done: '已改好' };
 const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* a convenience only */ } };
@@ -95,7 +97,7 @@ export function FocusApp() {
       const manuscript = await api<{ document?: string }>(`/api/projects/${projectId}/manuscript`);
       const doc = manuscript.document || 'main.tex';
       const sources = await loadSources(doc, file => api(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(file)}`));
-      setMain(doc); setMacros(sources.macros); setLabels(sources.labels); setParas(paragraphs(doc, sources.files.get(doc) || '', sources.macros));
+      setMain(doc); setMacros(sources.macros); setLabels(sources.labels); setParas(documentParagraphs(doc, sources.files, sources.macros));
       setState(await api<FocusState>(`/api/focus/${projectId}/state`));
     } catch (error) { setBanner('读取论文失败:' + (error as Error).message); }
     setLoading(false);
@@ -167,7 +169,7 @@ export function FocusApp() {
     await api(`/api/tasks/${id}/archive`, { archived: true, finished: true }).catch(() => undefined);
     // The note and summary follow the paragraph to its new text, found by its place.
     const source = await api<{ text: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(p.file)}`);
-    const next = paragraphs(p.file, source.text, macros).find(x => x.index === p.index);
+    const next = nearest(paragraphs(p.file, source.text, macros, p.file === main ? undefined : { section: p.section }), p.line);
     const s = stateRef.current, { [p.key]: old, ...notes } = s.notes, { [p.key]: sum, ...summaries } = s.summaries;
     if (next) persist({ notes: { ...notes, [next.key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [next.key]: { ...sum, stale: true } } : summaries });
     await loadPaper();
@@ -313,7 +315,7 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
         const theirs = await api<{ text: string }>(`/api/tasks/${task.id}/source?file=${encodeURIComponent(p.file)}`);
         const at = mine.text.indexOf(p.src), before = mine.text.slice(0, at), after = mine.text.slice(at + p.src.length);
         if (at >= 0 && theirs.text.startsWith(before) && theirs.text.endsWith(after)) { if (!stop) setRevised({ text: theirs.text.slice(before.length, theirs.text.length - after.length).trim(), elsewhere: false }); }
-        else { const next = paragraphs(p.file, theirs.text, macros).find(x => x.index === p.index); if (!stop) setRevised({ text: next?.src || '', elsewhere: true }); }
+        else { const next = nearest(paragraphs(p.file, theirs.text, macros, /\\begin\{document\}/.test(theirs.text) ? undefined : { section: p.section }), p.line); if (!stop) setRevised({ text: next?.src || '', elsewhere: true }); }
       } catch { if (!stop) setRevised(null); }
     })();
     return () => { stop = true; };

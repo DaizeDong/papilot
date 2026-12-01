@@ -45,16 +45,17 @@ const FLOAT = /^\s*\\begin\{(figure|table|algorithm|wrapfigure|tabular|equation|
 const HEADING = /^\s*\\(section|subsection|subsubsection)\*?\{((?:[^{}]|\{[^{}]*\})*)\}\s*(\\label\{[^}]*\}\s*)?/;
 
 /** Body paragraphs from the abstract to the appendix, in reading order. */
-export function paragraphs(file: string, text: string, macros: Record<string, string>): Paragraph[] {
+export function paragraphs(file: string, text: string, macros: Record<string, string>, included?: { section: string }): Paragraph[] {
   const lines = text.split(/\r?\n/);
-  // From the abstract, or from \begin{document} in a paper or post without one.
-  let start = lines.findIndex(line => /\\begin\{abstract\}/.test(line));
+  // From the abstract, or from \begin{document} in a paper or post without
+  // one; a file input into the body is read whole.
+  let start = included ? 0 : lines.findIndex(line => /\\begin\{abstract\}/.test(line));
   if (start < 0) start = lines.findIndex(line => /\\begin\{document\}/.test(line)) + 1;
   let end = lines.findIndex(line => /^\s*\\appendix\b/.test(line));
   if (end < 0) end = lines.findIndex(line => /\\end\{document\}/.test(line));
   if (end < 0) end = lines.length;
   const out: Paragraph[] = [];
-  let section = 'Abstract', subsection = '', float: string | null = null, block: string[] = [], blockLine = 0;
+  let section = included ? included.section : 'Abstract', subsection = '', float: string | null = null, block: string[] = [], blockLine = 0;
   const flush = () => {
     let src = block.join('\n');
     block = [];
@@ -81,6 +82,27 @@ export function paragraphs(file: string, text: string, macros: Record<string, st
   }
   if (block.length) flush();
   return out;
+}
+
+/** The paper's paragraphs in reading order: the main file's, with every file
+ *  input in its body (not its preamble) read in place. */
+export function documentParagraphs(main: string, files: Map<string, string>, macros: Record<string, string>): Paragraph[] {
+  const text = files.get(main) || '', lines = text.split(/\r?\n/);
+  const bodyStart = lines.findIndex(line => /\\begin\{document\}/.test(line));
+  const dir = main.includes('/') ? main.slice(0, main.lastIndexOf('/')) : '';
+  const own = paragraphs(main, text, macros);
+  const out: Paragraph[] = [];
+  let next = 0;
+  for (let i = Math.max(0, bodyStart); i < lines.length; i++) {
+    const m = /^[^%]*\\(?:input|include)\{([^}]+)\}/.exec(lines[i]);
+    if (!m) continue;
+    while (next < own.length && own[next].line <= i + 1) out.push(own[next++]);
+    const file = join(dir, withTex(m[1].trim())), inner = files.get(file);
+    if (inner === undefined) continue;
+    out.push(...paragraphs(file, inner, macros, { section: out.length ? out[out.length - 1].section : '' }));
+  }
+  out.push(...own.slice(next));
+  return out.map((p, index) => ({ ...p, index: index + 1 }));
 }
 
 const plainTitle = (title: string, macros: Record<string, string>) =>
