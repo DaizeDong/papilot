@@ -1,7 +1,7 @@
 import 'katex/dist/katex.min.css';
 import './focus.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadSources, paragraphs, renderLatex, wordDiff, parseJson, hashText, type Paragraph } from './latex.ts';
+import { loadSources, paragraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -10,7 +10,21 @@ import { loadSources, paragraphs, renderLatex, wordDiff, parseJson, hashText, ty
 
 interface Summary { summary: string; role: string; issues: string[]; fix: string; stale?: boolean }
 interface Proposal { latex: string; why: string; at: number }
-interface Note { text: string; status: string; proposal?: Proposal; history?: { note: string; latex: string }[] }
+interface Note { text: string; status: string; proposal?: Proposal; history?: { note: string; latex: string }[]; taskId?: string }
+/** The fields of a Papilot task the focus view follows. */
+interface TaskLite { id: string; name: string; projectId: string; title: string; status: string; deferred?: boolean; error?: string | null; archived?: boolean }
+const RUNNING = new Set(['preparing', 'queued', 'running', 'building']);
+const TASK_STATUS: Record<string, string> = { preparing: '准备工作区', queued: '排队中', running: 'agent 正在改', building: '编译中', reviewing: '改完了,等你审阅', waiting_input: 'agent 有问题要问你', interrupted: '已暂停', failed: '失败了', uncertain: '状态不明', idle: '空闲' };
+const TASK_RULES = (p: Paragraph, note: string, sum?: Summary) => `Revise one paragraph of this paper, in ${p.file}, starting at line ${p.line}. It is quoted below. Change only this paragraph; leave every other line of every file as it is.
+Follow the author's note first. Keep every number, macro (such as \\HeldAncAll), citation, reference and label as LaTeX unless the note says otherwise. Write concise, forceful, human academic prose, not a report: lead with the claim, then the evidence, and interpret numbers. Sentence case in body text; proper nouns in their official form. No em dashes, no hedging, no defensive phrasing. Use the rest of the paper for context and keep terms consistent with it.
+In your final reply, say in one or two Chinese sentences what you changed and why.
+
+Author's note: ${note || 'none; fix the problems found'}
+Problems found: ${sum?.issues.join('; ') || 'none'}
+Suggested direction: ${sum?.fix || 'none'}
+
+Paragraph:
+${p.src}`;
 interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note> }
 interface Project { id: string; name: string; path: string }
 interface Runtime { connected?: boolean; authenticated?: boolean; account?: string; models?: { id: string; name: string; isDefault?: boolean; efforts?: string[] }[] }
@@ -31,9 +45,6 @@ const SUMMARY_RULES = `You help a PhD student understand and revise his own ML p
 - "fix": one Chinese sentence with the single most useful revision direction, or "" if the paragraph is fine.
 Return only a JSON array, no prose. Do not use tools.`;
 
-const REWRITE_RULES = `You revise one paragraph of an ML research paper, given as LaTeX source.
-Keep every number, macro (such as \\HeldAncAll), citation command, reference and label exactly as LaTeX, unless the author's note says otherwise. Write concise, forceful, human academic prose, not a report: lead with the claim, then the evidence, and interpret numbers. Sentence case in body text; proper nouns in their official form. No em dashes, no hedging, no defensive phrasing. Change only what the note and the listed problems call for.
-Return only JSON: {"latex": "<the revised paragraph as LaTeX source>", "why": "<one or two Chinese sentences on what changed and why>"}. Do not use tools.`;
 
 export function FocusApp() {
   const [token, setToken] = useState('');
@@ -48,6 +59,7 @@ export function FocusApp() {
   const [choice, setChoice] = useState<Choice>(() => { try { return JSON.parse(read('papilot:focus:agent') || ''); } catch { return { agent: 'claude', model: '', effort: '' }; } });
   const [query, setQuery] = useState(''), [onlyIssues, setOnlyIssues] = useState(false), [onlyNotes, setOnlyNotes] = useState(false);
   const [busy, setBusy] = useState<Record<string, string>>({});
+  const [tasks, setTasks] = useState<Record<string, TaskLite>>({});
   const [banner, setBanner] = useState(''), [loading, setLoading] = useState(true);
   const stateRef = useRef(state); stateRef.current = state;
   const saveTimer = useRef<number>(0);
@@ -67,10 +79,11 @@ export function FocusApp() {
         const s = await (await fetch('/api/state', { cache: 'no-store' })).json();
         if (stop) return;
         setToken(s.csrf); setProjects(s.projects || []); setRuntimes(s.runtimes || {});
+        setTasks(Object.fromEntries((s.tasks || []).map((t: TaskLite) => [t.id, t])));
         setProjectId(current => current && (s.projects || []).some((p: Project) => p.id === current) ? current : s.projects?.[0]?.id || '');
       } catch { /* the server is restarting */ }
     };
-    void poll(); const timer = window.setInterval(poll, 15000);
+    void poll(); const timer = window.setInterval(poll, 3000);
     return () => { stop = true; window.clearInterval(timer); };
   }, []);
 
@@ -126,38 +139,60 @@ export function FocusApp() {
     setBusy(b => { const { summary, ...rest } = b; return rest; });
   };
 
-  const rewrite = async (p: Paragraph, follow?: string) => {
-    const note = state.notes[p.key] || { text: '', status: '' }, sum = state.summaries[p.key];
-    setBusy(b => ({ ...b, [p.key]: '改写中…' }));
-    try {
-      const previous = follow && note.proposal ? `\n\nYour previous version:\n${note.proposal.latex}\n\nThe author's follow-up: ${follow}` : '';
-      const prompt = `Section: ${p.section}${p.subsection ? ' / ' + p.subsection : ''}\nParagraph (LaTeX):\n${p.src}\n\nProblems found: ${sum?.issues.join('; ') || 'none'}\nSuggested direction: ${sum?.fix || 'none'}\nAuthor's note (follow it first): ${note.text || 'none; fix the problems found'}${previous}`;
-      const raw = parseJson<Record<string, unknown>>((await ask(REWRITE_RULES, prompt)).reply);
-      const latex = [raw.latex, raw.revised, raw.paragraph, raw.text].find(v => typeof v === 'string' && v.trim()) as string | undefined;
-      const out = { latex: latex || '', why: String(raw.why ?? raw.explanation ?? raw.reason ?? '') };
-      if (!out.latex.trim()) throw new Error('改写为空:' + JSON.stringify(raw).slice(0, 120));
-      patchNote(p.key, { proposal: { latex: out.latex.trim(), why: out.why || '', at: Date.now() }, history: [...(note.history || []), ...(follow ? [{ note: follow, latex: note.proposal?.latex || '' }] : [])] });
-    } catch (error) { setBanner(`第 ${p.index} 段改写失败:` + (error as Error).message); }
+  // Rewrites run as ordinary Papilot tasks: the agent edits a copy of the
+  // paper in its own Git worktree with the whole paper as context, Papilot
+  // compiles it, and the author reviews and applies it with Papilot's review.
+  const run = async (p: Paragraph, label: string, work: () => Promise<unknown>) => {
+    setBusy(b => ({ ...b, [p.key]: label }));
+    try { await work(); } catch (error) { setBanner(`第 ${p.index} 段:` + (error as Error).message); }
     setBusy(b => { const { [p.key]: _, ...rest } = b; return rest; });
   };
+  const startTask = (p: Paragraph, text: string) => run(p, '创建任务…', async () => {
+    const id = crypto.randomUUID();
+    await api('/api/tasks', { id, projectId, document: main, title: `¶${p.index} ${[...(text || '按问题改写')].slice(0, 40).join('')}`,
+      instructions: TASK_RULES(p, text, stateRef.current.summaries[p.key]), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
+    patchNote(p.key, { taskId: id, text, proposal: undefined });
+  });
+  const followTask = (p: Paragraph, text: string) => run(p, '发送中…', async () => {
+    const id = stateRef.current.notes[p.key]?.taskId; if (id) await api(`/api/tasks/${id}/messages`, { text });
+  });
+  const dropTask = (p: Paragraph) => run(p, '放弃中…', async () => {
+    const id = stateRef.current.notes[p.key]?.taskId;
+    if (id) await api(`/api/tasks/${id}/archive`, { archived: true }).catch(() => undefined);
+    patchNote(p.key, { taskId: undefined });
+  });
+  const applyTask = (p: Paragraph) => run(p, '写入稿子…', async () => {
+    const id = stateRef.current.notes[p.key]?.taskId; if (!id) return;
+    await api(`/api/tasks/${id}/apply`, { mode: 'workspace' });
+    await api(`/api/tasks/${id}/archive`, { archived: true, finished: true }).catch(() => undefined);
+    // The note and summary follow the paragraph to its new text, found by its place.
+    const source = await api<{ text: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(p.file)}`);
+    const next = paragraphs(p.file, source.text, macros).find(x => x.index === p.index);
+    const s = stateRef.current, { [p.key]: old, ...notes } = s.notes, { [p.key]: sum, ...summaries } = s.summaries;
+    if (next) persist({ notes: { ...notes, [next.key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [next.key]: { ...sum, stale: true } } : summaries });
+    await loadPaper();
+  });
 
-  const accept = async (p: Paragraph) => {
-    const note = state.notes[p.key]; if (!note?.proposal) return;
-    setBusy(b => ({ ...b, [p.key]: '写入源文件…' }));
+  // Open a local LaTeX folder in place (edits land in its own Git history).
+  // Imports from Overleaf, arXiv or a ZIP stay in the classic view.
+  const addPaper = async () => {
     try {
-      const source = await api<{ text: string; revision: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(p.file)}`);
-      const parts = source.text.split(p.src);
-      if (parts.length !== 2) throw new Error(parts.length < 2 ? '源文件里这段已经变了,请刷新后再试' : '源文件里有重复的同一段,无法定位');
-      const text = parts.join(note.proposal.latex);
-      await api(`/api/projects/${projectId}/manuscript/source`, { id: crypto.randomUUID(), file: p.file, text, revision: source.revision });
-      // The note and summary follow the paragraph to its new text.
-      const s = stateRef.current, key = hashText(note.proposal.latex);
-      const { [p.key]: old, ...notes } = s.notes, { [p.key]: sum, ...summaries } = s.summaries;
-      persist({ notes: { ...notes, [key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [key]: { ...sum, stale: true } } : summaries });
-      void api(`/api/projects/${projectId}/manuscript`, {}).catch(() => undefined);
-      await loadPaper();
-    } catch (error) { setBanner(`第 ${p.index} 段写入失败:` + (error as Error).message); }
-    setBusy(b => { const { [p.key]: _, ...rest } = b; return rest; });
+      const picked = await api<{ path?: string | null; unavailable?: true }>('/api/folders/choose', { title: '选择论文所在文件夹' });
+      let folder = picked.path || '';
+      if (picked.unavailable) folder = window.prompt('论文文件夹的完整路径') || '';
+      if (!folder) return;
+      let opened = await api<{ project?: Project; candidates?: string[] }>('/api/projects/open', { path: folder });
+      if (!opened.project && opened.candidates?.length) {
+        const main = opened.candidates.length === 1 ? opened.candidates[0]
+          : window.prompt('选择主文件(输入其中一个):\n' + opened.candidates.join('\n'), opened.candidates[0]) || '';
+        if (!main) return;
+        opened = await api('/api/projects/open', { path: folder, main });
+      }
+      if (opened.project) {
+        const s = await (await fetch('/api/state', { cache: 'no-store' })).json();
+        setProjects(s.projects || []); setProjectId(opened.project.id);
+      }
+    } catch (error) { setBanner('添加论文失败:' + (error as Error).message); }
   };
 
   const sections = useMemo(() => [...new Set(paras.map(p => p.section))], [paras]);
@@ -179,6 +214,7 @@ export function FocusApp() {
       </div>
       <div className="fx-controls">
         <select aria-label="论文" value={projectId} onChange={e => setProjectId(e.target.value)}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <button type="button" onClick={() => void addPaper()}>添加论文</button>
         <select aria-label="Agent" value={choice.agent} onChange={e => pick({ agent: e.target.value, model: '', effort: '' })}>
           {agents.map(([id, r]) => <option key={id} value={id}>{AGENT_NAMES[id]}{r.account && id === 'papilot' ? ` · ${r.account}` : ''}</option>)}
           {!agents.some(([id]) => id === choice.agent) && <option value={choice.agent}>{AGENT_NAMES[choice.agent] || choice.agent}(未连接)</option>}
@@ -214,8 +250,9 @@ export function FocusApp() {
           return <div key={p.key}>
             {first && <h2 className="fx-sec" id={`fx-${sections.indexOf(p.section)}`}>{p.section}</h2>}
             <Row p={p} macros={macros} labels={labels} sum={state.summaries[p.key]} note={state.notes[p.key]} busy={busy[p.key]}
-              onNote={patch => patchNote(p.key, patch)} onRewrite={follow => void rewrite(p, follow)} onAccept={() => void accept(p)}
-              onDiscard={() => patchNote(p.key, { proposal: undefined })} onSummarize={() => void summarize([p])}/>
+              task={state.notes[p.key]?.taskId ? tasks[state.notes[p.key]!.taskId!] : undefined} projectId={projectId} api={api}
+              onNote={patch => patchNote(p.key, patch)} onStart={text => void startTask(p, text)} onFollow={text => void followTask(p, text)}
+              onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}/>
           </div>;
         })}
       </main>
@@ -223,16 +260,17 @@ export function FocusApp() {
   </div>;
 }
 
-function Row({ p, macros, labels, sum, note, busy, onNote, onRewrite, onAccept, onDiscard, onSummarize }: {
+type Api = <T>(route: string, body?: unknown) => Promise<T>;
+
+function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize }: {
   p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
-  onNote: (patch: Partial<Note>) => void; onRewrite: (follow?: string) => void; onAccept: () => void; onDiscard: () => void; onSummarize: () => void;
+  task?: TaskLite; projectId: string; api: Api;
+  onNote: (patch: Partial<Note>) => void; onStart: (text: string) => void; onFollow: (text: string) => void; onApply: () => void; onDrop: () => void; onSummarize: () => void;
 }) {
   const html = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
-  const [draft, setDraft] = useState(note?.text || ''), [follow, setFollow] = useState(''), [showDiff, setShowDiff] = useState(true);
+  const [draft, setDraft] = useState(note?.text || '');
   useEffect(() => { setDraft(note?.text || ''); }, [note?.text]);
-  const proposal = note?.proposal;
-  const preview = useMemo(() => proposal ? renderLatex(proposal.latex, macros, labels) : '', [proposal, macros, labels]);
-  const diff = useMemo(() => proposal ? wordDiff(p.src, proposal.latex) : [], [proposal, p.src]);
+  const active = Boolean(note?.taskId);
   return <article className="fx-row" data-key={p.key}>
     <div className="fx-en">
       <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-line">{p.file}:{p.line}</span></div>
@@ -249,24 +287,64 @@ function Row({ p, macros, labels, sum, note, busy, onNote, onRewrite, onAccept, 
         onChange={e => setDraft(e.target.value)} onBlur={() => { if (draft !== (note?.text || '')) onNote({ text: draft }); }}/>
       <div className="fx-bar">
         <select aria-label="状态" value={note?.status || ''} onChange={e => onNote({ status: e.target.value, text: draft })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <button type="button" className="fx-primary" disabled={Boolean(busy)} onClick={() => { onNote({ text: draft }); onRewrite(); }}>{busy || '让 agent 按意见改写'}</button>
+        {!active && <button type="button" className="fx-primary" disabled={Boolean(busy)} onClick={() => { onNote({ text: draft }); onStart(draft); }}>{busy || '让 agent 按意见改写'}</button>}
       </div>
-      {proposal && <div className="fx-prop">
-        <div className="fx-prop-head"><span className="fx-lbl">改写版</span>
-          <button type="button" className="fx-mini" aria-pressed={showDiff} onClick={() => setShowDiff(v => !v)}>{showDiff ? '看排版效果' : '看改动'}</button></div>
-        {showDiff ? <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>
-          : <div className="fx-text" dangerouslySetInnerHTML={{ __html: preview }}/>}
-        {proposal.why && <p className="fx-why">{tidy(proposal.why)}</p>}
-        <div className="fx-bar">
-          <button type="button" className="fx-primary" disabled={Boolean(busy)} onClick={onAccept}>接受,写入源文件</button>
-          <button type="button" disabled={Boolean(busy)} onClick={onDiscard}>放弃</button>
-        </div>
-        <div className="fx-follow">
-          <input value={follow} placeholder="继续提要求,例如:再短一点;保留第二句" onChange={e => setFollow(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && follow.trim() && !busy) { onRewrite(follow.trim()); setFollow(''); } }} aria-label="继续提要求"/>
-          <button type="button" disabled={!follow.trim() || Boolean(busy)} onClick={() => { onRewrite(follow.trim()); setFollow(''); }}>再改</button>
-        </div>
-      </div>}
+      {active && <TaskPanel p={p} macros={macros} labels={labels} task={task} projectId={projectId} api={api} busy={busy} onFollow={onFollow} onApply={onApply} onDrop={onDrop}/>}
     </div>
   </article>;
+}
+
+/** One rewrite task: its progress, the paragraph as the agent left it in its
+ *  worktree, Papilot's own PDF review of every change, and apply or drop. */
+function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, onApply, onDrop }: {
+  p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; task?: TaskLite; projectId: string; api: Api; busy?: string;
+  onFollow: (text: string) => void; onApply: () => void; onDrop: () => void;
+}) {
+  const [revised, setRevised] = useState<{ text: string; elsewhere: boolean } | null>(null);
+  const [view, setView] = useState<'diff' | 'typeset' | 'pdf'>('diff'), [follow, setFollow] = useState('');
+  const status = task?.status || 'preparing', ready = status === 'reviewing' || status === 'interrupted';
+  // The paragraph as the task's worktree holds it, once the agent is done.
+  useEffect(() => {
+    if (!task || !ready) { setRevised(null); return; }
+    let stop = false;
+    (async () => {
+      try {
+        const mine = await api<{ text: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(p.file)}`);
+        const theirs = await api<{ text: string }>(`/api/tasks/${task.id}/source?file=${encodeURIComponent(p.file)}`);
+        const at = mine.text.indexOf(p.src), before = mine.text.slice(0, at), after = mine.text.slice(at + p.src.length);
+        if (at >= 0 && theirs.text.startsWith(before) && theirs.text.endsWith(after)) { if (!stop) setRevised({ text: theirs.text.slice(before.length, theirs.text.length - after.length).trim(), elsewhere: false }); }
+        else { const next = paragraphs(p.file, theirs.text, macros).find(x => x.index === p.index); if (!stop) setRevised({ text: next?.src || '', elsewhere: true }); }
+      } catch { if (!stop) setRevised(null); }
+    })();
+    return () => { stop = true; };
+  }, [task?.id, ready, task?.status, p.src, p.file, p.index, projectId]);
+  const diff = useMemo(() => revised ? wordDiff(p.src, revised.text) : [], [revised, p.src]);
+  const preview = useMemo(() => revised ? renderLatex(revised.text, macros, labels) : '', [revised, macros, labels]);
+  const reviewUrl = task ? `/review/${projectId}/?task=${encodeURIComponent(task.name)}&lang=zh-CN` : '';
+  return <div className="fx-prop">
+    <div className="fx-prop-head">
+      <span className="fx-lbl">{RUNNING.has(status) && <span className="fx-spin" aria-hidden/>}{TASK_STATUS[status] || status}</span>
+      {ready && <span className="fx-seg" role="group" aria-label="查看方式">
+        <button type="button" aria-pressed={view === 'diff'} onClick={() => setView('diff')}>改动</button>
+        <button type="button" aria-pressed={view === 'typeset'} onClick={() => setView('typeset')}>排版</button>
+        <button type="button" aria-pressed={view === 'pdf'} onClick={() => setView('pdf')}>PDF 逐处审阅</button>
+      </span>}
+    </div>
+    {task?.error && <p className="fx-why">{task.error}</p>}
+    {(status === 'waiting_input' || status === 'failed' || status === 'uncertain') && <p className="fx-why">到<a href={`/?classic=1`}>经典界面</a>的任务里查看详情。</p>}
+    {ready && revised?.elsewhere && <p className="fx-why">agent 还改了这段以外的地方,在「PDF 逐处审阅」里能看到全部改动。</p>}
+    {ready && view === 'diff' && revised && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
+    {ready && view === 'typeset' && revised && <div className="fx-text" dangerouslySetInnerHTML={{ __html: preview }}/>}
+    {ready && view === 'pdf' && <iframe className="fx-review" src={reviewUrl} title={`第 ${p.index} 段的 PDF 改动审阅`}/>}
+    {ready && <p className="fx-why">在「PDF 逐处审阅」里接受的改动,点「应用到稿子」后写入你的文件;没审阅过的改动不会写入。</p>}
+    <div className="fx-bar">
+      {ready && <button type="button" className="fx-primary" disabled={Boolean(busy) || !task?.deferred} title={task?.deferred ? '' : '先在「PDF 逐处审阅」里接受改动'} onClick={onApply}>{busy || '应用到稿子'}</button>}
+      <button type="button" disabled={Boolean(busy)} onClick={onDrop}>放弃这次改写</button>
+    </div>
+    {task && !RUNNING.has(status) && <div className="fx-follow">
+      <input value={follow} placeholder="继续提要求,例如:再短一点;保留第二句" onChange={e => setFollow(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' && follow.trim() && !busy) { onFollow(follow.trim()); setFollow(''); } }} aria-label="继续提要求"/>
+      <button type="button" disabled={!follow.trim() || Boolean(busy)} onClick={() => { onFollow(follow.trim()); setFollow(''); }}>再改</button>
+    </div>}
+  </div>;
 }

@@ -2529,4 +2529,4 @@ function Root() {
 
 // The focus view is the default; ?classic=1 opens the full workspace.
 const classic = new URLSearchParams(location.search).has('classic');
-createRoot(document.getElementById('root')!).render(<StrictMode>{classic ? <Root/> : <FocusApp/>}</StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode>{classic ? <><Root/><a className="focus-return" href="/">回到聚焦界面</a></> : <FocusApp/>}</StrictMode>);
