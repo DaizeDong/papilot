@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“本质上”抽象化开句。删除，直接写具体机制。'
+level: suggestion
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)(?:in\s+essence|essentially|fundamentally|at\s+its\s+core|at\s+the\s+heart\s+of\s+(?:this|it|our))\b'

@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2607.21498
+extends: existence
+message: 'AI 痕迹:“这不是X，这是Y”。删掉被否定的半句，直接说“这是Y”并给出依据。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:it|this|that)(?:''s|’s|\s+is|\s+was)\s+not\s+(?:about\s+|just\s+|merely\s+)?[^.;!?]{1,50}?[,;:—–-]\s*(?:it|this|that)(?:''s|’s|\s+is|\s+was)\b'

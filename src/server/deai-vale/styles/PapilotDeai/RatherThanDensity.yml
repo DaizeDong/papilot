@@ -1,0 +1,7 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: occurrence
+message: 'AI 痕迹:“而非”密集使用。保留一处真正需要对照的地方，其他改为直接陈述。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\brather\s+than\b'

@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“开辟新途径”。列出一个具体的后续问题。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bopen(?:s|ed|ing)?\s+(?:up\s+)?(?:new|exciting|promising|novel)\s+(?:avenues|directions|possibilities|doors|frontiers|opportunities)\b'

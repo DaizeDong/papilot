@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“三大因素支撑”预告式。直接写出各点，不必先计数。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:three|two|four|five|several)\s+(?:key\s+|main\s+|core\s+|critical\s+)?(?:factors|reasons|insights|pillars|lessons|observations|ingredients|properties|takeaways|principles)\s+(?:explain|drive|underpin|support|emerge|stand\s+out|are\s+worth|make)\b'

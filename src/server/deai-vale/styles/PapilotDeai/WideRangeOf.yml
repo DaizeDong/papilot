@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“广泛的…”空泛量词。写出具体数量或列举。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\ba\s+(?:wide|broad|diverse|vast)\s+(?:range|variety|array|spectrum|set)\s+of\b|\ba\s+(?:plethora|myriad)\s+of\b'

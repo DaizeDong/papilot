@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“塑造未来”。删除或换成可验证的影响。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:shap(?:e|es|ed|ing))\s+(?:the\s+)?(?:future|landscape|discourse|conversation|trajector\w+|debate)\b'

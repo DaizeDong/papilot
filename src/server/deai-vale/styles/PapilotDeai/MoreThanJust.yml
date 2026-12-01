@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“不仅仅是”。删掉并写出具体额外功能。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bmore\s+than\s+(?:just|merely|simply|a\s+mere)\b'

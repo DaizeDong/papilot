@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“核心洞见是”。直接陈述洞见本身。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+|our\s+)?(?:key|core|central|crucial|main|fundamental)\s+(?:insight|idea|intuition|observation|takeaway|realization)\s+(?:here\s+)?is\s+(?:that|simple)\b'

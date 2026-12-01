@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“一切都变了”式转折。写出具体变化了什么指标或结论。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:changes|changed)\s+everything\b|\beverything\s+changes?\b|\bthat\s+changes\b'

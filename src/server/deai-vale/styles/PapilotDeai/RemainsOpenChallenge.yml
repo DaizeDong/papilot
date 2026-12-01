@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“仍是开放挑战”。具体说清当前方法在哪里失败。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bremains?\s+(?:largely\s+|relatively\s+)?(?:unexplored|underexplored|an\s+open\s+(?:challenge|problem|question)|a\s+(?:significant|major|key|critical|fundamental|formidable)\s+challenge)\b'

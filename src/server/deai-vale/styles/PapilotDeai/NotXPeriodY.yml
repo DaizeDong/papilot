@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2607.21498
+extends: existence
+message: 'AI 痕迹:跨句“不是X。是Y。”。合并为一句正面陈述，去掉先立后破的铺垫。'
+level: error
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)(?:this|it|that|the\s+\w+)\s+(?:is|was|are)(?:n''t|\s+not)\s+[^.!?]{1,50}\.\s+(?:it|this|that|they)\s+(?:is|was|are)\b'

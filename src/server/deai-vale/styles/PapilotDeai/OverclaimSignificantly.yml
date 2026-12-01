@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:未带统计的“显著”。附上数字和显著性检验，或改为中性动词。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:significantly|substantially|dramatically|drastically|vastly|considerably)\s+(?:outperform|improv|reduc|boost|enhanc|surpass|increas|lower)\w*'

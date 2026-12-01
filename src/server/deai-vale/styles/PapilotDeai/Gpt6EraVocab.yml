@@ -1,0 +1,7 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: occurrence
+message: 'AI 痕迹:2026年新一代模型高频词。换成具体动词或删除。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\b(?:quietly|dependable|leverag(?:e|es|ed|ing)|prioritiz(?:e|es|ed|ing)|multifaceted|universally)\b'

@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“真正重要的是”伪分裂句。改为主谓直述：“X决定了Y”。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '^\s*what\s+(?:matters|changes|changed|makes|sets|drives|emerges|stands\s+out|is\s+(?:striking|notable|interesting|clear|surprising))\b[^.]*\bis\b'

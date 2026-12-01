@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:while 加分词的附带收益。把附带结果拆成独立的句子,说清楚由哪个证据支持,或者直接删掉。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bwhile\s+(?:preserving|maintaining|keeping|retaining|ensuring|remaining|achieving|delivering|staying)\b'

@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:“关键在于…”Here’s式。删掉引子，直接陈述内容。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bhere(?:''s|’s|\s+is)\s+(?:the\s+(?:thing|catch|kicker|twist|key|point|problem|deal|takeaway|trick)|why|what|how)\b'

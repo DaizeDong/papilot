@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:“与其说X，不如说Y”。明确写出Y是什么以及证据。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:less|not\s+so\s+much)\s+about\b[^.;]{1,60}\b(?:and|but)\s+more\s+about\b'

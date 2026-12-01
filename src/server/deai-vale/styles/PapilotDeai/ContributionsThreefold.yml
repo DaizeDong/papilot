@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“贡献有三点”。让贡献点各自给出可验证的结果。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:our\s+)?(?:main\s+|key\s+)?contributions?\s+(?:are|is|can\s+be\s+summarized)\s+(?:threefold|twofold|fourfold|as\s+follows|summarized\s+as\s+follows)\b'

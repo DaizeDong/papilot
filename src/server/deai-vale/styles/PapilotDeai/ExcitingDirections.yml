@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“令人兴奋的方向”。写出具体的未解问题。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:exciting|promising|fruitful|fertile|intriguing)\s+(?:future\s+)?(?:directions?|avenues?|opportunities|research\s+directions?)\b'

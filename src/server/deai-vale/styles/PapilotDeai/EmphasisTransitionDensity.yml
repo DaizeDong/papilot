@@ -1,0 +1,7 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: occurrence
+message: 'AI 痕迹:句首强调词过多。删掉强调词，若真重要就把它放到句子主干。'
+level: warning
+scope: paragraph
+max: 1
+token: '(?i)(?:^|[.!?]\s+)(?:notably|importantly|crucially|interestingly|remarkably|strikingly|critically|significantly|surprisingly)\s*,'

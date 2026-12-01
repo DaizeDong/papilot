@@ -1,0 +1,9 @@
+# https://github.com/AshwinSathian/humanize-writing-skill/blob/main/reference/research/2026-update.md
+extends: existence
+message: 'AI 痕迹:“不仅…而且…”递进。拆成两个并列事实，或只保留更重要的那一个。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bnot\s+only\b[^.;!?]{1,80}?\bbut\b'

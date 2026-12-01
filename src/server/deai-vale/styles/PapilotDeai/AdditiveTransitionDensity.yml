@@ -1,0 +1,7 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: occurrence
+message: 'AI 痕迹:句首递进连接词过多。删掉连接词，靠句子逻辑衔接；必要时用“also”。'
+level: warning
+scope: paragraph
+max: 1
+token: '(?i)(?:^|[.!?]\s+)(?:furthermore|moreover|additionally|in\s+addition|besides|what\s+is\s+more)\b,?'

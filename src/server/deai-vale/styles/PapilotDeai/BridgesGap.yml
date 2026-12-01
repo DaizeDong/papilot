@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“弥合差距”。说清两边是什么、差距缩小了多少。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bbridg(?:e|es|ed|ing)\s+the\s+gap\b'

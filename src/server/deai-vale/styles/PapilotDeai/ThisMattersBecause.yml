@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“这很重要，因为”。直接写出后果，不要先宣布它重要。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:why\s+(?:this|it)\s+matters|this\s+matters\s+because|which\s+matters\s+because|and\s+that\s+matters|that\s+is\s+what\s+matters)\b'

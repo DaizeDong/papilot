@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:虚假能动（数据告诉我们）。改为“我们观察到…”并指出具体数字。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+)?(?:data|results|numbers|evidence|findings|experiments|analysis|figures)\s+(?:tells?|speaks?|paints?|whispers?|says?)\s+(?:us|for|a|clearly)\b|\bspeak\s+for\s+themselves\b'

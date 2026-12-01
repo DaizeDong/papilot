@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:“让我们深入…”。删掉，直接进入内容或写“We now analyze…”。'
+level: error
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)let(?:''s|’s|\s+us)\s+(?:dive|delve|explore|unpack|break\s+down|take\s+a\s+(?:closer\s+)?look|walk\s+through)\b'

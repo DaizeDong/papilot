@@ -1,0 +1,9 @@
+# https://www.pnas.org/doi/10.1073/pnas.2422455122
+extends: existence
+message: 'AI 痕迹:句尾分词评价尾巴。把分词尾巴拆成独立句并给出具体证据，或直接删除。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - ',\s+(?:thereby\s+|thus\s+)?(?:highlighting|underscoring|demonstrating|showcasing|emphasizing|emphasising|reflecting|illustrating|revealing|signaling|signalling|ensuring|enabling|paving|fostering|cementing|solidifying|reinforcing|marking|setting|contributing|making\s+it|offering|confirming|validating|suggesting|leaving|allowing|providing|yielding|rendering|positioning|creating|giving|turning|bringing|opening)\b'

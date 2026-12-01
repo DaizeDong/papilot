@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:模板化开篇。以具体问题或一个关键数字开篇。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bin\s+recent\s+years\b|\bwith\s+the\s+(?:rapid|rise|advent|growing|increasing|explosive|remarkable)\b|\brecent\s+(?:years|advances)\s+have\s+witnessed\b|\bha(?:s|ve)\s+(?:attracted|garnered|received|drawn|gained)\s+(?:increasing|growing|significant|considerable|widespread|much|tremendous)\s+(?:attention|interest|traction)\b'

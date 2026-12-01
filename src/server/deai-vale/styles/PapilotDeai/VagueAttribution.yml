@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:模糊归因。给出具体引用，或删去。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:experts|researchers|scholars|critics|observers|many\s+studies|studies)\s+(?:argue|believe|suggest|agree|claim|have\s+(?:noted|argued|suggested|shown|found))\b'

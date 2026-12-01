@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“迈出重要一步”。直接写出完成了什么、还缺什么。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:an?\s+)?(?:important|crucial|pivotal|significant|key|critical|promising|major|meaningful)\s+step\s+(?:toward|towards|forward|in)\b'

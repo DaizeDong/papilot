@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:“结果呢？”自问式揭晓。改为“结果是…”的陈述句。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+)?(?:result|answer|catch|outcome|difference|reason|twist|takeaway|problem|fix|solution|verdict|cost|upshot)\?\s'

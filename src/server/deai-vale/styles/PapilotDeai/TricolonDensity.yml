@@ -1,0 +1,7 @@
+# https://github.com/AshwinSathian/humanize-writing-skill/blob/main/reference/research/2026-update.md
+extends: occurrence
+message: 'AI 痕迹:三连排比过多。只保留有实际区分的项，或改为两项并分别给证据。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\b[a-z]+(?:-[a-z]+)?,\s+[a-z]+(?:-[a-z]+)?,?\s+and\s+[a-z]+(?:-[a-z]+)?\b'

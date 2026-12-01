@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“关键作用”。写出它具体影响了什么、影响多大。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:pivotal|crucial|vital|critical|key|central|instrumental|significant|important)\s+role\b'

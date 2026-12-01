@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“换句话说”复述。删掉前一句或后一句，只保留更清楚的版本。'
+level: suggestion
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)(?:in\s+other\s+words|put\s+(?:differently|simply|another\s+way)|simply\s+put|that\s+is\s+to\s+say|stated\s+differently)\b'

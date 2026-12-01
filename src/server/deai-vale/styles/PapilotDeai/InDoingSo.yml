@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“通过这样做”。直接写出动作和结果的因果关系。'
+level: suggestion
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)(?:in\s+doing\s+so|by\s+doing\s+so)\b'

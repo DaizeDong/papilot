@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:回避“是”的系动词替换。改用is，或用更具体的动词说明作用。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:serves?|served|serving|stands?|stood|functions?|functioned|operates?)\s+as\s+(?:a|an|the)\b'

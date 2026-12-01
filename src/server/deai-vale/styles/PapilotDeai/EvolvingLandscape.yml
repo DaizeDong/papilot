@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“不断演变的格局”。直接写领域名或具体现状。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:evolving|rapidly\s+evolving|ever-evolving|changing|shifting|dynamic)\s+landscape\b|\blandscape\s+of\b'

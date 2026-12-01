@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“不只是一个…”。直接说它是什么、多了什么。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:is|was|are|were)(?:n''t|\s+not)\s+(?:just|merely|simply|only)\s+(?:a|an|about|the)\b'

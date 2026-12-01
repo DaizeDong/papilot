@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“大量实验”空洞强调。写明几个数据集、几个模型、几次种子。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:extensive|comprehensive|thorough|rigorous|exhaustive|systematic)\s+(?:experiments|evaluations?|analys[ie]s|studies|ablations|empirical\s+\w+|benchmarking)\b'

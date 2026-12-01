@@ -1,0 +1,7 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: occurrence
+message: 'AI 痕迹:“novel”过多。保留一次或全部删除，让贡献本身说明新颖性。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\bnovel\b'

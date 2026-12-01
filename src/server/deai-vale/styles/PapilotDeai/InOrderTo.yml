@@ -1,0 +1,7 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: occurrence
+message: 'AI 痕迹:“为了”冗词。改为“to”。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\bin\s+order\s+to\b'

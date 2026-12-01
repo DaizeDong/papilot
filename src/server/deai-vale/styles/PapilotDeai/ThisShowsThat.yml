@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“这表明”收尾。只在结论确实不显然时保留，并写明来自哪张表。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '^\s*(?:this|these\s+(?:results|findings|observations|experiments|analyses))\s+(?:clearly\s+|strongly\s+|further\s+)?(?:shows?|demonstrates?|confirms?|highlights?|underscores?|reveals?|illustrates?)\s+that\b'

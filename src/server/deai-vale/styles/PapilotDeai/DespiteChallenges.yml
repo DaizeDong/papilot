@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“尽管存在挑战”。直接写限制和具体影响。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bdespite\s+(?:these|its|their|such|the(?:se)?\s+\w+)\s+(?:challenges|limitations|advances|successes|progress|efforts|hurdles)\b'

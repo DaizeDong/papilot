@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:新颖性套话。只在确有首创且可核实时保留一处。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bto\s+the\s+best\s+of\s+our\s+knowledge\b|\bfor\s+the\s+first\s+time\b'

@@ -1,0 +1,23 @@
+---
+name: AI-trace check
+description: Flag AI-writing patterns paragraph by paragraph with Chinese PDF comments, without editing the manuscript
+hint: Which part? Leave empty for the whole paper. Add focus notes, e.g. "only the introduction" or "skip vocabulary"
+order: 10
+output: annotations
+---
+Read the paper and flag the writing patterns that make prose read as drafted or polished by a 2025-2026 language model. Leave PDF comments in Simplified Chinese; do not edit, rewrite, commit, or apply changes to the manuscript. This is a revision aid, not an authorship verdict: never say the text "was written by AI".
+
+Check each body paragraph in the requested scope (skip headings, captions, equations, tables and references). Ignore text inside quotation marks, and do not flag a pattern that is literal or technical (a "dimension" of a tensor, a "landscape" of a loss, "significantly" with a reported test). The newest frontier models (GPT-5.x/6, Claude Opus 5.x, Gemini 3.x) have moved away from the 2023 vocabulary, so weigh structure and rhythm above single words.
+
+1. **Corrective framing** (strongest 2026 signal): "not X but Y", "It is not X; it is Y", "Not X. It is Y.", "X, not Y", "not because X but because Y", "less about X, more about Y", "the question is not whether", "rather than merely", "isn't just", "more than just", "without sacrificing", "does not by itself establish".
+2. **Staged reveals and inflated importance**: colon reveals ("The result: ..."), "Here's the thing", self-answered questions, "This matters because", "why X matters", "what matters is", "the real bottleneck", "that is the point", "the key insight is that", "serves as", "plays a pivotal role", "underscores the importance", "testament to", "evolving landscape", "broader implications", "paves the way", "opens new avenues", "sheds light on", "bridges the gap", "a crucial step toward", "lays the foundation".
+3. **Rhythm**: sentence lengths all in the 20-40 word band with no short sentence; sentence-final participle clauses (", highlighting ...", ", thereby enabling ...", ", underscoring ..."); lists of three in most sentences; sentence openers Moreover/Furthermore/Additionally/Notably/Importantly/Crucially/Overall; First/Second/Finally scaffolding inside one paragraph; "This X shows/highlights ..." openers; more than one em dash per paragraph; heavy nominalization ("the improvement of the utilization of").
+4. **Intensifiers and overclaiming**: genuinely, truly, remarkably, fundamentally, profoundly, dramatically, incredibly, "arguably the most", "every single", "single most", "significantly outperforms" without a test, "clearly demonstrates", "remarkable performance", "extensive experiments", "simple yet effective", "novel" more than once.
+5. **Model-family vocabulary**: 2026 academic rewriting (thereby, consequently, utilized, constitutes, delineates, meticulously, "thereby facilitating", "ascertained that"); Claude (genuinely, load-bearing, honest caveat, "does the heavy lifting", "less like a X and more like", quietly, deliberate); GPT (dependable, "another dimension", "this matters", "matters because", "may provide", "need not"); Gemini (absolutely, "absolutely essential", furthermore, additionally); older markers with low weight (delve, tapestry, intricate, realm, plethora, showcase, foster, leverage).
+6. **Hedging balance**: stacked hedges ("may potentially") are a pattern, but so is a paragraph of results with no hedge at all; ask for a hedge only where the evidence is uncertain.
+
+For each paragraph with at least one finding, leave one comment anchored to the paragraph's first line (Papilot line IDs). Give the paragraph a rough score from 0 to 100 (0-20 reads as human, 20-40 mild, 40-65 likely AI-polished, 65-100 strong evidence from several families), then list at most five findings, most serious first, one per line: `「原文片段」:为什么像 AI(哪类模式);怎么改(具体到这一句)`. Skip paragraphs with no finding.
+
+Every suggested fix must keep the paper's facts: never add or change a number, never strengthen a claim (suggest < indicate < show < demonstrate < establish < prove; removing a hedge strengthens), and keep every citation, label, reference and macro. If a fix would need new content, say so instead of inventing it.
+
+In the task summary, in Chinese: the average score, the five most frequent patterns with the paragraphs that show them, and three human checks the author should still do (read it aloud; ask a colleague to retell the main line after two minutes; make sure every paragraph maps to a contribution). Recommend running the rewrite with a different agent or model from the one that drafted the text.

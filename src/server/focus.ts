@@ -6,8 +6,12 @@ import { promisify } from 'node:util';
 import type { Store } from './store.ts';
 import type { Workspace } from './workspace.ts';
 import { isAgentId } from '../shared.ts';
+import os from 'node:os';
+import { execCommand, findExecutable } from '../../bin/agent-paths.mjs';
+import { ROOT } from './paths.ts';
 
 const run = promisify(execFile);
+const VALE_CONFIG = path.join(ROOT, 'src/server/deai-vale/.vale.ini');
 const MAX_STATE = 8 * 1024 * 1024;
 
 /** The focus view's own record for a paper: paragraph summaries and the
@@ -43,5 +47,26 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
     if (typeof b.instructions !== 'string' || typeof b.prompt !== 'string' || !b.prompt.trim()) throw new Error('Nothing to ask.');
     const choice = isAgentId(b.agent) ? { agent: b.agent, model: typeof b.model === 'string' ? b.model : null, effort: typeof b.effort === 'string' ? b.effort : null } : undefined;
     return workspace.quickReply({ instructions: b.instructions, prompt: b.prompt, what: 'answer in the focus view', projectId: request.params.id, choice });
+  });
+
+  // Optional Vale pass over paragraph text with the bundled AI-trace style;
+  // nothing is installed, and a missing vale binary is simply reported.
+  app.post<{ Params: { id: string } }>('/api/focus/:id/vale', { bodyLimit: 4 * 1024 * 1024 }, async request => {
+    store.project(request.params.id);
+    const b = (request.body || {}) as { text?: unknown; texts?: unknown };
+    const texts = Array.isArray(b.texts) ? b.texts.map(t => typeof t === 'string' ? t : '') : typeof b.text === 'string' ? [b.text] : [];
+    const vale = findExecutable('vale');
+    if (!vale) return { available: false };
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'papilot-vale-'));
+    try {
+      const files = texts.map((text, i) => { fs.writeFileSync(path.join(dir, `p${i}.txt`), text); return `p${i}.txt`; });
+      if (!files.length) return { available: true, alerts: [] };
+      let out = '';
+      try { out = await execCommand(vale, ['--config', VALE_CONFIG, '--output', 'JSON', '--no-exit', ...files], { cwd: dir, timeout: 120_000 }); }
+      catch (error) { out = (error as { stdout?: string }).stdout || ''; if (!out.trim()) throw error; }
+      type Alert = { Line: number; Span: [number, number]; Message: string; Severity: string; Check: string; Match: string };
+      const report = Object.fromEntries(Object.entries(JSON.parse(out || '{}') as Record<string, Alert[]>).map(([file, alerts]) => [path.basename(file), alerts]));
+      return { available: true, alerts: files.map(file => (report[file] || []).map(a => ({ line: a.Line, span: a.Span, message: a.Message, severity: a.Severity, check: a.Check, match: a.Match }))) };
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 }

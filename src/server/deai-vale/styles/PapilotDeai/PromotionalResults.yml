@@ -1,0 +1,9 @@
+# https://github.com/matsuikentaro1/humanizer_academic
+extends: existence
+message: 'AI 痕迹:宣传式结果形容词。给出数字，删掉评价形容词。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:remarkable|impressive|unprecedented|exceptional|outstanding|superior|stellar|striking)\s+(?:performance|results|gains|improvements?|accuracy|efficiency|capabilit\w+|robustness)\b'

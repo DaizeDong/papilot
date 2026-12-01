@@ -1,0 +1,9 @@
+# https://github.com/matsuikentaro1/humanizer_academic
+extends: existence
+message: 'AI 痕迹:“在本文中，我们”开头。以问题或结果开头，例如“We show that…”。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '^\s*in\s+this\s+(?:paper|work|study|article|section)\s*,?\s+we\b'

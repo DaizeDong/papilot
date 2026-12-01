@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“揭示/阐明”。直接说明发现了什么。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bshed(?:s|ding)?\s+(?:new\s+|some\s+)?light\s+on\b'

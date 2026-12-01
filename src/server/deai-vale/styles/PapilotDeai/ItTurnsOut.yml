@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“结果发现”。改为“We find that…”并附数据。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bit\s+turns\s+out\b'

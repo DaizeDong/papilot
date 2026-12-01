@@ -1,0 +1,7 @@
+# https://www.icarofoundation.org/blog/the-poetics-nobody-taught/
+extends: occurrence
+message: 'AI 痕迹:“虽然…但…”让步转折过多。保留必要的一处，其他改为直接陈述。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)(?:^|[.!?]\s+)(?:while|although|though|whereas)\s+[^,.]{3,80},'

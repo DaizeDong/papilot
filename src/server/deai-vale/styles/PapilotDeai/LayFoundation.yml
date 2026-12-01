@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“奠定基础”。说明哪些后续工作可以直接复用你的结果。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:lay(?:s|ing)?|laid)\s+(?:the\s+|a\s+)?(?:solid\s+|strong\s+|firm\s+)?(?:foundation|groundwork)\b'

@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:总结式段尾开头。删除重述句，或改为承接下一段的新信息。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '^\s*(?:in\s+summary|in\s+conclusion|overall|taken\s+together|in\s+short|in\s+sum|to\s+summarize|to\s+sum\s+up|all\s+in\s+all|ultimately|collectively|in\s+essence|all\s+told)\s*,'

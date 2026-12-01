@@ -1,0 +1,7 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: occurrence
+message: 'AI 痕迹:“首先…其次…最后”清单式。改为真正的列表，或用逻辑关系连接。'
+level: suggestion
+scope: paragraph
+max: 2
+token: '(?i)(?:^|[.!?]\s+)(?:first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly)\s*,'

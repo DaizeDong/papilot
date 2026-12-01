@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“关键在于”。直接说“X起决定作用，因为…”。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+)?(?:key|secret|answer|difference|problem|challenge|crux|novelty)\s+lies\s+in\b'

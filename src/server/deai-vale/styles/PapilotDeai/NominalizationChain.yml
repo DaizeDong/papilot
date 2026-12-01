@@ -1,0 +1,9 @@
+# https://www.pnas.org/doi/10.1073/pnas.2422455122
+extends: existence
+message: 'AI 痕迹:名词化链条。把名词还原成动词，让主语直接做动作。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b\w+(?:tion|ment|ance|ence|ity)\s+of\s+(?:the\s+)?\w+(?:tion|ment|ance|ence|ity)\s+of\b'

@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“这本身并不能证明”纠正式对冲。只在确有人可能误读时保留，并说明应如何理解。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:does|do)\s+not\s+(?:by\s+itself\s+|on\s+its\s+own\s+|alone\s+|necessarily\s+)?(?:establish|imply|mean|prove)\b|\bshould\s+not\s+be\s+(?:confused|conflated)\s+with\b'

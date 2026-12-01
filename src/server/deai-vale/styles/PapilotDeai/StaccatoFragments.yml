@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:连续短碎句。合并为一个带信息的完整句。'
+level: suggestion
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)\w+(?:\s+\w+){0,3}\.\s+\w+(?:\s+\w+){0,3}\.\s+\w+(?:\s+\w+){0,3}\.'

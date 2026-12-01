@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“这正是关键”判决句。删掉判决句，让前文结论自己成立。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:that|this)\s+is\s+(?:exactly\s+|precisely\s+)?the\s+(?:point|key|crux|whole\s+point)\b|\bis\s+the\s+point\b'

@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“凸显了…的重要性”。说清结果具体意味着什么，或直接删除。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:underscor(?:e|es|ed|ing)|highlight(?:s|ed|ing)?|showcas(?:e|es|ed|ing)|exemplif(?:y|ies|ied)|emphasiz(?:e|es|ed|ing)|reaffirm(?:s|ed)?)\s+(?:the\s+)?(?:importance|significance|need|potential|value|critical|crucial|pivotal|role|promise|effectiveness|power|necessity)\b'

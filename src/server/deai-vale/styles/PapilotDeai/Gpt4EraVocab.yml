@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:GPT-4时期高频词。换成具体、平实的词。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:tapestry|intricate|intricacies|interplay|realm|plethora|myriad|meticulous(?:ly)?|bolster(?:s|ed)?|garner(?:s|ed)?|vibrant|boasts?)\b'

@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“我们提出一种新颖的”。说出方法名和它做了什么。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bwe\s+(?:propose|introduce|present|develop)\s+(?:a\s+|an\s+)?(?:novel|new|simple\s+yet\s+effective|simple\s+but\s+effective|innovative|groundbreaking)\b'

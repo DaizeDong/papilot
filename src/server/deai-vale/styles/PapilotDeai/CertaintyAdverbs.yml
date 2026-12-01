@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:绝对化证明。删掉副词，用证据强度说话。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:clearly|conclusively|unequivocally|undeniably|definitively|undoubtedly)\s+(?:show|demonstrat|prov|establish|confirm|indicat)\w*'

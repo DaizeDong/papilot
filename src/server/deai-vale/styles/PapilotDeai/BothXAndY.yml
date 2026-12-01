@@ -1,0 +1,7 @@
+# https://www.icarofoundation.org/blog/the-poetics-nobody-taught/
+extends: occurrence
+message: 'AI 痕迹:“既…又…”平衡式过多。删去both，或只保留真正需要强调两者的地方。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\bboth\s+\w+(?:\s+\w+)?\s+and\s+\w+\b'

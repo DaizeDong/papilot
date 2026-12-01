@@ -1,0 +1,7 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: occurrence
+message: 'AI 痕迹:模糊程度词过多。换成具体数值或删除。'
+level: suggestion
+scope: paragraph
+max: 2
+token: '(?i)\b(?:to\s+some\s+extent|to\s+a\s+certain\s+(?:degree|extent)|in\s+some\s+sense|somewhat|relatively|fairly|arguably|quite)\b'

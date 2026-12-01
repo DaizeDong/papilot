@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:宣言式收尾。用一句具体的结论或限制收尾,或者删掉这句,让上一句的证据收住。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:can\s+now|now)\s+(?:evolve|keep\s+pace|scale|grow|improve|move)\b[^.]{0,40}\b(?:pace|systems?\s+(?:it|they)\s+measures?|with\s+(?:them|it))\b'

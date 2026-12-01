@@ -2,6 +2,10 @@ import 'katex/dist/katex.min.css';
 import './focus.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadSources, paragraphs, documentParagraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
+import { toPlain } from './deai/plain.ts';
+import { compare } from './deai/fidelity.ts';
+import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
+import type { Analysis } from './deai/analyzer.ts';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -64,6 +68,9 @@ export function FocusApp() {
   const [tasks, setTasks] = useState<Record<string, TaskLite>>({});
   const [banner, setBanner] = useState(''), [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(''); const toastTimer = useRef<number>(0);
+  // The AI-trace check: off until the author turns it on, then remembered.
+  const [deaiOn, setDeaiOn] = useState(read('papilot:focus:deai') === '1');
+  const [vale, setVale] = useState<Record<string, ValeAlert[]>>({});
   // Every action answers where the author is looking, not only at the top.
   const say = (message: string) => { setToast(message); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 6000); };
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
@@ -120,6 +127,16 @@ export function FocusApp() {
 
   const agents = useMemo(() => Object.entries(runtimes).filter(([id, r]) => AGENT_NAMES[id] && r.connected && r.authenticated && r.models?.length), [runtimes]);
   const models = runtimes[choice.agent]?.models || [];
+  const analyzer = useAnalyzer(deaiOn);
+  const analyses = useMemo<Record<string, Analysis>>(() => deaiOn && analyzer ? Object.fromEntries(paras.map(p => [p.key, analyzer.analyze(toPlain(p.src, macros))])) : {}, [deaiOn, analyzer, paras, macros]);
+  // Vale, when it is installed, checks every paragraph in one run.
+  useEffect(() => {
+    if (!deaiOn || !paras.length || !token) return;
+    let stop = false;
+    api<{ available: boolean; alerts?: ValeAlert[][] }>(`/api/focus/${projectId}/vale`, { texts: paras.map(p => toPlain(p.src, macros)) })
+      .then(r => { if (!stop) setVale(r.available && r.alerts ? Object.fromEntries(paras.map((p, i) => [p.key, r.alerts![i] || []])) : {}); }).catch(() => undefined);
+    return () => { stop = true; };
+  }, [deaiOn, paras, macros, projectId, token, api]);
   const pick = (next: Partial<Choice>) => { const c = { ...choice, ...next }; setChoice(c); write('papilot:focus:agent', JSON.stringify(c)); };
   const ask = (instructions: string, prompt: string) => api<{ reply: string; agent: string; model: string | null }>(`/api/focus/${projectId}/ask`,
     { agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined, instructions, prompt });
@@ -153,10 +170,10 @@ export function FocusApp() {
     try { await work(); } catch (error) { const message = `第 ${p.index} 段:` + (error as Error).message; setBanner(message); say(message); }
     setBusy(b => { const { [p.key]: _, ...rest } = b; return rest; });
   };
-  const startTask = (p: Paragraph, text: string) => run(p, '创建任务…', async () => {
+  const startTask = (p: Paragraph, text: string, instructions?: string) => run(p, '创建任务…', async () => {
     const id = crypto.randomUUID();
-    await api('/api/tasks', { id, projectId, document: main, title: `¶${p.index} ${[...(text || '按问题改写')].slice(0, 40).join('')}`,
-      instructions: TASK_RULES(p, text, stateRef.current.summaries[p.key]), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
+    await api('/api/tasks', { id, projectId, document: main, title: `¶${p.index} ${instructions ? '去 AI 痕迹' : [...(text || '按问题改写')].slice(0, 40).join('')}`,
+      instructions: instructions || TASK_RULES(p, text, stateRef.current.summaries[p.key]), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
     patchNote(p.key, { taskId: id, text, proposal: undefined });
     say(`已交给 ${AGENT_NAMES[choice.agent] || choice.agent}:第 ${p.index} 段正在改写,进度显示在这一段下方`); reveal(p.key);
   });
@@ -240,9 +257,12 @@ export function FocusApp() {
         {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}
+        <button type="button" className="fx-chip" aria-pressed={deaiOn} onClick={() => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); }}>AI 痕迹</button>
+        <ColdRead/>
         <a className="fx-link" href="/?classic=1">经典界面</a>
       </div>
     </header>
+    {deaiOn && <div className="fx-head-ai"><DeaiHeader items={paras.filter(p => analyses[p.key]).map(p => ({ key: p.key, analysis: analyses[p.key] }))} onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); } reveal(key); }}/>{!analyzer && <span className="fx-meta">正在载入 AI 痕迹词表…</span>}</div>}
     {banner && <div className="fx-banner" role="status"><span>{banner}</span><button type="button" aria-label="关闭" onClick={() => setBanner('')}>×</button></div>}
     <div className="fx-grid">
       <nav className="fx-rail" aria-label="章节">
@@ -265,7 +285,9 @@ export function FocusApp() {
             <Row p={p} macros={macros} labels={labels} sum={state.summaries[p.key]} note={state.notes[p.key]} busy={busy[p.key]}
               task={state.notes[p.key]?.taskId ? tasks[state.notes[p.key]!.taskId!] : undefined} projectId={projectId} api={api}
               onNote={patch => patchNote(p.key, patch)} onStart={text => void startTask(p, text)} onFollow={text => void followTask(p, text)}
-              onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}/>
+              onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}
+              analysis={analyses[p.key]} vale={vale[p.key]} agentName={AGENT_NAMES[choice.agent] || choice.agent}
+              onDeai={text => { const a = analyses[p.key]; if (a) { void startTask(p, text, deaiInstructions(p, a, text)); } }}/>
           </div>;
         })}
       </main>
@@ -276,21 +298,24 @@ export function FocusApp() {
 
 type Api = <T>(route: string, body?: unknown) => Promise<T>;
 
-function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize }: {
+function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize, analysis, vale, agentName, onDeai }: {
   p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
   task?: TaskLite; projectId: string; api: Api;
   onNote: (patch: Partial<Note>) => void; onStart: (text: string) => void; onFollow: (text: string) => void; onApply: () => void; onDrop: () => void; onSummarize: () => void;
+  analysis?: Analysis; vale?: ValeAlert[]; agentName: string; onDeai: (text: string) => void;
 }) {
-  const html = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
+  const typeset = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
+  const html = useMemo(() => analysis ? markSnippets(typeset, shownHits(analysis.hits).map(h => h.snippet)) : typeset, [typeset, analysis]);
   const [draft, setDraft] = useState(note?.text || '');
   useEffect(() => { setDraft(note?.text || ''); }, [note?.text]);
   const active = Boolean(note?.taskId);
   return <article className="fx-row" data-key={p.key}>
     <div className="fx-en">
-      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-line">{p.file}:{p.line}</span></div>
+      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
       <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>
     </div>
     <div className="fx-zh">
+      {analysis && <DeaiRow analysis={analysis} vale={vale} agentName={agentName} busy={busy} active={active} onRewrite={() => onDeai(draft)}/>}
       {sum ? <>
         <div className="fx-rolebar"><span className="fx-role">{sum.role}</span>{sum.stale && <button type="button" className="fx-mini" onClick={onSummarize}>文本已改,重新生成梗概</button>}</div>
         <p className="fx-sum">{tidy(sum.summary)}</p>
@@ -334,6 +359,14 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
   }, [task?.id, ready, task?.status, p.src, p.file, p.index, projectId]);
   const diff = useMemo(() => revised ? wordDiff(p.src, revised.text) : [], [revised, p.src]);
   const preview = useMemo(() => revised ? renderLatex(revised.text, macros, labels) : '', [revised, macros, labels]);
+  // What the rewrite must not do, and how much AI trace it left.
+  const fidelity = useMemo(() => revised?.text ? compare(p.src, revised.text) : null, [revised, p.src]);
+  const analyzer = useAnalyzer(Boolean(revised?.text));
+  const scores = useMemo<[number, number] | undefined>(() => analyzer && revised?.text ? [analyzer.analyze(toPlain(p.src, macros)).score, analyzer.analyze(toPlain(revised.text, macros)).score] : undefined, [analyzer, revised, p.src, macros]);
+  const apply = () => {
+    if (fidelity && risky(fidelity) && !window.confirm(`保真核对发现${fidelity.numbersAdded.length ? `新增数字(${fidelity.numbersAdded.join('、')})` : ''}${fidelity.numbersAdded.length && fidelity.strengthUps.length ? '、' : ''}${fidelity.strengthUps.length ? '结论被加强' : ''}。确定仍要应用到稿子吗?`)) return;
+    onApply();
+  };
   const reviewUrl = task ? `/review/${projectId}/?task=${encodeURIComponent(task.name)}&lang=zh-CN` : '';
   return <div className="fx-prop">
     <div className="fx-prop-head">
@@ -350,9 +383,10 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
     {ready && view === 'diff' && revised && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
     {ready && view === 'typeset' && revised && <div className="fx-text" dangerouslySetInnerHTML={{ __html: preview }}/>}
     {ready && view === 'pdf' && <iframe className="fx-review" src={reviewUrl} title={`第 ${p.index} 段的 PDF 改动审阅`}/>}
+    {ready && fidelity && <FidelityNote f={fidelity} scores={scores}/>}
     {ready && <p className="fx-why">在「PDF 逐处审阅」里接受的改动,点「应用到稿子」后写入你的文件;没审阅过的改动不会写入。</p>}
     <div className="fx-bar">
-      {ready && <button type="button" className="fx-primary" disabled={Boolean(busy) || !task?.deferred} title={task?.deferred ? '' : '先在「PDF 逐处审阅」里接受改动'} onClick={onApply}>{busy || '应用到稿子'}</button>}
+      {ready && <button type="button" className="fx-primary" disabled={Boolean(busy) || !task?.deferred} title={task?.deferred ? '' : '先在「PDF 逐处审阅」里接受改动'} onClick={apply}>{busy || '应用到稿子'}</button>}
       <button type="button" disabled={Boolean(busy)} onClick={onDrop}>放弃这次改写</button>
     </div>
     {task && !RUNNING.has(status) && <div className="fx-follow">

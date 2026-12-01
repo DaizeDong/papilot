@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:对冲叠加。保留一层对冲，或用数据给出置信程度。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:may|might|could|can)\s+(?:potentially|possibly|perhaps|arguably|conceivably)\b|\b(?:potentially|possibly|perhaps)\s+(?:may|might|could)\b'

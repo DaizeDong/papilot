@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2607.21498
+extends: existence
+message: 'AI 痕迹:“问题不在于是否…”。直接提出你要回答的问题。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bthe\s+(?:question|issue|challenge|problem|point)\s+is\s+not\s+(?:whether|if|how|what|that|just)\b'

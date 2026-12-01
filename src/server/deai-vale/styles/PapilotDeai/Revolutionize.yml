@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“彻底变革”。用可验证的改进代替。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:revolutioniz|transform)(?:e|es|ed|ing)\s+(?:the\s+)?(?:field|way|landscape|industry|domain)\b|\bgame[- ]chang(?:er|ing)\b|\bparadigm\s+shift\b'

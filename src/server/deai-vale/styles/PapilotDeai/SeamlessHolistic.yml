@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:无缝/整体性空词。换成可量化的描述。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bseamless(?:ly)?\b|\bholistic(?:ally)?\b|\bcutting[- ]edge\b'

@@ -1,0 +1,350 @@
+{
+ "_about": {
+  "title": "Papilot de-AI metrics",
+  "date": "2026-12-01",
+  "note": "Compiled for the focus view AI-trace check from public 2023-2026 studies and style guides (Graphite AI Tells 2026, TextPulse 2026, Wikipedia Signs of AI writing, arXiv papers and open-source humanizer guides). Word lists are written from the cited findings, not copied. A revision aid, not an authorship verdict.",
+  "sources": [
+   "https://aclanthology.org/2025.lm4dh-1.4/",
+   "https://aclanthology.org/2026.stygenai-1.5.pdf",
+   "https://arxiv.org/abs/2504.13629",
+   "https://arxiv.org/abs/2510.17882",
+   "https://arxiv.org/abs/2610.26008",
+   "https://arxiv.org/html/2604.09316v1",
+   "https://doi.org/10.1016/j.esp.2018.02.001",
+   "https://doi.org/10.1016/j.esp.2025.03.001",
+   "https://doi.org/10.14992/00005731",
+   "https://export.arxiv.org/pdf/2604.22142",
+   "https://graphite.io/research/ai-tells",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874169/",
+   "https://ueaeprints.uea.ac.uk/id/eprint/65920/1/Accepted_manuscript.pdf",
+   "https://ueaeprints.uea.ac.uk/id/eprint/99124/1/metadiscursive_nouns_revised.pdf",
+   "https://www.cambridge.org/core/journals/language-teaching/article/efl-teachers-and-feedback-fatigue-ai-to-the-rescue/03AF36DEF9189D2725013F6C50BA8ED3"
+  ]
+ },
+ "version": "2026-11-30",
+ "scope": "Paragraph-level syntactic and stylometric metrics for English ML/CS research prose. Everything is computable in plain JavaScript with regexes and word lists; no POS tagger, parser or model logits.",
+ "preprocessing": {
+  "strip": "Before measuring, remove LaTeX commands (\\\\cite{..}, \\\\ref{..}, \\\\eqref{..}, \\\\label{..}, \\\\footnote{..} and similar) and replace each with nothing. Replace inline math $...$ and \\\\(...\\\\) with the token MATHTOK. Replace bracketed numeric citations [12], [3, 7] and author-year citations (Smith et al., 2024) with nothing. Keep LaTeX '---' (em dash) and '--' (en dash) as they are, because they feed em_dash_rate.",
+  "sentences": "Split on /(?<=[.!?])\\s+(?=[A-Z0-9\"'(\\[])/ after first protecting abbreviations with a placeholder: e.g., i.e., et al., etc., vs., cf., Fig., Figs., Eq., Eqs., Sec., Tab., No., approx., resp., w.r.t., Dr., Prof. Also protect decimals (\\d\\.\\d). Drop sentences with fewer than 3 words (headings, list stubs).",
+  "words": "Tokens = text.match(/[A-Za-z][A-Za-z'\\-]*|\\d+(?:\\.\\d+)?%?/g). Word count N = number of tokens; MATHTOK counts as one word. Lowercase before list lookups.",
+  "content_words": "Tokens that are alphabetic, length >= 3, and not in a function-word stoplist (standard English stopword list of ~180 items: articles, pronouns, auxiliaries, modals, prepositions, conjunctions, determiners, 'also', 'such', 'very', etc.) and not MATHTOK.",
+  "rates": "Unless stated otherwise, rates are per 1,000 words: 1000 * count / N. Rates are unstable below ~60 words; see notes.short_paragraphs."
+ },
+ "metrics": [
+  {
+   "id": "sent_len_mean",
+   "name_zh": "平均句长",
+   "how": "Mean of words-per-sentence over the paragraph's sentences (words as in preprocessing.words).",
+   "human_range": [
+    18,
+    30
+   ],
+   "human_range_source": "Qi 2025 (2.1M preprints): arXiv abstracts average about 30 words per sentence (spaCy tokens, which include some punctuation), stable 2016-2025; body text in research articles is shorter than abstracts. Range here is an estimate for full-text paragraphs; calibrate on your own pre-2022 papers. https://arxiv.org/abs/2510.17882",
+   "llm_direction": "narrower",
+   "llm_reference": "No consistent shift in the mean: Qi 2025 finds arXiv sentence length stable after ChatGPT; Hubarava & Ineichen 2026 attribute only 0.9-13.2% of the post-2022 readability drop to sentence length (the rest is longer words). Frontier rewriting raises sentence length slightly (+7.1%, d=+0.33; GPT-5.4, Claude Sonnet 4.6, Gemini 3.1 Pro; van Nuenen 2026). Use only as context for sent_len_sd and share_20_40.",
+   "weight": 1,
+   "why_zh": "均值本身区分力弱，人写和模型写都在 20 到 30 词之间；它主要用来给句长离散度和 20-40 词占比定基准。",
+   "source": "https://arxiv.org/abs/2510.17882 ; https://arxiv.org/abs/2610.26008 ; https://export.arxiv.org/pdf/2604.22142",
+   "year_model": "2025-2026; arXiv human baseline; GPT-5.4 / Claude Sonnet 4.6 / Gemini 3.1 Pro"
+  },
+  {
+   "id": "sent_len_sd",
+   "name_zh": "句长标准差（突发度）",
+   "how": "Population standard deviation of words-per-sentence; also report coefficient of variation CV = sd / mean. Score on CV (length-independent). Require >= 4 sentences, otherwise mark 'insufficient' and give zero metric weight.",
+   "human_range": [
+    0.35,
+    0.7
+   ],
+   "human_range_source": "CV range is an estimate for human research prose (typical sd 8-15 words at mean 20-28). Direction and size of the human/AI gap: Graphite 2026, 10,000 human vs 90,000 AI articles on aligned topics, 'sentence lengths vary much less in AI writing than in human writing' for all nine models (GPT-4.1, GPT-5, GPT-5.6 Sol, GPT-6 Astra, Claude Opus 4/4.6/5, Gemini 2.5 Pro/3.1 Pro). Calibrate thresholds on in-domain human text.",
+   "llm_direction": "lower",
+   "llm_reference": "Lower across every 2025-2026 frontier family (Graphite 2026, web articles). In scientific text: Bagdasarov & Alves 2025 (ACL abstracts, GPT-4o / Llama 3.1 / Qwen 2.5) find a narrower spread of syntactic complexity measures for LLMs; Hubarava & Ineichen 2026 find declining sentence-level depth variation in arXiv cs.CL/AI/LG abstracts after 2022. Heuristic flag: CV < 0.30 with >= 5 sentences.",
+   "weight": 3,
+   "why_zh": "人写段落长短句交错，模型句长挤在一个窄带里；这是跨家族、跨版本都还成立的少数信号之一。",
+   "source": "https://graphite.io/research/ai-tells ; https://aclanthology.org/2025.lm4dh-1.4/ ; https://arxiv.org/abs/2610.26008",
+   "year_model": "2026 frontier (GPT-6 Astra, Claude Opus 5, Gemini 3.1 Pro) + 2025 GPT-4o"
+  },
+  {
+   "id": "share_20_40",
+   "name_zh": "20-40 词句子占比",
+   "how": "Fraction of sentences whose word count is in [20, 40] inclusive. Also compute share_short = fraction with < 12 words; a paragraph with share_20_40 high AND share_short == 0 is the typical uniform-length shape.",
+   "human_range": [
+    0.3,
+    0.6
+   ],
+   "human_range_source": "Estimate derived from human academic CV 0.35-0.70 around a mean of 20-28 words (a normal-ish distribution at that spread puts roughly 35-60% of sentences in 20-40). Supporting evidence that GPT revision removes short sentences: Lin & Zhu 2025 (627k arXiv papers; GPT-revised abstracts have 'fewer short sentences'). Calibrate locally.",
+   "llm_direction": "higher",
+   "llm_reference": "Model text concentrates in the mid band; flag > 0.70 with >= 5 sentences. Lin & Zhu 2025 (GPT-3.5/4 revisions of arXiv abstracts): fewer short sentences; Graphite 2026: lower sentence-length spread for all 2025-2026 frontier models.",
+   "weight": 2,
+   "why_zh": "模型偏爱「中等偏长、结构完整」的句子，几乎不写 8 词以内的短句；占比过高说明节奏单一。",
+   "source": "https://arxiv.org/abs/2504.13629 ; https://graphite.io/research/ai-tells",
+   "year_model": "2025 GPT-3.5/4 revision; 2026 frontier"
+  },
+  {
+   "id": "participle_clause_rate",
+   "name_zh": "逗号后现在分词从句率",
+   "how": "Count matches of /,\\s+(?:(?:thereby|thus|further|ultimately|effectively|significantly)\\s+)?([a-z]{3,}ing)\\b(?!\\s+(?:and|or)\\b)/gi in each sentence, excluding captured words in a stoplist: including, according, during, regarding, concerning, following, notwithstanding, excluding, considering (as a preposition before a noun phrase is ambiguous; keep it excluded), nothing, something, anything, everything, thing, things, string, bring, king, ring, spring, setting(s), training (when followed by 'data|set|loss|objective'), learning (when preceded by 'machine|deep|reinforcement|contrastive' on the left of the comma, i.e. it is a list item), embedding(s), encoding(s) when followed by a noun. Also exclude matches where the comma introduces a list item (the previous comma-separated chunk is a single noun phrase of <= 3 words and the sentence contains ', and' or ', or' later). Rate per 1,000 words. Additionally record final_participle = sentence ends with ', V-ing ...' clause (e.g. ', highlighting the importance of X.'), the most recognisable shape.",
+   "human_range": [
+    0,
+    4
+   ],
+   "human_range_source": "Biber 1988 shows present participial clauses are rare in academic prose (they load on the narrative dimension, used for imagery in fiction); the comma-gated regex over-counts slightly. Range per 1,000 words is an estimate; Reinhart et al. 2025 give the human/LLM ratio, not an academic-only absolute rate (their SI Tables S5-S6 have per-register rates).",
+   "llm_direction": "higher",
+   "llm_reference": "Reinhart et al. 2025 (PNAS; HAP-E corpus incl. academic register): GPT-4o uses present participial clauses at 5.3x the human rate (paired Cohen's d = 1.38); instruction-tuned Llama 3 at 2-5x; base Llama 3 close to human. Bagdasarov & Alves 2025 (ACL abstracts): GPT-4o and Qwen 2.5 use more non-finite clausal modifiers. Flag >= 6 per 1,000 words, or >= 2 sentence-final participle clauses in one paragraph.",
+   "weight": 3,
+   "why_zh": "「……, highlighting/demonstrating/enabling ……」是指令微调模型最稳定的句法指纹，人写学术段落里很少用逗号后分词来补一句评价。",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874169/ ; https://aclanthology.org/2025.lm4dh-1.4/",
+   "year_model": "2024-2025; GPT-4o, GPT-4o mini, Llama 3 Instruct, Qwen 2.5"
+  },
+  {
+   "id": "nominalization_rate",
+   "name_zh": "名词化率",
+   "how": "Count tokens of length >= 7 matching /(?:tion|tions|sion|sions|ment|ments|ness|nesses|ity|ities|ance|ances|ence|ences)$/i, excluding a stoplist of non-derived or fixed technical nouns: nation, station, motion, notion, portion, question, mention, option, section, caption, fraction, function, equation, condition, position, region, version, dimension, tension, mission, session, comment, element, segment, moment, experiment, document, environment, government, argument, instrument, sentence, science, evidence, audience, instance, distance, variance, covariance, reference, inference (keep inference excluded in ML text), conference, sequence, difference, entity, city, quantity, identity, community, property(not matched), activity, unity, entity, probability, complexity (keep complexity counted? exclude: domain term), capacity, velocity, density, quality, reality, university, priority. Rate per 1,000 words. Also report nouns-per-sentence of the subset {-tion,-ment,-ness} for comparability with Biber.",
+   "human_range": [
+    35,
+    75
+   ],
+   "human_range_source": "Biber 1988: academic prose 35.8 nominalizations per 1,000 words for -tion/-ment/-ness/-ity only (average over 23 genres 19.9; reported in Torikai 2009). Adding -sion/-ance/-ence and ML terminology pushes human CS prose higher; upper bound 75 is an estimate. https://doi.org/10.14992/00005731",
+   "llm_direction": "higher",
+   "llm_reference": "Reinhart et al. 2025: GPT-4o nominalizations 2.1x human (d = 1.23); instruction-tuned Llama 3 1.5-2x. Bagdasarov & Alves 2025 and Jiang & Hyland 2025 (ChatGPT-4 essays) confirm a noun-heavy style. Flag > 85 per 1,000 words.",
+   "weight": 2,
+   "why_zh": "模型把动作写成名词（the utilization of, the enhancement of），信息密而僵。学术文本本来名词化就高，所以阈值要放宽、权重适中。",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874169/ ; https://doi.org/10.14992/00005731 ; https://aclanthology.org/2025.lm4dh-1.4/",
+   "year_model": "1988 human baseline; 2024-2025 GPT-4o / Llama 3 Instruct"
+  },
+  {
+   "id": "phrasal_coordination_rate",
+   "name_zh": "短语并列率",
+   "how": "Approximation of Biber's phrasal coordination (X and Y with X, Y the same word class, not joining clauses). Count matches of /\\b([a-z]{3,})\\s+(and|or)\\s+([a-z]{3,})\\b/gi where: no comma immediately before 'and/or'; neither word is in the function-word stoplist; the right word is not a pronoun/determiner/auxiliary (which would signal a new clause); and both words share a suffix class when one is detectable (both -ly, both -ive/-al/-ous/-ful/-able, both -tion/-ment/-ness/-ity, or both plural -s), else count anyway. Rate per 1,000 words.",
+   "human_range": [
+    4,
+    12
+   ],
+   "human_range_source": "Estimate for academic prose with this regex (Biber 1988 counts phrasal coordination as a feature of informational written registers; exact academic-only rate not retrieved here). Calibrate on pre-2022 papers from your field.",
+   "llm_direction": "higher",
+   "llm_reference": "Reinhart et al. 2025: GPT-4o phrasal coordination 1.9x human (d = 0.81), consistent across all four instruction-tuned models. Hubarava & Ineichen 2026: coordination slopes became more positive in arXiv after 2022. Flag > 16 per 1,000 words, or >= 2 binomial pairs in one sentence ('robust and scalable', 'efficient and effective').",
+   "weight": 2,
+   "why_zh": "成对形容词、成对名词（accurate and efficient, insights and implications）是模型凑节奏的惯用手法。",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11874169/ ; https://arxiv.org/abs/2610.26008",
+   "year_model": "2024-2026; GPT-4o, Llama 3 Instruct; arXiv AI abstracts post-2022"
+  },
+  {
+   "id": "triad_rate",
+   "name_zh": "三项列举率",
+   "how": "Per-sentence count of serial lists /\\b[\\w-]+(?:\\s+[\\w-]+){0,3},\\s+[\\w-]+(?:\\s+[\\w-]+){0,3},?\\s+(?:and|or)\\s+[\\w-]+/gi (three short items). Score = fraction of sentences containing at least one triad.",
+   "human_range": [
+    0,
+    0.25
+   ],
+   "human_range_source": "Estimate; academic prose uses lists for enumerating datasets or baselines, so exclude triads whose items are capitalised names, numbers or MATHTOK.",
+   "llm_direction": "higher",
+   "llm_reference": "Hubarava & Ineichen 2026: lists of three had their largest positive post-2022 slope changes in arXiv AI and statistics abstracts. Flag > 0.40 (counting only lowercase common-word items).",
+   "weight": 2,
+   "why_zh": "「X、Y 和 Z」三连是模型写作的节奏模板，尤其是三个抽象名词或形容词连用。",
+   "source": "https://arxiv.org/abs/2610.26008",
+   "year_model": "2026; arXiv AI abstracts (mixed models)"
+  },
+  {
+   "id": "sentence_initial_transition_rate",
+   "name_zh": "句首连接词率",
+   "how": "Fraction of sentences whose first 1-3 words (case-insensitive, followed by a comma or by 'the|this|these|it|we') match the list: moreover, furthermore, additionally, in addition, notably, importantly, crucially, consequently, ultimately, overall, collectively, together, taken together, specifically, in particular, as a result, to this end, in summary, in conclusion, by contrast, conversely, finally, first/firstly, second/secondly, third/thirdly. Keep 'however', 'thus', 'therefore' in a separate low-weight list (frequent in human papers too): human_common = however, thus, therefore, hence, similarly, instead. Score uses the main list; report human_common separately.",
+   "human_range": [
+    0,
+    0.2
+   ],
+   "human_range_source": "Hyland & Jiang 2018: transitions in research articles 108.9 per 10,000 words (2015), across all positions and including 'and', 'but'; sentence-initial share of the main list is an estimate for a 5-8 sentence paragraph (about one per paragraph). https://doi.org/10.1016/j.esp.2018.02.001",
+   "llm_direction": "higher",
+   "llm_reference": "Graphite 2026: Gemini 3.1 Pro 'furthermore the' 43x human, 'additionally the' 8.6x, 'ultimately this' 78x; GPT-6 Astra 'together these' 95x; GPT-5.6 Sol uses 'in addition' 14x as often as Astra; Claude Opus 5 'looking ahead the' 33x. Jiang & Hyland 2025 (ChatGPT-4 essays): ChatGPT leans on transitions and endophoric markers for coherence. Flag > 0.35, or two consecutive sentences opening with a main-list item.",
+   "weight": 2,
+   "why_zh": "模型几乎每句都用连接词开头来显示逻辑，人写的段落靠内容本身衔接。具体用哪个词随模型家族变，所以按位置统计而不只靠词表。",
+   "source": "https://graphite.io/research/ai-tells ; https://doi.org/10.1016/j.esp.2025.03.001 ; https://doi.org/10.1016/j.esp.2018.02.001",
+   "year_model": "2026 Gemini 3.1 Pro / GPT-6 Astra / GPT-5.6 Sol / Claude Opus 5; 2025 ChatGPT-4"
+  },
+  {
+   "id": "hedge_rate",
+   "name_zh": "模糊限制语率",
+   "how": "Count per 1,000 words of: may, might, could, would (exclude 'would like'), possibly, perhaps, likely, unlikely, probably, potentially, suggest(s|ed|ing), appear(s|ed) to, seem(s|ed) to, indicate(s|d), tend(s) to, somewhat, relatively, approximately, roughly, in part, to some extent, it is possible that, we believe, we hypothesize, presumably. Exclude 'may' as a month (capitalised May followed by a digit).",
+   "human_range": [
+    6,
+    15
+   ],
+   "human_range_source": "Hyland & Jiang 2016: hedges in 2015 research articles 12.6 (electrical engineering), 12.9 (applied linguistics), 14.8 (sociology, biology) per 1,000 words using the full Hyland list; this shorter list captures most of the frequent items, so the lower bound is set to 6. https://ueaeprints.uea.ac.uk/id/eprint/65920/1/Accepted_manuscript.pdf",
+   "llm_direction": "lower",
+   "llm_reference": "Jiang & Hyland 2025 (ChatGPT-4 vs British student essays, 145 texts each): hedges 7.46 vs 21.25 per 1,000 words. Lin & Zhu 2025: GPT-revised arXiv abstracts use about one-third fewer hedge words. Caveat: GPT-6 Astra hedges more than Claude Opus 5 ('may provide' 36x the Claude rate; Graphite 2026), so treat a low rate as weak evidence only. Flag < 4 per 1,000 words in a paragraph making claims.",
+   "weight": 2,
+   "why_zh": "人写的论文会区分「我们证明了」和「可能说明」，模型润色后的段落往往把限定语磨掉，语气统一地笃定。",
+   "source": "https://www.cambridge.org/core/journals/language-teaching/article/efl-teachers-and-feedback-fatigue-ai-to-the-rescue/03AF36DEF9189D2725013F6C50BA8ED3 ; https://arxiv.org/abs/2504.13629 ; https://graphite.io/research/ai-tells",
+   "year_model": "2025 ChatGPT-4 / GPT-3.5-4 revision; 2026 GPT-6 Astra vs Claude Opus 5"
+  },
+  {
+   "id": "booster_rate",
+   "name_zh": "增强语率",
+   "how": "Count per 1,000 words of: clearly, obviously, undoubtedly, certainly, indeed, definitely, demonstrate(s|d), show(s|ed) that, prove(s|d), confirm(s|ed), establish(es|ed), always, never, in fact, of course, it is clear that, highly, strongly, significantly (exclude when followed within 4 words by 'p', 'p-value', 'level', 'test', '(p', or preceded by 'statistically').",
+   "human_range": [
+    5,
+    10
+   ],
+   "human_range_source": "Hyland & Jiang 2016: boosters in 2015 research articles 5.2 (biology), 5.7 (sociology), 6.7 (applied linguistics), 9.5 (electrical engineering) per 1,000 words.",
+   "llm_direction": "higher",
+   "llm_reference": "Model-dependent. Older ChatGPT-4 essays used fewer boosters than students (3.05 vs 9.88 per 1,000; Jiang & Hyland 2025). 2026 frontier models over-use emphasis instead: Gemini 3.1 Pro uses intensifiers 13x the human rate; Claude Opus 5 favours superlative framing ('single most', 'every single' 112x the Astra rate). Score only the part above the human range; the intensifier_rate metric carries the main frontier signal.",
+   "weight": 1,
+   "why_zh": "学术增强语本身正常；问题在于 2025-2026 的模型把「significantly / clearly / demonstrates」用在没有统计检验支撑的地方。",
+   "source": "https://ueaeprints.uea.ac.uk/id/eprint/65920/1/Accepted_manuscript.pdf ; https://graphite.io/research/ai-tells",
+   "year_model": "2025 ChatGPT-4 (lower); 2026 Gemini 3.1 Pro / Claude Opus 5 (higher)"
+  },
+  {
+   "id": "intensifier_rate",
+   "name_zh": "强调词与夸饰率",
+   "how": "Count per 1,000 words of: incredibly, remarkably, profoundly, fundamentally, dramatically, substantially, immensely, enormously, exceptionally, truly, genuinely, deeply, absolutely, critically, crucially, particularly (sentence-initial only), notably, single most, arguably the most, every single, far more, vastly, unprecedented, groundbreaking, transformative, pivotal, paramount.",
+   "human_range": [
+    0,
+    3
+   ],
+   "human_range_source": "Estimate for research articles: attitude markers in 2015 research articles are only 1.6-3.1 per 1,000 words (Hyland & Jiang 2016), and intensifiers are a subset.",
+   "llm_direction": "higher",
+   "llm_reference": "Graphite 2026: Gemini 3.1 Pro intensifiers 13x human ('incredibly' 18x, 'profound' 25x); Claude Opus 5 'is genuinely' 1,021 vs 4 occurrences, 'single most' absent in Astra; GPT-6 Astra evaluative adjectives ('meaningful' 13x). Flag > 5 per 1,000 words.",
+   "weight": 3,
+   "why_zh": "这是 2025-2026 前沿模型的新味道：不再是 delve，而是 genuinely、remarkably、single most 这类强调和拔高。",
+   "source": "https://graphite.io/research/ai-tells",
+   "year_model": "2026 Gemini 3.1 Pro / Claude Opus 5 / GPT-6 Astra"
+  },
+  {
+   "id": "corrective_framing_rate",
+   "name_zh": "对比式定义率（不是 X 而是 Y）",
+   "how": "Fraction of sentences matching any of: /\\bnot (?:just|only|merely|simply)\\b[^.;]{1,80}\\bbut\\b/i ; /\\brather than (?:merely|simply|relying|focusing|treating)\\b/i ; /\\bless (?:like )?(?:a |an )?[\\w-]+(?: [\\w-]+){0,3},? (?:and )?more (?:like )?/i ; /\\bis not (?:just |simply |merely )?(?:a |an |the )?[\\w-]+(?: [\\w-]+){0,3}[;,—-]\\s*(?:it is|it's|but)\\b/i ; /\\b(?:instead|rather), it\\b/i ; /\\bwithout (?:sacrificing|compromising|losing|requiring)\\b/i.",
+   "human_range": [
+    0,
+    0.08
+   ],
+   "human_range_source": "Estimate; such frames are rare in pre-2022 human text (Graphite 2026 reports human rates of near zero for most of these frames).",
+   "llm_direction": "higher",
+   "llm_reference": "Graphite 2026: GPT-6 Astra talks about what things aren't 12x as often as humans ('not simply' 157x, 'rather than relying' 187x, 'the _ is not simply' 576x); Claude Opus 5 'less like a _ and more like' 105x, 'rather than merely' 160x; Gemini 3.1 Pro 'is not just a _ it is' 153x; 'without sacrificing/losing/compromising' 2.6-70x across all three. Flag > 0.15 or any two in one paragraph.",
+   "weight": 3,
+   "why_zh": "先否定再肯定、承诺好处却不付代价，是当前三大家族共有且在新版本里还在增长的句式。",
+   "source": "https://graphite.io/research/ai-tells",
+   "year_model": "2026 GPT-6 Astra / Claude Opus 5 / Gemini 3.1 Pro"
+  },
+  {
+   "id": "we_rate",
+   "name_zh": "第一人称 we 率",
+   "how": "Count per 1,000 words of tokens we, our, ours, us (exclude 'us' in 'U.S.' and uppercase 'US'). Report separately we_subject = 'we' followed by a verb-like word (any word not in the function-word stoplist).",
+   "human_range": [
+    5,
+    25
+   ],
+   "human_range_source": "Hyland & Jiang 2016: 'we' alone 7.1 per 1,000 words in 2015 electrical-engineering articles and total self-mention 8.6; ML/CS papers are more 'we'-heavy (estimate for the upper bound). https://ueaeprints.uea.ac.uk/id/eprint/65920/1/Accepted_manuscript.pdf",
+   "llm_direction": "lower",
+   "llm_reference": "Jiang & Hyland 2025: self-mention 0.08 per 1,000 words in ChatGPT-4 essays vs 3.20 in student essays. van Nuenen 2026: GPT-5.4, Claude Sonnet 4.6 and Gemini 3.1 Pro rewrites all decrease first-person pronouns (13/13 markers shifted in the same direction). Graphite 2026: human writing is more first-person. Flag 0 in a methods/results paragraph of >= 60 words that describes the authors' own work.",
+   "weight": 2,
+   "why_zh": "ML 论文作者大量写「we propose / we find」；模型润色时常改成无主语的名词化或 this paper，人味随之消失。",
+   "source": "https://ueaeprints.uea.ac.uk/id/eprint/65920/1/Accepted_manuscript.pdf ; https://export.arxiv.org/pdf/2604.22142 ; https://graphite.io/research/ai-tells",
+   "year_model": "2025 ChatGPT-4; 2026 GPT-5.4 / Claude Sonnet 4.6 / Gemini 3.1 Pro"
+  },
+  {
+   "id": "em_dash_rate",
+   "name_zh": "破折号率",
+   "how": "Count per 1,000 words of: the character U+2014, LaTeX '---', and ' -- ' (spaced double hyphen used as a dash). Do not count number ranges like '1--5' (digit on both sides).",
+   "human_range": [
+    0,
+    3
+   ],
+   "human_range_source": "Estimate for research prose. A 2026 stylometry study found 3.2 em dashes per 1,000 tokens in a human English original and 0.0 in human translations.",
+   "llm_direction": "higher",
+   "llm_reference": "Weakening signal. GPT-4o: 10-27 per 1,000 tokens (Stylometry of Machines 2026). Graphite 2026: GPT-6 Astra uses em dashes about one-eighth as often as humans, Claude Opus 5 about the human rate, Gemini 3.1 Pro has nearly stopped. Frontier rewrites still raise dash frequency by 326% (d = +1.12) over personal narrative (van Nuenen 2026). Flag > 6 per 1,000 words; never penalise absence.",
+   "weight": 1,
+   "why_zh": "破折号是 2024 年前后的典型标志，现在 GPT 和 Gemini 已经刻意压低，只剩旧模型和部分 Claude 还多用；只看过量，不看缺失。",
+   "source": "https://graphite.io/research/ai-tells ; https://aclanthology.org/2026.stygenai-1.5.pdf ; https://export.arxiv.org/pdf/2604.22142",
+   "year_model": "2024-2025 GPT-4o (high); 2026 GPT-6 Astra / Gemini 3.1 Pro (low), Claude Opus 5 (human-like)"
+  },
+  {
+   "id": "content_ttr",
+   "name_zh": "实词类符形符比",
+   "how": "Moving-average TTR (MATTR) over content words with window w = 25 (if fewer than 25 content words, use raw types/tokens and mark low confidence). Lemmatise lightly: strip plural -s/-es and -ed/-ing only when the stem is >= 4 letters.",
+   "human_range": [
+    0.7,
+    0.88
+   ],
+   "human_range_source": "Estimate for MATTR-25 on content words in research paragraphs (technical prose repeats key terms, which lowers TTR). Calibrate locally.",
+   "llm_direction": "higher",
+   "llm_reference": "Bagdasarov & Alves 2025: MGT abstracts (GPT-4o, Llama 3.1, Qwen 2.5) show higher lemma entropy than human abstracts. Graphite 2026: all nine 2025-2026 models have higher MTLD than human articles. van Nuenen 2026: frontier rewrites raise MTLD by 52.7% (d = +1.59). Flag above the human range; low TTR is not a human signal by itself.",
+   "weight": 1,
+   "why_zh": "模型爱换同义词避免重复，人写技术段落会反复用同一个术语；词汇多样性偏高反而可疑。",
+   "source": "https://aclanthology.org/2025.lm4dh-1.4/ ; https://graphite.io/research/ai-tells ; https://export.arxiv.org/pdf/2604.22142",
+   "year_model": "2025 GPT-4o / Llama 3.1 / Qwen 2.5; 2026 frontier"
+  },
+  {
+   "id": "mean_word_length",
+   "name_zh": "平均词长",
+   "how": "Mean number of letters per alphabetic token (exclude MATHTOK, numbers, and all-caps acronyms of length <= 6).",
+   "human_range": [
+    4.8,
+    5.6
+   ],
+   "human_range_source": "Graphite 2026: human web articles average 4.9 characters per word; academic prose is longer, upper bound is an estimate. Hubarava & Ineichen 2026 attribute 54-94% of the post-2022 readability drop in arXiv and medRxiv abstracts to longer words, so pre-2022 papers are the right baseline.",
+   "llm_direction": "higher",
+   "llm_reference": "Graphite 2026: AI models average 5.2-5.7 characters per word vs 4.9 for humans; van Nuenen 2026: +8.5% word length (d = +1.50) after frontier rewriting; Vansteenhuyse et al. 2026: mean word length rises from 2023 in top-tier security papers. Flag > 5.9.",
+   "weight": 1,
+   "why_zh": "模型偏爱长词（utilize、facilitate、comprehensive），段落整体词长上移；学术文本本来就长，所以只作弱信号。",
+   "source": "https://graphite.io/research/ai-tells ; https://arxiv.org/abs/2610.26008 ; https://arxiv.org/html/2604.09316v1",
+   "year_model": "2026 frontier; post-2022 arXiv"
+  },
+  {
+   "id": "comma_per_sentence",
+   "name_zh": "每句逗号数",
+   "how": "Mean commas per sentence, excluding commas inside numbers (1,000) and inside citation remnants. Also compute its standard deviation; low sd together with high mean signals templated clause stacking.",
+   "human_range": [
+    1,
+    2.5
+   ],
+   "human_range_source": "Estimate for research prose; calibrate locally.",
+   "llm_direction": "higher",
+   "llm_reference": "van Nuenen 2026: comma frequency +67% (d = +1.40) after GPT-5.4 / Claude Sonnet 4.6 / Gemini 3.1 Pro rewriting. Overlaps with participle and triad metrics, so keep weight low.",
+   "weight": 1,
+   "why_zh": "逗号堆叠是分词从句、三连列举、插入语的共同副产品。",
+   "source": "https://export.arxiv.org/pdf/2604.22142",
+   "year_model": "2026 GPT-5.4 / Claude Sonnet 4.6 / Gemini 3.1 Pro"
+  },
+  {
+   "id": "this_noun_opener_rate",
+   "name_zh": "This/These+名词句首率",
+   "how": "Fraction of sentences (excluding the first) starting with /^(This|These|Such|That)\\s+[a-z]+(?:\\s+[a-z]+)?\\s+(is|are|was|were|has|have|can|could|may|will|enables?|allows?|ensures?|provides?|highlights?|underscores?|demonstrates?|suggests?|reveals?)\\b/.",
+   "human_range": [
+    0,
+    0.25
+   ],
+   "human_range_source": "Estimate; anaphoric 'This + noun' is a normal academic cohesion device, so only an excess is scored.",
+   "llm_direction": "higher",
+   "llm_reference": "Jiang & Hyland 2025 (JEAP, ChatGPT-4 vs students): ChatGPT prefers the determiner + noun pattern and relies more heavily on anaphoric references (2.25 vs 1.73 per 1,000 words) while students use more cataphoric ones. Flag > 0.40.",
+   "weight": 1,
+   "why_zh": "「This approach ensures…」「This highlights…」式的回指总结句，模型用得比人密。",
+   "source": "https://ueaeprints.uea.ac.uk/id/eprint/99124/1/metadiscursive_nouns_revised.pdf",
+   "year_model": "2025 ChatGPT-4"
+  }
+ ],
+ "score": {
+  "description": "Paragraph score S in 0-100 (higher = more AI-like). S = round(100 * (1 - exp(-(wL*L + wR*R + wM*c*M) / K))), with K = 1.6 and default weights wL = 0.40 (lexical), wR = 0.25 (rules), wM = 0.35 (metrics). Saturating instead of linear so one strong family cannot exceed 100 and several weak ones add up.",
+  "lexical_component": "L = sum over lexicon hits of (item_weight * recency) per 100 words, then L = min(L / 3, 2). recency = 1.0 for items whose evidence is 2025-2026 frontier models (GPT-5.x/6, Claude 4.x/5.x, Gemini 2.5/3.x), 0.6 for 2024 (GPT-4o era), 0.3 for 2023 ChatGPT-3.5/4 markers such as 'delve', 'tapestry', 'intricate'. item_weight 1-3 comes from the lexicon file. Count each distinct item at most twice per paragraph.",
+  "rule_component": "R = sum of rule hits (multi-word templates and sentence frames from the rules file, e.g. sentence-final participle, 'not just X but Y', 'plays a crucial role in', 'in the realm of'), each weighted 1-3 by severity and multiplied by the same recency factor, then R = min(R / 3, 2).",
+  "metric_component": "For each metric m with value x, human range [lo, hi] and direction d: if d = higher, dev = max(0, (x - hi) / (hi - lo)); if lower, dev = max(0, (lo - x) / (hi - lo)); if narrower, dev = max(0, (lo - x), (x - hi)) / (hi - lo). Cap dev at 2. Deviation in the human (non-LLM) direction gives 0, never a bonus. M = sum(weight_m * dev_m) / sum(weight_m over metrics with valid values) * 2, capped at 2. Metrics that overlap (comma_per_sentence with participle_clause_rate and triad_rate) should not both contribute more than their max(weight).",
+  "confidence": "c = min(1, n_sentences / 5) * min(1, n_words / 80). For c < 0.4 renormalise so wM shifts to the lexical and rule components (wL' = wL + 0.6*wM*(1-c), wR' = wR + 0.4*wM*(1-c)). Always display c next to the score.",
+  "bands": "0-20 reads as human; 20-40 mild AI features (typical of heavy human editing or non-native polish); 40-65 likely LLM-drafted or LLM-polished; 65-100 strong, multi-family evidence. The score is a revision aid, not an authorship verdict.",
+  "explanations": "For every point contributed, keep the evidence (matched span, metric value vs human range, metric id) so the UI can underline spans and show 'sentence-length CV 0.21, human 0.35-0.70'."
+ },
+ "detector_background": {
+  "binoculars": "Hans et al. 2024 (ICML): ratio of a text's log-perplexity under one model to its cross-perplexity between two closely related models (observer and performer). Machine text is unsurprising relative to what a model itself would predict. Needs logits from two LLMs. https://arxiv.org/abs/2401.12070",
+  "fast_detectgpt": "Bao et al. 2024 (ICLR): conditional probability curvature, i.e. how much the observed token log-probabilities exceed the expected log-probability of sampled alternative tokens under the same model, normalised by their variance. Needs logits. https://arxiv.org/abs/2310.05130",
+  "successors_2025_2026": "AdaDetectGPT (2025) learns a witness function over Fast-DetectGPT-style logit statistics with statistical guarantees (https://arxiv.org/abs/2510.01268). DNA-DetectLLM (2025) iteratively 'repairs' a text toward the model's preferred tokens and measures repair cost (https://arxiv.org/abs/2509.15550). TempTest (2025) uses local normalisation distortion from temperature sampling (https://arxiv.org/abs/2503.20421). Prototype routing (Bao and coauthors, 2026) picks the surrogate model per input (https://arxiv.org/abs/2602.01240). kNNProxy (2026) aligns a proxy model to black-box sources without training (https://arxiv.org/abs/2604.02008). Luminol-AIDetect (2026) measures perplexity shift under random sentence shuffling, exploiting the structural fragility of autoregressive text (https://arxiv.org/abs/2604.25860). Implicit-reward-model detection (2026) scores text with the implicit reward of an aligned vs reference model (https://arxiv.org/abs/2604.21223). All of these still need token probabilities from at least one surrogate model.",
+  "logit_free_options": "(1) Compression ratio as a perplexity proxy: ZipPy (Thinkst, MIT licence) seeds LZMA/zlib/Brotli with a small corpus of AI-generated text and measures how much the sample improves compression; 82% accuracy on prompted English prose in their 2023 test, weak on unusual domains. Feasible in the browser via CompressionStream('deflate') with an in-domain seed of LLM-written ML paragraphs plus a human seed for a two-sided delta; needs >= 300 characters and is sensitive to LaTeX and formatting, so run it on the stripped text and keep weight low (it is a document-level, not sentence-level, signal). https://github.com/thinkst/zippy (2) Burstiness (sentence-length CV), already in this spec. (3) Shuffling sensitivity (Luminol) and rewrite-distance methods need a model and are not usable offline. Conclusion: no logit-based statistic transfers directly; the usable proxies are compression delta and sentence-length variance.",
+  "reliability": "Detector accuracy is lower on edited and non-native text; production-condition confounds can flip verdicts (Kirichenko 2026, https://arxiv.org/abs/2611.05385). Conformal calibration is recommended where a false positive carries a cost (https://arxiv.org/abs/2505.05084)."
+ },
+ "notes": [
+  "Recency: the strongest 2026 signals are corrective framing, intensifiers/superlatives, narrow sentence-length spread, participle clauses and longer words. The em dash and 'delve'-type vocabulary are fading or reversed in GPT-6 Astra and Gemini 3.1 Pro (Graphite 2026), so they carry low weight.",
+  "Family differences: 65% of Graphite's 12,877 tells are unique to one family. GPT-6 Astra: corrective phrasing and hedges ('may provide', 'need not'); Claude Opus 5: superlatives, 'genuinely', 'less like a _ and more like'; Gemini 3.1 Pro: intensifiers and formal transitions ('furthermore', 'additionally'). Syntactic metrics are family-agnostic; family-specific items belong in the lexicon.",
+  "Non-native writers: L2 academic prose often has narrow sentence length, many sentence-initial transitions (Moreover/Furthermore taught in EAP courses), fewer hedges and heavy nominalisation, so these metrics produce false positives on human non-native text. Lin & Zhu 2025 also show that non-native and junior researchers adopt LLM polish most. Never present the score as an authorship verdict; present it as 'reads as AI-polished' with per-feature fixes.",
+  "Short paragraphs: rates per 1,000 words are meaningless below ~60 words (one hit in a 40-word paragraph is 25/1,000). Use the confidence factor c, require >= 4 sentences for sent_len_sd and share_20_40, and prefer document-level aggregation (pool counts over a section, then compare per paragraph against the section mean).",
+  "Domain baseline: human ranges marked 'estimate' are not taken from a published table and should be recalibrated by running the same JS code on 50-100 pre-2022 papers from the user's own subfield (arXiv cs.LG/cs.CL before Nov 2022) and taking the 10th-90th percentile per metric. Reinhart et al. 2025 SI Tables S5-S6 (per-feature rates and effect sizes) and the OSF code are the best source for exact Biber-feature rates.",
+  "Section effects: abstracts and introductions naturally have more boosters, transitions and nominalisations; methods sections have fewer hedges and more 'we'; related-work paragraphs have low 'we'. Apply section-specific ranges if the section is known.",
+  "Regex limits: participle, phrasal-coordination and nominalisation counts are approximations of Biber features without a POS tagger; expect 10-25% error per paragraph. They are reliable as ratios against a calibrated baseline, less so as absolute rates.",
+  "Licensing: no data was copied verbatim from non-permissive sources; word lists here are written from the cited findings. Graphite's tells data is downloadable from their page but its licence was not verified, so it is described, not copied. ZipPy code is MIT-licensed.",
+  "Model names such as GPT-6 Astra, GPT-5.6 Sol, Claude Opus 5 and Gemini 3.1 Pro are as reported by the Graphite 2026 study; numeric em-dash and sentence-length values per model are in that page's charts and were not extracted as numbers here."
+ ]
+}

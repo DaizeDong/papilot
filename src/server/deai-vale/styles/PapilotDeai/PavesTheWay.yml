@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“铺平道路”。写出下一步具体能做什么，或删除。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bpav(?:e|es|ed|ing)\s+the\s+way\b'

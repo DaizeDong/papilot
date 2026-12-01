@@ -1,0 +1,7 @@
+# https://github.com/AshwinSathian/humanize-writing-skill/blob/main/reference/research/2026-update.md
+extends: occurrence
+message: 'AI 痕迹:破折号过多。改用逗号、括号、冒号或拆句。'
+level: warning
+scope: paragraph
+max: 1
+token: '(?i)—|\s--\s|\s–\s'

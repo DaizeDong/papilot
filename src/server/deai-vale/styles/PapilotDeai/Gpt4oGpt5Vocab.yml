@@ -1,0 +1,7 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: occurrence
+message: 'AI 痕迹:GPT-4o/GPT-5时期高频词。保留一个必要用法，其余换成具体动词。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\b(?:showcas\w*|enhanc(?:e|es|ed|ing)|emphasiz\w+|align(?:s|ed)?\s+with|foster(?:s|ed|ing)?|underscor\w+)\b'

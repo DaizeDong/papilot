@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“深远影响”。写出具体会改变哪项实践或结论。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:broader|far-reaching|profound|wide-ranging)\s+(?:implications|impact|consequences|ramifications)\b'

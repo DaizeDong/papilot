@@ -1,0 +1,4636 @@
+{
+ "_about": {
+  "title": "Papilot de-AI lexicon",
+  "date": "2026-12-01",
+  "note": "Compiled for the focus view AI-trace check from public 2023-2026 studies and style guides (Graphite AI Tells 2026, TextPulse 2026, Wikipedia Signs of AI writing, arXiv papers and open-source humanizer guides). Word lists are written from the cited findings, not copied. A revision aid, not an authorship verdict.",
+  "sources": [
+   "https://aclanthology.org/2025.findings-acl.657/",
+   "https://arxiv.org/abs/2403.07183",
+   "https://arxiv.org/abs/2412.11385",
+   "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "https://github.com/AIScientists-Dev/academic-humanizer",
+   "https://github.com/anthropics/claude-code/issues/77136",
+   "https://github.com/berenslab/llm-excess-vocab",
+   "https://github.com/blader/humanizer",
+   "https://github.com/conorbronsdon/avoid-ai-writing",
+   "https://github.com/junbolian/Academic-Humanizer",
+   "https://github.com/matsuikentaro1/humanizer_academic",
+   "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "https://github.com/tbhb/vale-ai-tells",
+   "https://graphite.io/research/ai-tells",
+   "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf"
+  ]
+ },
+ "entries": [
+  {
+   "term": "a crucial step toward",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "a dial worth turning",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Anthropic's own 'mannered prose' example (Claude Fable 5.1 guide, 2026)."
+  },
+  {
+   "term": "a pivotal step toward",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "absolutely",
+   "kind": "word",
+   "weight": 3,
+   "excess": 110,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro intensifier; ratio vs GPT-6 Astra."
+  },
+  {
+   "term": "absolutely essential",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 32,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro importance flag."
+  },
+  {
+   "term": "adds another layer",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 27,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 transition."
+  },
+  {
+   "term": "another dimension",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 117,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra transition. Literal dimensions in math/ML are fine."
+  },
+  {
+   "term": "arguably the most",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 superlative; 0 in GPT-6 Astra articles."
+  },
+  {
+   "term": "ascertained that",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "584 vs 0 human occurrences."
+  },
+  {
+   "term": "at its core",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep; in Graphite boilerplate set."
+  },
+  {
+   "term": "bolster",
+   "kind": "word",
+   "weight": 3,
+   "excess": 21,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Rewrite enrichment; also GPT-4/4o era."
+  },
+  {
+   "term": "clearer",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era; Graphite/avoid-ai-writing tier 2. Fine for comparisons with a stated criterion."
+  },
+  {
+   "term": "commendable",
+   "kind": "word",
+   "weight": 3,
+   "excess": 18,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Also 9.8x in ICLR peer reviews (Liang 2024); reviewer-response boilerplate."
+  },
+  {
+   "term": "consequently",
+   "kind": "word",
+   "weight": 3,
+   "excess": 11,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Rewrite connective; fine when a real causal step follows."
+  },
+  {
+   "term": "constitutes",
+   "kind": "word",
+   "weight": 3,
+   "excess": 27,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Substitute for 'is'; per-10k 0.24 -> 6.6."
+  },
+  {
+   "term": "deliberate",
+   "kind": "word",
+   "weight": 3,
+   "excess": 26,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 evaluative adjective."
+  },
+  {
+   "term": "delineates",
+   "kind": "word",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Grok writes 5.3/10k vs 0.004 in sources; 'delineates the' 1,285 vs 0 human texts."
+  },
+  {
+   "term": "dependable",
+   "kind": "word",
+   "weight": 3,
+   "excess": 59,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra 59x; Claude Opus 5.5 23x. Fine when reporting measured reliability."
+  },
+  {
+   "term": "distinction matters",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra; 0 human occurrences (infinite ratio)."
+  },
+  {
+   "term": "does not by itself establish",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Corrective hedge; tied to mid-2026 (GPT-5.6 era)."
+  },
+  {
+   "term": "does real work",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "note": "Always-flag (Kemp 2026)."
+  },
+  {
+   "term": "does the heavy lifting",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Anthropomorphic justification (Claude era)."
+  },
+  {
+   "term": "enormously",
+   "kind": "word",
+   "weight": 3,
+   "excess": 45,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 intensifier; ratio vs GPT-6 Astra."
+  },
+  {
+   "term": "every single",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 112,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5; ratio vs GPT-6 Astra."
+  },
+  {
+   "term": "extensive experiments",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier; name the datasets."
+  },
+  {
+   "term": "extensive experiments demonstrate",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier plus scope verb."
+  },
+  {
+   "term": "foster",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era and GPT-4o era."
+  },
+  {
+   "term": "furthermore",
+   "kind": "word",
+   "weight": 3,
+   "excess": 43,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro ('furthermore the' 43x; 0 in GPT-6 Astra). Fine once; flag sentence-initial runs."
+  },
+  {
+   "term": "genuinely",
+   "kind": "word",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A intensifier; Claude Opus 5 'is genuinely' 1,021 vs 4 human (Graphite 2026)."
+  },
+  {
+   "term": "has attracted increasing attention",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "has garnered significant attention",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "has the potential to revolutionize",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "here's the thing",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up; Claude chat register."
+  },
+  {
+   "term": "honest caveat",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude 'honest' label family."
+  },
+  {
+   "term": "honest count",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "'Honest' attached to a number (Claude era)."
+  },
+  {
+   "term": "honest framing",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude Opus 4.8+ repeated term."
+  },
+  {
+   "term": "honest limits",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude 'honest' label family."
+  },
+  {
+   "term": "immense",
+   "kind": "word",
+   "weight": 3,
+   "excess": 22,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro evaluative adjective."
+  },
+  {
+   "term": "in association with",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague association (2026)."
+  },
+  {
+   "term": "in connection with",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague association; listed as a most common newer sign (2026)."
+  },
+  {
+   "term": "incredibly",
+   "kind": "word",
+   "weight": 3,
+   "excess": 18,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro intensifier (1,835x vs GPT-6 Astra)."
+  },
+  {
+   "term": "instead it is",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 29,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro contrast."
+  },
+  {
+   "term": "intricate",
+   "kind": "word",
+   "weight": 3,
+   "excess": 15,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Also 11.2x in ICLR reviews; Juzek focal word."
+  },
+  {
+   "term": "is especially helpful",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 12,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 vs Opus 5 helpfulness language."
+  },
+  {
+   "term": "is genuinely",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 26,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5: 1,021 vs 4 human occurrences; 26x is vs Opus 5.5."
+  },
+  {
+   "term": "is more than a _ it",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 98,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Frame: _ is a gap of up to 3 words. Claude Opus 5.5 contrast."
+  },
+  {
+   "term": "is not just",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 18,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro contrast."
+  },
+  {
+   "term": "is not just a _ it is",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 153,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Frame: _ is a gap of up to 3 words. Gemini 3.1 Pro."
+  },
+  {
+   "term": "is the unlock",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude made-up aphorism ('instrumentation is the unlock')."
+  },
+  {
+   "term": "just as important",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 13,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5."
+  },
+  {
+   "term": "keeps us honest",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Honesty credited to a check (Claude era)."
+  },
+  {
+   "term": "less like a _ and more like",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 105,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Frame: _ is a gap of up to 3 words. Claude Opus 5 'less X, more Y' comparison."
+  },
+  {
+   "term": "let that sink in",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "One-line closer."
+  },
+  {
+   "term": "load-bearing",
+   "kind": "word",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Claude (Opus 4.6+) figurative tic; literal structural engineering use is fine."
+  },
+  {
+   "term": "looking ahead",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 33,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 ('looking ahead the'); Opus 5.5 40x."
+  },
+  {
+   "term": "matters",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era; also Graphite 'X matters' frames for Claude Opus 5/5.5."
+  },
+  {
+   "term": "matters because",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 357,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra 357x, Claude Opus 5 132x."
+  },
+  {
+   "term": "matters enormously",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 15,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5 vs Opus 5.5."
+  },
+  {
+   "term": "matters more than",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 93,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 importance flag."
+  },
+  {
+   "term": "matters most",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 12,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5."
+  },
+  {
+   "term": "meaningful",
+   "kind": "word",
+   "weight": 3,
+   "excess": 13,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra; Opus 5.5 8x. 'Statistically meaningful' needs a test."
+  },
+  {
+   "term": "meticulous",
+   "kind": "word",
+   "weight": 3,
+   "excess": 30,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Also 34.7x in ICLR reviews (Liang 2024)."
+  },
+  {
+   "term": "meticulously",
+   "kind": "word",
+   "weight": 3,
+   "excess": 214,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "214x in academic rewrites (Gemini extreme)."
+  },
+  {
+   "term": "necessitated by",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 959,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "959 vs 1 human occurrence in the paired corpus."
+  },
+  {
+   "term": "not only about",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 13,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5."
+  },
+  {
+   "term": "not simply",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 157,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra corrective framing."
+  },
+  {
+   "term": "of paramount importance",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "one honest caveat",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude 'honest' framing."
+  },
+  {
+   "term": "opens new avenues",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "paves the way",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "paving the way",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hype."
+  },
+  {
+   "term": "pivotal",
+   "kind": "word",
+   "weight": 3,
+   "excess": 15,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Rewrite enrichment; GPT-4/4o era (Wikipedia)."
+  },
+  {
+   "term": "plays a crucial role",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "practical",
+   "kind": "word",
+   "weight": 3,
+   "excess": 26,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra. Ok with a stated criterion (cost, steps)."
+  },
+  {
+   "term": "profound",
+   "kind": "word",
+   "weight": 3,
+   "excess": 25,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro; also in Graphite's cross-family hype-word set."
+  },
+  {
+   "term": "quietly",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era (Wikipedia); also humanizer and Claude 'magic adverb' reports."
+  },
+  {
+   "term": "rather than merely",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 160,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 corrective framing."
+  },
+  {
+   "term": "rather than relying",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 187,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra corrective framing."
+  },
+  {
+   "term": "rather than simply",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 43,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 43x, Opus 5.5 32x."
+  },
+  {
+   "term": "really lands",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative 'lands'."
+  },
+  {
+   "term": "remarkably",
+   "kind": "word",
+   "weight": 3,
+   "excess": 19,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro; also 3x Opus 5 vs Opus 5.5."
+  },
+  {
+   "term": "serves as a",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 8,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Copula avoidance; 8x in academic rewrites."
+  },
+  {
+   "term": "single most",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 superlative; 0 in GPT-6 Astra articles."
+  },
+  {
+   "term": "that is the real win",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "One-line closer."
+  },
+  {
+   "term": "the _ is not simply",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 576,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Frame: _ is a gap of up to 3 words. GPT-6 Astra."
+  },
+  {
+   "term": "the point lands",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative 'lands'."
+  },
+  {
+   "term": "the real question is",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep."
+  },
+  {
+   "term": "thereby",
+   "kind": "word",
+   "weight": 3,
+   "excess": 13,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Strongest AI-leaning connective in academic rewrites (Grok extreme); fine once per section."
+  },
+  {
+   "term": "thereby facilitating",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "906 rewrites vs 0 human texts: near-deterministic rewrite marker."
+  },
+  {
+   "term": "this comprehensive guide",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro; 0 in GPT-6 Astra; never appropriate in a paper."
+  },
+  {
+   "term": "this matters",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 116,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 importance flag."
+  },
+  {
+   "term": "together these",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 95,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra summary transition."
+  },
+  {
+   "term": "ultimately this",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 78,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro closing transition."
+  },
+  {
+   "term": "underscores",
+   "kind": "word",
+   "weight": 3,
+   "excess": 19,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Rewrite enrichment; also Kobak and Juzek focal word."
+  },
+  {
+   "term": "utilized",
+   "kind": "word",
+   "weight": 3,
+   "excess": 7,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Latinate substitute for 'used' (human 'used' drops to 1/9)."
+  },
+  {
+   "term": "what comes next",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 28,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 28x, Opus 5.5 24x."
+  },
+  {
+   "term": "why _ matters",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 92,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Frame: _ is a gap of up to 3 words. Claude Opus 5.5."
+  },
+  {
+   "term": "with the rapid development of",
+   "kind": "phrase",
+   "weight": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "without requiring",
+   "kind": "phrase",
+   "weight": 3,
+   "excess": 70,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra tradeoff-free promise; fine if the requirement is named and actually removed."
+  },
+  {
+   "term": "emphasizing",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-5 era; Juzek focal word. (excess from https://arxiv.org/abs/2412.11385)",
+   "excess": 397
+  },
+  {
+   "term": "enhance",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4o and GPT-5 eras; ok for image/signal enhancement."
+  },
+  {
+   "term": "highlighting",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-5 era; often a dangling -ing tail."
+  },
+  {
+   "term": "showcasing",
+   "kind": "word",
+   "weight": 3,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-5 era (mid-2025 to mid-2026); Juzek focal word. (excess from https://arxiv.org/abs/2412.11385)",
+   "excess": 1396
+  },
+  {
+   "term": "a crucial role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "a growing body of literature",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Literature-review boilerplate."
+  },
+  {
+   "term": "a growing body of work",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Literature-review boilerplate."
+  },
+  {
+   "term": "a key role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "a pivotal role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "a step in the right direction",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Inflated significance."
+  },
+  {
+   "term": "a vital role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "a wide range of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier."
+  },
+  {
+   "term": "actionable",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "actually",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Overused AI word (humanizer 2026); intensifier use only."
+  },
+  {
+   "term": "additionally",
+   "kind": "word",
+   "weight": 2,
+   "excess": 8.6,
+   "family": "gemini",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Gemini 3.1 Pro ('additionally the'; 1,139x vs Astra); also GPT-4 era (Wikipedia)."
+  },
+  {
+   "term": "adept",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "an enormous amount",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 8,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5 vs Opus 5.5."
+  },
+  {
+   "term": "at the forefront",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "based on available information",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Knowledge-limit hedge."
+  },
+  {
+   "term": "beacon",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "belt-and-suspenders",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude tic."
+  },
+  {
+   "term": "best-in-class",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "blast radius",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude chat/code tic."
+  },
+  {
+   "term": "breathtaking",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "bridge this gap",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "bridges the gap",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype; ok when the gap is quantified."
+  },
+  {
+   "term": "burgeoning",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "can help you",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 8,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 vs Opus 5; second person is rare in papers anyway."
+  },
+  {
+   "term": "can provide",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 23,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra hedge; ratio vs Claude Opus 5."
+  },
+  {
+   "term": "catalyze",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "certainly!",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Chatbot residue."
+  },
+  {
+   "term": "comes in handy",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Colloquial assessment."
+  },
+  {
+   "term": "commitment to",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "complex and multifaceted",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "comprehensive experiments",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier."
+  },
+  {
+   "term": "consistently outperforms",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Scope overclaim."
+  },
+  {
+   "term": "cornerstone",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "could potentially",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Stacked qualifiers."
+  },
+  {
+   "term": "could potentially create",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Hedge-stacked prediction."
+  },
+  {
+   "term": "cutting-edge",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "daunting",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A."
+  },
+  {
+   "term": "dawn of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "deep dive",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Overused AI word."
+  },
+  {
+   "term": "deeply integrated",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 2 significance collocation of 'deeply'."
+  },
+  {
+   "term": "deeply rooted",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "deliberately",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Assertive adverb; Claude Opus 5 'deliberate' 26x (Graphite)."
+  },
+  {
+   "term": "delicate balance",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases; also academic 'delicate trade-off'."
+  },
+  {
+   "term": "democratize",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "demonstrably",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Assertive adverb."
+  },
+  {
+   "term": "demonstrate the superiority",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Scope boilerplate."
+  },
+  {
+   "term": "demonstrates the effectiveness",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Scope boilerplate."
+  },
+  {
+   "term": "despite recent advances",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "despite significant progress",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "despite these challenges",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Outline-like challenges conclusion."
+  },
+  {
+   "term": "diverse array",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "does the work",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Anthropomorphic justification; 'X does the work of Y' can be literal."
+  },
+  {
+   "term": "doing the real work",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Anthropomorphic justification."
+  },
+  {
+   "term": "don't get me wrong",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Arguing with no one."
+  },
+  {
+   "term": "double-edged sword",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "dynamic interplay",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "earns its keep",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative 'earns'; Anthropic 'mannered prose' example."
+  },
+  {
+   "term": "echoed",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era ('echoed by', 'echoes')."
+  },
+  {
+   "term": "effectively addresses",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Scope boilerplate."
+  },
+  {
+   "term": "elevate",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "elucidate",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "embark",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "employed",
+   "kind": "word",
+   "weight": 2,
+   "excess": 6,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Substitute for 'used'; per-10k 1.25 -> 7.8."
+  },
+  {
+   "term": "empower",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "encompasses",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "endeavor",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "ever-evolving",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A."
+  },
+  {
+   "term": "evolving landscape",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "exceptional",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers."
+  },
+  {
+   "term": "exciting times ahead",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Inflated significance closer."
+  },
+  {
+   "term": "exemplifies",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "experts argue",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague attribution (marked dated)."
+  },
+  {
+   "term": "far-reaching implications",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "for the first time",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Novelty padding; needs evidence."
+  },
+  {
+   "term": "frankly",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler; Claude Opus 5 chat register."
+  },
+  {
+   "term": "fundamentally",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Magic adverb; fine in 'fundamentally different' with evidence."
+  },
+  {
+   "term": "future outlook",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Stock section or closing."
+  },
+  {
+   "term": "game-changer",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "gently push back",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude chat tic."
+  },
+  {
+   "term": "genuine",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "grapple",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "great question",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Chatbot residue / sycophancy."
+  },
+  {
+   "term": "groundbreaking",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers. (excess from https://arxiv.org/abs/2412.11385)",
+   "excess": 330
+  },
+  {
+   "term": "hand-waving",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude Opus 4.8+ repeated term (issue #77136)."
+  },
+  {
+   "term": "has gained considerable attention",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "has shaped discussions",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Claimed influence on discourse."
+  },
+  {
+   "term": "headline number",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative noun ('headline result/metric')."
+  },
+  {
+   "term": "helps you avoid",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 5,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 vs Opus 5."
+  },
+  {
+   "term": "here's what you need to know",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up."
+  },
+  {
+   "term": "here's where i'd push back",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude argumentative framing."
+  },
+  {
+   "term": "holds up under scrutiny",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative 'holds'."
+  },
+  {
+   "term": "holistic",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "holy grail",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "honest assessment",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude 'honest' label family."
+  },
+  {
+   "term": "honestly",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler; Claude Opus 5 chat register."
+  },
+  {
+   "term": "i hope this helps",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Chatbot residue."
+  },
+  {
+   "term": "ignite",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "impactful",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "impressive results",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "in all honesty",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler phrase."
+  },
+  {
+   "term": "in practice",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 7,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5; standard in ML papers when followed by a concrete observation."
+  },
+  {
+   "term": "in reality",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep."
+  },
+  {
+   "term": "in recent years",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "in the age of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "in the era of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "in the heart of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "in today's",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener ('in today's fast-paced world')."
+  },
+  {
+   "term": "indelible",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "indelible mark",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "industry reports",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague attribution."
+  },
+  {
+   "term": "insightful comments",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Referee-response boilerplate."
+  },
+  {
+   "term": "instead it",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 8,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 contrast."
+  },
+  {
+   "term": "instrumental role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "interplay",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Overused; 'interplay between X and Y' is common in ML, flag clusters."
+  },
+  {
+   "term": "intertwined",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "intricate interplay",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "invaluable",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers."
+  },
+  {
+   "term": "is a testament to",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "is the contract",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude 'X is the contract' metaphor."
+  },
+  {
+   "term": "is the move",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Colloquial assessment."
+  },
+  {
+   "term": "is worth noting",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "note": "Always-flag."
+  },
+  {
+   "term": "it goes without saying",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hedging phrase."
+  },
+  {
+   "term": "it is believed that",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Speculative gap-filling."
+  },
+  {
+   "term": "it is important to note that",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/matsuikentaro1/humanizer_academic",
+   "note": "Announced emphasis; GPT-3.5/4 era."
+  },
+  {
+   "term": "it is worth noting that",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Announced emphasis."
+  },
+  {
+   "term": "it should be emphasized that",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Announced emphasis."
+  },
+  {
+   "term": "it should be noted that",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Announced emphasis."
+  },
+  {
+   "term": "it's important to note",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Older LLMs (~2023)."
+  },
+  {
+   "term": "key turning point",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "labyrinth",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "laid the groundwork",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "lands",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "note": "2025-26 figurative 'the argument lands'; literal landing is fine."
+  },
+  {
+   "term": "lasting legacy",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Inflated significance."
+  },
+  {
+   "term": "learnings",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A."
+  },
+  {
+   "term": "let me be honest",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Defensive hedge."
+  },
+  {
+   "term": "let's be honest",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged candour."
+  },
+  {
+   "term": "let's break this down",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up."
+  },
+  {
+   "term": "let's dive in",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up."
+  },
+  {
+   "term": "let's take a closer look",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Unpack/explore opener."
+  },
+  {
+   "term": "let's unpack",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Unpack/explore opener."
+  },
+  {
+   "term": "let's walk through",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Unpack/explore opener."
+  },
+  {
+   "term": "leverage",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era and older lists; 'financial leverage' or 'leverage score' are technical."
+  },
+  {
+   "term": "lies at the heart of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "long story short",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Spoken opener."
+  },
+  {
+   "term": "low-hanging fruit",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "make no mistake",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Spoken opener."
+  },
+  {
+   "term": "makes it easier",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 6,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 vs Opus 5."
+  },
+  {
+   "term": "marking a shift",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "may eventually unlock",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Hedge-stacked prediction."
+  },
+  {
+   "term": "may potentially",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Stacked hedge."
+  },
+  {
+   "term": "may provide",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 36,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra hedge; ratio is vs Claude Opus 5, not vs humans."
+  },
+  {
+   "term": "might arguably",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Stacked qualifiers."
+  },
+  {
+   "term": "might possibly",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Stacked hedge."
+  },
+  {
+   "term": "might ultimately transform",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Hedge-stacked prediction."
+  },
+  {
+   "term": "more detailed breakdown",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Chatbot residue."
+  },
+  {
+   "term": "multifaceted",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era; also Kobak excess list."
+  },
+  {
+   "term": "my honest take",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler phrase."
+  },
+  {
+   "term": "myriad",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "need not",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 17,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra vs GPT-5.6 Sol; standard in math writing ('need not be convex')."
+  },
+  {
+   "term": "needless to say",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hedging phrase; also academic emphasis."
+  },
+  {
+   "term": "nestled",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Sales language."
+  },
+  {
+   "term": "new era",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "new paradigm",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "next-generation",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "north star",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Strategy buzzword."
+  },
+  {
+   "term": "not necessarily",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 18,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra hedge vs Claude Opus 5; legitimate in logic statements."
+  },
+  {
+   "term": "not widely documented",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Knowledge-limit hedge."
+  },
+  {
+   "term": "now i have the complete picture",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude agentic residue."
+  },
+  {
+   "term": "nuanced",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "observers have cited",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague attribution."
+  },
+  {
+   "term": "of utmost importance",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "offers a fresh perspective",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "one might be tempted to",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Arguing with no one; acceptable when the tempting approach is a cited baseline."
+  },
+  {
+   "term": "one thing is clear",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hedging phrase."
+  },
+  {
+   "term": "only time will tell",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A closer."
+  },
+  {
+   "term": "opens up new possibilities",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "outperforms all",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Scope overclaim."
+  },
+  {
+   "term": "paint a picture",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "palpable",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "paradigm shift",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "paramount",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers."
+  },
+  {
+   "term": "plainly",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Assertive adverb (Claude 2025-26)."
+  },
+  {
+   "term": "plays a pivotal role",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 4,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Academic boilerplate; 4x in rewrites."
+  },
+  {
+   "term": "plays a vital role",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener."
+  },
+  {
+   "term": "plethora",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "poised to",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 2."
+  },
+  {
+   "term": "prioritize",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era; fine in scheduling/RL contexts."
+  },
+  {
+   "term": "proactive",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "profound implications",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "profoundly",
+   "kind": "word",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/matsuikentaro1/humanizer_academic",
+   "note": "Intensifier."
+  },
+  {
+   "term": "provides a new perspective",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "quietly drops",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Inaction described as silence (code prose)."
+  },
+  {
+   "term": "quietly falls back",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Inaction described as silence."
+  },
+  {
+   "term": "raises important questions",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hedging phrase."
+  },
+  {
+   "term": "rather than focusing",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 12,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-6 Astra vs Claude Opus 5."
+  },
+  {
+   "term": "read that again",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "One-line closer."
+  },
+  {
+   "term": "realm",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A; Juzek focal word. Literal in some system names. (excess from https://arxiv.org/abs/2412.11385)",
+   "excess": 381
+  },
+  {
+   "term": "reflects broader",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "reflexive hedging",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude Opus 4.8+ repeated term."
+  },
+  {
+   "term": "reimagine",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "remarkable performance",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype plus scope."
+  },
+  {
+   "term": "represents a shift",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "resonate with",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Superficial analysis; 'resonance' in physics is literal."
+  },
+  {
+   "term": "revolutionary",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers."
+  },
+  {
+   "term": "rich insights",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Insight boilerplate."
+  },
+  {
+   "term": "rich tapestry",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "rigorous evaluation",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Empty intensifier."
+  },
+  {
+   "term": "sea change",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "seam",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Structural metaphor noun (Claude 2025-26)."
+  },
+  {
+   "term": "seamlessly",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "serves as",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Copula avoidance; 8x in academic rewrites (TextPulse 2026)."
+  },
+  {
+   "term": "sets the stage",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "setting the stage for",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "shed new light on",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Hype."
+  },
+  {
+   "term": "sheds light on",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Hype; fine when the light is a specific finding."
+  },
+  {
+   "term": "showcase",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "significantly outperforms",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Scope; needs a statistical test."
+  },
+  {
+   "term": "silver bullet",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Figurative."
+  },
+  {
+   "term": "simply put",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Spoken opener."
+  },
+  {
+   "term": "smoking gun",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude 4.x metaphor tic."
+  },
+  {
+   "term": "some critics argue",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Vague attribution."
+  },
+  {
+   "term": "spearhead",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "squarely",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Assertive adverb."
+  },
+  {
+   "term": "stands as",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Copula avoidance (GPT/Gemini)."
+  },
+  {
+   "term": "stands as a",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 5,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Copula avoidance."
+  },
+  {
+   "term": "stays healthy",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Anthropomorphic adjective."
+  },
+  {
+   "term": "steady",
+   "kind": "word",
+   "weight": 2,
+   "excess": 6,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 6x, Opus 5.5 11x. 'Steady state' is a technical term."
+  },
+  {
+   "term": "streamline",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "substrate",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Claude register noun (2026); literal in chemistry, biology, hardware."
+  },
+  {
+   "term": "supercharge",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "superior performance",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Scope overclaim."
+  },
+  {
+   "term": "symphony",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A metaphor."
+  },
+  {
+   "term": "synergistic",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "synergy",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "that tracks",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude chat tic."
+  },
+  {
+   "term": "the bottom line",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Spoken opener / cue colon."
+  },
+  {
+   "term": "the deeper issue",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep."
+  },
+  {
+   "term": "the first work to",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Novelty padding."
+  },
+  {
+   "term": "the future looks bright",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Inflated significance closer."
+  },
+  {
+   "term": "the hard part is",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "'The part' stand-in (humanizer 2026)."
+  },
+  {
+   "term": "the heart of the matter",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep."
+  },
+  {
+   "term": "the honest answer",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler phrase."
+  },
+  {
+   "term": "the key insight is",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Cue phrase; announces instead of stating."
+  },
+  {
+   "term": "the part that matters",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "'The part' stand-in."
+  },
+  {
+   "term": "the real",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "'The real X' inflation (the real question/problem/win); keep when the fake X is named."
+  },
+  {
+   "term": "the right move",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Colloquial assessment."
+  },
+  {
+   "term": "the shape of the problem",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "note": "Claude 2026 'shape' metaphor."
+  },
+  {
+   "term": "the tension is real",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://davidkemp.ai/blog/the-ai-tells-reference-sheet/",
+   "note": "'Is real' pattern."
+  },
+  {
+   "term": "the thing is",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up."
+  },
+  {
+   "term": "this is not to say",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Arguing with no one."
+  },
+  {
+   "term": "this much is clear",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Hedging phrase."
+  },
+  {
+   "term": "thorough experiments",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier."
+  },
+  {
+   "term": "thoughtful",
+   "kind": "word",
+   "weight": 2,
+   "excess": 9,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells-opus-5-5-update",
+   "note": "Claude Opus 5.5 evaluative adjective."
+  },
+  {
+   "term": "through the lens of",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative noun; also academic boilerplate."
+  },
+  {
+   "term": "tip of the iceberg",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "to be clear",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Arguing with no one."
+  },
+  {
+   "term": "to be honest",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Filler phrase."
+  },
+  {
+   "term": "to the best of our knowledge",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Novelty padding; traditional in human papers too."
+  },
+  {
+   "term": "transformative",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 2; Kobak excess list."
+  },
+  {
+   "term": "tripwire",
+   "kind": "word",
+   "weight": 2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/sammcj/agentic-coding/blob/HEAD/Skills/rewrite-slop/SKILL.md",
+   "note": "Structural metaphor noun."
+  },
+  {
+   "term": "underpinning",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "underpins",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "underscores the importance",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Significance inflation."
+  },
+  {
+   "term": "universally",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-6 era; 'universally quantified' is technical."
+  },
+  {
+   "term": "unleash",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "unpack",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Tier 1A."
+  },
+  {
+   "term": "unparalleled",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "unprecedented",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Graphite hype-word set; declining in newer Claude versions but still a red flag in papers."
+  },
+  {
+   "term": "unravel",
+   "kind": "word",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "vale-ai-tells OverusedVocabulary."
+  },
+  {
+   "term": "up to my last training update",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Knowledge-cutoff disclaimer."
+  },
+  {
+   "term": "utilize",
+   "kind": "word",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/conorbronsdon/avoid-ai-writing",
+   "note": "Wordiness; AI rewriting substitute (TextPulse 2026)."
+  },
+  {
+   "term": "validate the effectiveness",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Scope boilerplate."
+  },
+  {
+   "term": "valuable insights",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Superficial analysis phrase; common in contribution lists."
+  },
+  {
+   "term": "watershed moment",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "AICompoundPhrases."
+  },
+  {
+   "term": "we are the first",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Novelty padding."
+  },
+  {
+   "term": "what genuinely matters",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Colloquial assessment."
+  },
+  {
+   "term": "what really matters",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Saying that sounds deep."
+  },
+  {
+   "term": "what truly matters",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Colloquial assessment."
+  },
+  {
+   "term": "where it lands",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/tbhb/vale-ai-tells",
+   "note": "Figurative 'lands'."
+  },
+  {
+   "term": "while specific details are limited",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Knowledge-limit hedge."
+  },
+  {
+   "term": "win-win",
+   "kind": "word",
+   "weight": 2,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "without compromising",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 5.2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Tradeoff-free promise over-used by GPT-6 Astra, Claude Opus 5 and Gemini 3.1 Pro (max ratio shown); fine when the retained quantity is measured."
+  },
+  {
+   "term": "without further ado",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Staged run-up."
+  },
+  {
+   "term": "without losing",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 22,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Tradeoff-free promise over-used by GPT-6 Astra, Claude Opus 5 and Gemini 3.1 Pro (max ratio shown); fine when the retained quantity is measured."
+  },
+  {
+   "term": "without sacrificing",
+   "kind": "phrase",
+   "weight": 2,
+   "excess": 7.8,
+   "family": "general",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Tradeoff-free promise over-used by GPT-6 Astra, Claude Opus 5 and Gemini 3.1 Pro (max ratio shown); fine when the retained quantity is measured."
+  },
+  {
+   "term": "would you like",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Chatbot residue."
+  },
+  {
+   "term": "you're absolutely right",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "general",
+   "year": 2026,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "Sycophancy; Claude 3.x-4.x especially."
+  },
+  {
+   "term": "advancements",
+   "kind": "word",
+   "weight": 2,
+   "excess": 278,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "aligns",
+   "kind": "word",
+   "weight": 2,
+   "excess": 267,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "boasts",
+   "kind": "word",
+   "weight": 2,
+   "excess": 918,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "comprehending",
+   "kind": "word",
+   "weight": 2,
+   "excess": 899,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "delve",
+   "kind": "word",
+   "weight": 2,
+   "excess": 1375,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "delved",
+   "kind": "word",
+   "weight": 2,
+   "excess": 2240,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "delves",
+   "kind": "word",
+   "weight": 2,
+   "excess": 6697,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "delving",
+   "kind": "word",
+   "weight": 2,
+   "excess": 1817,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "garnered",
+   "kind": "word",
+   "weight": 2,
+   "excess": 437,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "intricacies",
+   "kind": "word",
+   "weight": 2,
+   "excess": 773,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "showcases",
+   "kind": "word",
+   "weight": 2,
+   "excess": 422,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "surpasses",
+   "kind": "word",
+   "weight": 2,
+   "excess": 368,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "surpassing",
+   "kind": "word",
+   "weight": 2,
+   "excess": 667,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "underscore",
+   "kind": "word",
+   "weight": 2,
+   "excess": 391,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "underscoring",
+   "kind": "word",
+   "weight": 2,
+   "excess": 537,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://arxiv.org/abs/2412.11385",
+   "note": "Juzek & Ward focal word (ChatGPT-3.5); excess is % increase in occurrences per million, PubMed 2020 to 2024."
+  },
+  {
+   "term": "align with",
+   "kind": "phrase",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4o era (mid-2024 to mid-2025); 'alignment' in LLM safety is a field name."
+  },
+  {
+   "term": "bolstering",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "crucial",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4/4o era; Kobak excess list."
+  },
+  {
+   "term": "encapsulates",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "enduring",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4 era."
+  },
+  {
+   "term": "fostering",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4o era."
+  },
+  {
+   "term": "garner",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4 era."
+  },
+  {
+   "term": "grappling",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "harnessing",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "interconnectedness",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "landscape",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4 era abstract noun; 'loss landscape' is technical."
+  },
+  {
+   "term": "notably",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "noteworthy",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "realms",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "showcased",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "tapestry",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4 era; rare in 2025-26 output."
+  },
+  {
+   "term": "testament",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4 era ('a testament to')."
+  },
+  {
+   "term": "underscored",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "unveil",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "vibrant",
+   "kind": "word",
+   "weight": 2,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing",
+   "note": "GPT-4/4o era; almost never fits a paper."
+  },
+  {
+   "term": "a diverse set of",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Empty intensifier."
+  },
+  {
+   "term": "a modest step",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Self-deprecation."
+  },
+  {
+   "term": "as mentioned above",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Meta-narrative."
+  },
+  {
+   "term": "beyond the scope of this paper",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Defensive; conventional."
+  },
+  {
+   "term": "both can be true",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude chat tic."
+  },
+  {
+   "term": "carefully revised",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Referee-response boilerplate."
+  },
+  {
+   "term": "counterintuitive",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate; fine when the intuition is stated."
+  },
+  {
+   "term": "delves into",
+   "kind": "phrase",
+   "weight": 1,
+   "excess": 3,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "In rewriting, 'delve' itself is not enriched (human rate); low weight."
+  },
+  {
+   "term": "footgun",
+   "kind": "word",
+   "weight": 1,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude code-prose tic."
+  },
+  {
+   "term": "gated",
+   "kind": "word",
+   "weight": 1,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Figurative gate/gating only; keep technical uses (gated units, gating network)."
+  },
+  {
+   "term": "hold the line",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://github.com/anthropics/claude-code/issues/77136",
+   "note": "Claude argumentative framing."
+  },
+  {
+   "term": "importantly",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Announced emphasis when sentence-initial."
+  },
+  {
+   "term": "in addition",
+   "kind": "phrase",
+   "weight": 1,
+   "excess": 14,
+   "family": "gpt",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "GPT-5.6 Sol uses it 14x as often as GPT-6 Astra; ordinary connective."
+  },
+  {
+   "term": "in this section, we",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Meta-narrative preview."
+  },
+  {
+   "term": "interestingly",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Announced emphasis when sentence-initial."
+  },
+  {
+   "term": "linked to",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Vague association; fine for precisely stated statistical links."
+  },
+  {
+   "term": "measured",
+   "kind": "word",
+   "pos": "adj",
+   "weight": 1,
+   "excess": 4.2,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://graphite.io/research/ai-tells",
+   "note": "Claude Opus 5 4.2x as evaluative adjective ('a measured approach'); the methods verb 'we measured' is fine."
+  },
+  {
+   "term": "moreover",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Additive connective; flag when it opens consecutive sentences."
+  },
+  {
+   "term": "novel",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Novelty padding when used more than once per section."
+  },
+  {
+   "term": "numerous",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Empty intensifier; give a count."
+  },
+  {
+   "term": "plays an important role",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Formulaic opener; common in human papers."
+  },
+  {
+   "term": "relatively",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Vague hedge; fine with a reference point."
+  },
+  {
+   "term": "sanity check",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "claude",
+   "year": 2026,
+   "source": "https://promptplay.io/guides/ai-slop-words-list-by-model",
+   "note": "Claude tic; also common human ML jargon."
+  },
+  {
+   "term": "somewhat",
+   "kind": "word",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Vague hedge."
+  },
+  {
+   "term": "state-of-the-art performance",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Scope; cite the benchmark."
+  },
+  {
+   "term": "the remainder of this paper is organized as follows",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Meta-narrative; still conventional in many venues."
+  },
+  {
+   "term": "theoretical and practical",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Implication boilerplate."
+  },
+  {
+   "term": "tied to",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "general",
+   "year": 2026,
+   "source": "https://github.com/blader/humanizer",
+   "note": "Vague association."
+  },
+  {
+   "term": "to some extent",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/AIScientists-Dev/academic-humanizer",
+   "note": "Vague hedge."
+  },
+  {
+   "term": "to summarize",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Meta recap."
+  },
+  {
+   "term": "we do not claim to",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Defensive."
+  },
+  {
+   "term": "we fully agree",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Referee-response boilerplate."
+  },
+  {
+   "term": "we hope that this",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Defensive closer."
+  },
+  {
+   "term": "we now turn to",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Meta-narrative."
+  },
+  {
+   "term": "we sincerely thank",
+   "kind": "phrase",
+   "weight": 1,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://github.com/junbolian/Academic-Humanizer",
+   "note": "Referee-response boilerplate; polite convention."
+  },
+  {
+   "term": "within",
+   "kind": "word",
+   "weight": 1,
+   "excess": 5,
+   "family": "academic",
+   "year": 2026,
+   "source": "https://textpulse.ai/research/textpulse-vocabulary-fingerprint-2026.pdf",
+   "note": "Preposition rises ~5x in rewrites; extremely common, density only."
+  },
+  {
+   "term": "significant",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2025,
+   "source": "https://aclanthology.org/2025.findings-acl.657/",
+   "note": "Kept rising in arXiv abstracts after 'delve' fell (Geng & Trotta 2025); required wording for statistical tests."
+  },
+  {
+   "term": "akin",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "amidst",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "aptly",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "avenues",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "cogent",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "culminating",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "discern",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "exacerbating",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "facilitates",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "formidable",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "heightened",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "hinges",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "imperative",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "ingenious",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "innovative",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "innovatively",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "lucidly",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "methodically",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "orchestrating",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "pinpoint",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "pioneering",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "potent",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://arxiv.org/abs/2403.07183",
+   "note": "Liang et al. 2024 adjective/adverb shift in AI-modified reviews (GPT-4 era); no per-word ratio recorded here."
+  },
+  {
+   "term": "propelling",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "realizes",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "reframing",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "rethink",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "scrutinize",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "shedding",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "solidify",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "spurred",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "strategically",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "substantiates",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "swiftly",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "uncharted",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "uncovering",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "underexplored",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "unexplored",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "unlocking",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  },
+  {
+   "term": "warranting",
+   "kind": "word",
+   "weight": 1,
+   "family": "gpt",
+   "year": 2024,
+   "source": "https://github.com/berenslab/llm-excess-vocab",
+   "note": "Kobak et al. excess style word, PubMed abstracts 2024 (ChatGPT era)."
+  }
+ ]
+}

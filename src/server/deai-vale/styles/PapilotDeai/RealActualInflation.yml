@@ -1,0 +1,9 @@
+# https://github.com/conorbronsdon/avoid-ai-writing
+extends: existence
+message: 'AI 痕迹:“真正的X”形容词膨胀。去掉real/actual，用证据说明为何是瓶颈。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+)?(?:real|actual|true)\s+(?:bottleneck|problem|issue|challenge|question|insight|story|win|cost|gain|value|work|culprit|lesson)\b'

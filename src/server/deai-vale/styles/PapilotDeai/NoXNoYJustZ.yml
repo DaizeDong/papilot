@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“无X，无Y，只需Z”。改为完整句子说明需要和不需要什么，最好附上代价。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bno\s+\w+(?:\s+\w+)?,\s+no\s+\w+(?:\s+\w+)?,?\s+(?:just|only|simply|merely)\b'

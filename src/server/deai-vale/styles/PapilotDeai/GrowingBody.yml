@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“越来越多的研究”。直接点名代表性工作。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:a\s+)?(?:growing|increasing|burgeoning|expanding)\s+(?:body|number|line)\s+of\s+(?:work|literature|research|studies|evidence)\b'

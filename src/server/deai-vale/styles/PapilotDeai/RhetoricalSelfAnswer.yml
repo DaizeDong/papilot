@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:自问自答。直接写出结论，问题只在引出研究问题时使用。'
+level: warning
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:why|what|how|does|can|is)\b[^.?!]{3,80}\?\s+(?:because|simply|it|the\s+answer|yes|no|not)\b'

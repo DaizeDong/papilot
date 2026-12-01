@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2607.21498
+extends: existence
+message: 'AI 痕迹:“不是因为X，而是因为Y”。直接给出原因和支撑实验。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bnot\s+because\b[^.;]{1,80}\bbut\s+because\b'

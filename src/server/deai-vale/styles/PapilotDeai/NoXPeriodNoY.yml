@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“没有X。没有Y。”短句。合并为一句并给出具体条件。'
+level: error
+scope: paragraph
+ignorecase: true
+nonword: true
+tokens:
+  - '\bno\s+\w+(?:\s+\w+)?\.\s+no\s+\w+(?:\s+\w+)?\.'

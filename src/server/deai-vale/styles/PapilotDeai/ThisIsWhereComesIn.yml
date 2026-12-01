@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:“这正是X登场之处”。直接说明X解决了上一句的什么问题。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bthis\s+is\s+where\b[^.]{1,40}\bcomes?\s+in\b'

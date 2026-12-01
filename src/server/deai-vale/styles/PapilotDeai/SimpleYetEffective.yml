@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“简单而有效”。让读者从描述和结果中自己判断。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:simple|lightweight|efficient|elegant)\s+(?:yet|but|and)\s+(?:effective|powerful|efficient|robust)\b'

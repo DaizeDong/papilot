@@ -1,0 +1,7 @@
+# https://github.com/woerndl/unsloppify
+extends: occurrence
+message: 'AI 痕迹:Claude式真诚/承重词。删掉强调副词，用具体描述代替。'
+level: suggestion
+scope: paragraph
+max: 1
+token: '(?i)\b(?:genuine(?:ly)?|load-bearing|honest(?:ly)?|truly)\b'

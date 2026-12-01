@@ -1,0 +1,9 @@
+# https://github.com/AIScientists-Dev/academic-humanizer
+extends: existence
+message: 'AI 痕迹:“值得注意的是”。删掉引子，直接写要说的事。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bit\s+is\s+(?:worth|important|crucial|essential|imperative)\s+(?:noting|to\s+note|mentioning|to\s+emphasize|to\s+highlight|to\s+remember|pointing\s+out)\b|\bit\s+should\s+be\s+(?:noted|emphasized|highlighted|stressed)\b|\bworth\s+noting\b'

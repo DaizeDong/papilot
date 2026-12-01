@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:“是…的证明”。改为“说明/表明”，并给出证据。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\btestament\s+to\b'

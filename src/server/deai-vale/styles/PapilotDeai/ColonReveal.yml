@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:冒号揭晓式。把揭晓内容直接写成句子的谓语。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:the\s+)?(?:result|answer|catch|key|twist|problem|takeaway|lesson|verdict|reason|upshot|bottom\s+line|short\s+version|punchline|kicker|insight|trick|fix)\s*:\s+\w'

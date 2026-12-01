@@ -1,0 +1,9 @@
+# https://github.com/tbhb/vale-ai-tells
+extends: existence
+message: 'AI 痕迹:“大多数人忽略的是”。引用具体工作并说明其遗漏之处。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bwhat\s+(?:most\s+people|most\s+researchers|many|few|others|prior\s+work)\s+(?:miss|overlook|don''t\s+realize|fail\s+to\s+(?:see|notice))\w*'
