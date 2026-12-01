@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/comprehensive-guide-to-spotting-ai-writing-patterns
+extends: existence
+message: 'AI 痕迹:effectively mitigates/addresses。给量：「removes 70%% of the collisions」。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\beffectively\s+(?:mitigat|address|alleviat|reduc|tackl|resolv|captur|leverag|handl)\w*'

@@ -1,0 +1,9 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: existence
+message: 'AI 痕迹:Table X shows that / As shown in Table X。结果当主语，表号放句尾括号：「Pruning half the experts costs one point (Table 3)」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:As\s+(?:shown|illustrated|demonstrated|depicted|seen|reported|summari[sz]ed)\s+in|(?:Table|Figure|Fig\.)\s*~?\\?\w*\{?[\w:.-]*\}?\s+(?:shows|demonstrates|illustrates|presents|reports|summari[sz]es|highlights|reveals|indicates))\b'

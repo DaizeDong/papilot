@@ -1,0 +1,9 @@
+# https://obgyn.onlinelibrary.wiley.com/pb-assets/hub-assets/obgyn/1600-0412_AOGS/ag/AOGS-Methods-Guidelines-May-2024-1718690717377.pdf
+extends: existence
+message: 'AI 痕迹:正文 ± 标准差。± 放在表里；正文只说差距是否超出种子间波动。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\d+(?:\.\d+)?\s*(?:±|\+/-|\\pm)\s*\d+(?:\.\d+)?'

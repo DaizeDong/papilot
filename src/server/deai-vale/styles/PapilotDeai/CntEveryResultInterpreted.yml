@@ -1,0 +1,7 @@
+# https://www.americanscientist.org/blog/the-long-view/the-science-of-scientific-writing
+extends: occurrence
+message: 'AI 痕迹:每个结果都配一句解读。段首放结论，后面用数字支撑，只在末尾给一次解释。'
+level: warning
+scope: paragraph
+max: 1
+token: '(?i)(?:^|[.!?]\s+)(?:This|These|Such)\s+(?:\w+\s+)?(?:suggests?|indicates?|shows?|highlights?|demonstrates?|confirms?|implies|reveals?)'

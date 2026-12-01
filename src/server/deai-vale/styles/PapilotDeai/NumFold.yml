@@ -1,0 +1,9 @@
+# https://assets.publishing.service.gov.uk/media/67489b9d5ba46550018cebd8/Research_reports_guidance.pdf
+extends: existence
+message: 'AI 痕迹:a X-fold / X× 倍数修辞。速度、成本可以用倍数（「2.3× faster」）；准确率、比例一律给绝对差。别把同一结果既写倍数又写百分比。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:a\s+)?\d+(?:\.\d+)?\s*-?\s*fold\b|\b\d+(?:\.\d+)?\s*[×x]\s+(?:faster|slower|more|fewer|higher|lower|larger|smaller|improvement|reduction|speedup)'

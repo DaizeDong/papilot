@@ -9,7 +9,7 @@ import { sentences, words, toPlain, type Sentence } from './plain.ts';
 export { toPlain };
 
 interface LexEntry { term: string; kind: string; weight: number; family: string; year: number; source: string; note?: string; excess?: number }
-interface Rule { id: string; name_zh: string; pattern: string; scope: string; severity: number; family: string; year: number; why_zh: string; fix_zh: string; source: string; falsePositive?: string; maxPerParagraph?: number }
+interface Rule { id: string; name_zh: string; pattern: string; scope: string; severity: number; family: string; year: number; why_zh: string; fix_zh: string; source: string; falsePositive?: string; maxPerParagraph?: number; maxPerSentence?: number }
 interface MetricSpec { id: string; name_zh: string; human_range: [number, number]; llm_direction: string; weight: number; why_zh: string; source: string }
 
 export interface Hit { ruleId?: string; term?: string; kind: 'lexicon' | 'rule' | 'metric'; name_zh: string; start: number; end: number; snippet: string; severity: number; weight: number; why_zh: string; fix_zh: string; source: string; note?: string }
@@ -147,7 +147,9 @@ export function analyze(text: string): Analysis {
   for (const { r, re } of RULES) {
     const found: { start: number; end: number; snippet: string }[] = [];
     const scan = (part: string, offset: number) => { re.lastIndex = 0; for (const m of part.matchAll(re)) { if (!m[0]) continue; const span = trimSnippet(text, offset + m.index!, offset + m.index! + m[0].length); if (!inQuote(span.start, span.end)) found.push(span); } };
-    if (r.scope === 'sentence') for (const s of sents) scan(s.text, s.start); else scan(text, 0);
+    // A per-sentence limit counts the sentences that exceed it, each as one span.
+    if (r.maxPerSentence) for (const s of sents) { const n = found.length; scan(s.text, s.start); if (found.length - n > r.maxPerSentence) found.splice(n, found.length - n, trimSnippet(text, s.start, s.start + s.text.length)); else found.length = n; }
+    else if (r.scope === 'sentence') for (const s of sents) scan(s.text, s.start); else scan(text, 0);
     const max = r.maxPerParagraph ?? 0, extra = Math.min(2, found.length - max);
     if (extra <= 0) continue;
     const weight = r.severity * recency(r.year) * extra;

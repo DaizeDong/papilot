@@ -20,8 +20,9 @@ for (const r of data('rules.json')) {
   if (!re2(r.pattern)) continue;
   const message = yaml(`AI 痕迹:${r.name_zh}。${r.fix_zh}`.replace(/%/g, '%%'));
   const scope = r.scope === 'sentence' ? 'sentence' : 'paragraph';
-  const body = r.maxPerParagraph
-    ? `extends: occurrence\nmessage: ${message}\nlevel: ${level(r.severity)}\nscope: paragraph\nmax: ${r.maxPerParagraph}\ntoken: ${yaml('(?i)' + r.pattern)}\n`
+  const limit = r.maxPerSentence ? ['sentence', r.maxPerSentence] : r.maxPerParagraph ? ['paragraph', r.maxPerParagraph] : null;
+  const body = limit
+    ? `extends: occurrence\nmessage: ${message}\nlevel: ${level(r.severity)}\nscope: ${limit[0]}\nmax: ${limit[1]}\ntoken: ${yaml('(?i)' + r.pattern)}\n`
     : `extends: existence\nmessage: ${message}\nlevel: ${level(r.severity)}\nscope: ${scope}\nignorecase: true\nnonword: true\ntokens:\n  - ${yaml(r.pattern)}\n`;
   fs.writeFileSync(path.join(out, camel(r.id) + '.yml'), `# ${r.source}\n${body}`);
   written++;

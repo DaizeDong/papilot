@@ -1,0 +1,7 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: occurrence
+message: 'AI 痕迹:单段区间过多。全段只保留一个区间或全部换成代表值。'
+level: error
+scope: paragraph
+max: 1
+token: '(?i)\b(?:between|from)\s+[-+]?\d+(?:\.\d+)?\s*%?\s+(?:and|to)\s+[-+]?\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*[–—~-]\s*\d+(?:\.\d+)?\s*(?:%|pp|×|points?)'

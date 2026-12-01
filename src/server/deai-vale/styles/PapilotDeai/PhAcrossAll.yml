@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:across all settings / across the board。列出具体范围（「on the four math benchmarks」），或说清例外。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bacross\s+(?:all|every|the\s+board|(?:a\s+)?(?:wide|broad|diverse)\s+range\s+of|diverse|various|multiple)\s*(?:settings|benchmarks|tasks|datasets|models|scales|configurations|domains)?'

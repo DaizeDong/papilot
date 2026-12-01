@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/comprehensive-guide-to-spotting-ai-writing-patterns
+extends: existence
+message: 'AI 痕迹:reveals key insights。直接说第一个发现。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:reveal|yield|offer|provide|uncover)s?\s+(?:several\s+|some\s+|three\s+|two\s+)?(?:key|important|valuable|interesting|novel|deep|critical)\s+(?:insights?|findings?|observations?|takeaways?)\b'

@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2509.19163
+extends: existence
+message: 'AI 痕迹:we observe/find/note that。直接陈述结果：「Accuracy drops when …」。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bwe\s+(?:observe|find|note|notice|see|can\s+see|can\s+observe)\s+that\b'

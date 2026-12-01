@@ -1,0 +1,9 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: existence
+message: 'AI 痕迹:respectively 长链。进表，正文只说规律。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:\d+(?:\.\d+)?\s*%?\s*(?:,|and|,\s*and)\s*){2,}\d+(?:\.\d+)?\s*%?\s*,?\s*respectively\b'

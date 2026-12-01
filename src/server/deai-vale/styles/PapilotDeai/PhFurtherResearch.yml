@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:warrants further investigation。说具体下一步实验或删除。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:warrants?|merits?|requires?|calls?\s+for|deserves?)\s+(?:further|additional|more|future)\s+(?:investigation|research|study|exploration|work|analysis)\b'

@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:强结论配弱证据（单种子/单基准）。实验只能 show/suggest；理论才 prove。说明证据边界：「on the three tasks we tried」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:prove|proves|proven|guarantee\w*|establish\w*|definitively|conclusively)\b'

@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:provides clear/strong evidence。说出证据本身，让读者自己判断强弱。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:provides?|offers?|yields?|constitutes?)\s+(?:clear|strong|compelling|robust|convincing|solid)\s+evidence\b'

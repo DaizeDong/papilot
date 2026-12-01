@@ -1,0 +1,7 @@
+# https://arxiv.org/abs/2406.07016
+extends: occurrence
+message: 'AI 痕迹:AI 标志词密度。整段按「结论句 + 一个证据数 + 一个解释」重写。'
+level: error
+scope: paragraph
+max: 2
+token: '(?i)\b(?:notably|interestingly|remarkably|importantly|we\s+observe|this\s+suggests|underscores?|highlights?|consistently|across\s+all|demonstrating)\b'

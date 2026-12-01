@@ -1,0 +1,9 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: existence
+message: 'AI 痕迹:between X and Y 数值区间。正文只给一个代表数（最大值、平均值或主设置的值），区间留给表格；要强调稳定就说「每个设置都提升，最少 8 点」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bbetween\s+[-+]?\d+(?:\.\d+)?\s*(?:%|pp|points?|x|×)?\s+and\s+[-+]?\d+(?:\.\d+)?\s*(?:%|pp|percentage points?|points?|x|×)?'

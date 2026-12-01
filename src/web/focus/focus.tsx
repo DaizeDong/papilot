@@ -7,6 +7,9 @@ import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
 import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type Commit, type Pair } from './compare.tsx';
+import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
+  type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
+import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -30,7 +33,7 @@ Suggested direction: ${sum?.fix || 'none'}
 
 Paragraph:
 ${p.src}`;
-interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note> }
+interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note>; brief?: string; anchors?: string[]; strategies?: Strategy[]; comparisons?: Comparison[] }
 interface Project { id: string; name: string; path: string }
 interface Runtime { connected?: boolean; authenticated?: boolean; account?: string; models?: { id: string; name: string; isDefault?: boolean; efforts?: string[] }[] }
 interface Choice { agent: string; model: string; effort: string }
@@ -60,6 +63,7 @@ export function FocusApp() {
   const [projectId, setProjectId] = useState(read('papilot:focus:project') || '');
   const [main, setMain] = useState('');
   const [paras, setParas] = useState<Paragraph[]>([]);
+  const [files, setFiles] = useState<Map<string, string>>(new Map());
   const [macros, setMacros] = useState<Record<string, string>>({});
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [state, setState] = useState<FocusState>({ summaries: {}, notes: {} });
@@ -78,7 +82,12 @@ export function FocusApp() {
   // Every action answers where the author is looking, not only at the top.
   const say = (message: string) => { setToast(message); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 6000); };
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  // Style tools: paragraphs picked for rewriting, the open dialog, the comparison shown.
+  const [picked, setPicked] = useState<string[]>([]);
+  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare'>(''), [cmpId, setCmpId] = useState('');
+  const [style, setStyle] = useState<StyleData | null>(null);
   const stateRef = useRef(state); stateRef.current = state;
+  const loadedFor = useRef('');
   const saveTimer = useRef<number>(0);
 
   const api = useCallback(async <T,>(route: string, body?: unknown): Promise<T> => {
@@ -112,15 +121,25 @@ export function FocusApp() {
       const manuscript = await api<{ document?: string }>(`/api/projects/${projectId}/manuscript`);
       const doc = manuscript.document || 'main.tex';
       const sources = await loadSources(doc, file => api(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(file)}`));
-      setMain(doc); setMacros(sources.macros); setLabels(sources.labels); setParas(documentParagraphs(doc, sources.files, sources.macros));
-      setState(await api<FocusState>(`/api/focus/${projectId}/state`));
+      setMain(doc); setMacros(sources.macros); setLabels(sources.labels); setParas(documentParagraphs(doc, sources.files, sources.macros)); setFiles(sources.files);
+      // A reload of the same paper (after writing a change into it) keeps the
+      // state in memory: the saved copy may lag the debounced save, and
+      // versions still generating in this page will finish.
+      if (loadedFor.current !== projectId) {
+        const saved = await api<FocusState>(`/api/focus/${projectId}/state`);
+        // A version still running when the page closed will not finish.
+        saved.comparisons = saved.comparisons?.map(c => ({ ...c, variants: c.variants.map(v => v.status === 'running' ? { ...v, status: 'failed' as const, error: '页面重新载入,这一版没有生成完,点「再来一版」。' } : v),
+          ...(c.diagnosis?.status === 'running' ? { diagnosis: { ...c.diagnosis, status: 'failed' as const, error: '页面重新载入,诊断没有完成。' } } : {}) }));
+        loadedFor.current = projectId; stateRef.current = saved; setState(saved);
+      }
     } catch (error) { setBanner('读取论文失败:' + (error as Error).message); }
     setLoading(false);
   }, [api, projectId, token]);
   useEffect(() => { void loadPaper(); }, [loadPaper]);
 
   const persist = useCallback((next: FocusState) => {
-    setState(next);
+    // Answers that arrive together each build on the one before.
+    stateRef.current = next; setState(next);
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => { api(`/api/focus/${projectId}/state`, next).catch(error => setBanner('保存失败:' + error.message)); }, 600);
   }, [api, projectId]);
@@ -148,8 +167,10 @@ export function FocusApp() {
     return () => { stop = true; };
   }, [deaiOn, paras, macros, projectId, token, api]);
   const pick = (next: Partial<Choice>) => { const c = { ...choice, ...next }; setChoice(c); write('papilot:focus:agent', JSON.stringify(c)); };
-  const ask = (instructions: string, prompt: string) => api<{ reply: string; agent: string; model: string | null }>(`/api/focus/${projectId}/ask`,
-    { agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined, instructions, prompt });
+  // Every agent turn carries the author's storyline as a hard constraint.
+  const askWith = (who: { agent: string; model?: string; effort?: string }, instructions: string, prompt: string) => api<{ reply: string; agent: string; model: string | null }>(`/api/focus/${projectId}/ask`,
+    { agent: who.agent, model: who.model || undefined, effort: who.effort || undefined, instructions: withBrief(instructions, stateRef.current.brief), prompt });
+  const ask = (instructions: string, prompt: string) => askWith(choice, instructions, prompt);
 
   // Chinese summaries for paragraphs that have none (or whose text changed).
   const summarize = async (only?: Paragraph[]) => {
@@ -183,7 +204,7 @@ export function FocusApp() {
   const startTask = (p: Paragraph, text: string, instructions?: string) => run(p, '创建任务…', async () => {
     const id = crypto.randomUUID();
     await api('/api/tasks', { id, projectId, document: main, title: `¶${p.index} ${instructions ? '去 AI 痕迹' : [...(text || '按问题改写')].slice(0, 40).join('')}`,
-      instructions: instructions || TASK_RULES(p, text, stateRef.current.summaries[p.key]), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
+      instructions: withBrief(instructions || TASK_RULES(p, text, stateRef.current.summaries[p.key]), stateRef.current.brief), agent: choice.agent, model: choice.model || undefined, effort: choice.effort || undefined });
     patchNote(p.key, { taskId: id, text, proposal: undefined });
     say(`已交给 ${AGENT_NAMES[choice.agent] || choice.agent}:第 ${p.index} 段正在改写,进度显示在这一段下方`); reveal(p.key);
   });
@@ -203,7 +224,7 @@ export function FocusApp() {
     const source = await api<{ text: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(p.file)}`);
     const next = nearest(paragraphs(p.file, source.text, macros, p.file === main ? undefined : { section: p.section }), p.line);
     const s = stateRef.current, { [p.key]: old, ...notes } = s.notes, { [p.key]: sum, ...summaries } = s.summaries;
-    if (next) persist({ notes: { ...notes, [next.key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [next.key]: { ...sum, stale: true } } : summaries });
+    if (next) persist({ ...s, notes: { ...notes, [next.key]: { text: old?.text || '', status: 'done' } }, summaries: sum ? { ...summaries, [next.key]: { ...sum, stale: true } } : summaries });
     await loadPaper();
     say(`第 ${p.index} 段的改动已写入稿子,正在重新编译`);
   });
@@ -228,6 +249,114 @@ export function FocusApp() {
         setProjects(s.projects || []); setProjectId(opened.project.id);
       }
     } catch (error) { setBanner('添加论文失败:' + (error as Error).message); }
+  };
+
+  // ---- Style tools: brief, exemplars, several versions side by side, diagnosis. ----
+  useEffect(() => { if (dialog || picked.length) loadStyle().then(setStyle, () => undefined); }, [dialog, picked.length]);
+  const connected = (agent: string) => agents.some(([id]) => id === agent);
+  const abstract = useMemo(() => paras.filter(p => p.section === 'Abstract').map(p => toPlain(p.src, macros)).join(' '), [paras, macros]);
+  const auto = useMemo(() => style ? closest(style.exemplars, abstract, state.brief || '').slice(0, 2) : [], [style, abstract, state.brief]);
+  const comparisons = state.comparisons || [];
+  const current = comparisons.find(c => c.id === cmpId) || comparisons[0];
+  const selected = paras.filter(p => picked.includes(p.key));
+  // The rewriting range is a run of neighbouring paragraphs of one file; a
+  // click further down the same file fills the gap.
+  const togglePick = (p: Paragraph) => {
+    const at = paras.indexOf(p), range = picked.map(k => paras.findIndex(x => x.key === k)).filter(i => i >= 0).sort((a, b) => a - b);
+    if (picked.includes(p.key)) { setPicked(at === range[0] ? picked.filter(k => k !== p.key) : range.filter(i => i < at).map(i => paras[i].key)); return; }
+    if (!range.length) { setPicked([p.key]); return; }
+    const lo = Math.min(range[0], at), hi = Math.max(range[range.length - 1], at), run = paras.slice(lo, hi + 1);
+    if (run.every(x => x.file === p.file)) setPicked(run.map(x => x.key));
+    else { setPicked([p.key]); say('改写范围只能是同一个文件里相连的段落,已从这一段重新开始选。'); }
+  };
+  const saveCmp = (id: string, change: (c: Comparison) => Comparison) => { const s = stateRef.current; persist({ ...s, comparisons: (s.comparisons || []).map(c => c.id === id ? change(c) : c) }); };
+  const patchVariant = (cid: string, vid: string, patch: Partial<Variant>) => saveCmp(cid, c => ({ ...c, variants: c.variants.map(v => v.id === vid ? { ...v, ...patch } : v) }));
+  const label = (n: number) => n < 26 ? String.fromCharCode(65 + n) : `V${n + 1}`;
+  /** The comparison for the selected passage: the open one for the same text, or a new one. */
+  const openComparison = async (): Promise<Comparison | null> => {
+    if (!selected.length) return null;
+    const data = await loadStyle(), first = selected[0], last = selected[selected.length - 1];
+    const original = locateSpan((files.get(first.file) || '').replace(/\r\n/g, '\n'), first, last);
+    if (!original) { setBanner('在源文件里找不到选中的段落,请刷新页面重新读取论文后再试。'); return null; }
+    const s = stateRef.current, list = s.comparisons || [];
+    const same = list.find(c => c.file === first.file && c.original === original && !c.applied);
+    const anchors = pickAnchors(data.exemplars, s.anchors || [], abstract, s.brief || '').map(e => e.id);
+    const c: Comparison = same ? { ...same, anchors } : { id: crypto.randomUUID(), at: Date.now(), file: first.file, line: first.line, keys: selected.map(p => p.key), range: [first.index, last.index],
+      sections: [...new Set(selected.map(p => p.section))], scopes: [...new Set(selected.map(p => scopeOf(p.section, p.subsection)))], original, anchors, variants: [] };
+    persist({ ...s, comparisons: [c, ...list.filter(x => x.id !== c.id)].slice(0, 5) });
+    setCmpId(c.id); setDialog('compare');
+    return c;
+  };
+  const contextFor = async (c: Comparison): Promise<PassageContext> => {
+    const data = await loadStyle();
+    return { latex: c.original, file: c.file, line: c.line, sections: c.sections, scopes: c.scopes, craft: data.craft, macros,
+      anchors: c.anchors.flatMap(id => data.exemplars.filter(e => e.id === id)) };
+  };
+  const generate = async (cid: string, v: Variant, prompt: string) => {
+    // A named model the agent does not list falls back to its default, and the card says so.
+    const listed = (runtimes[v.agent]?.models || []).some(m => m.id === v.model), model = listed ? v.model : '';
+    try {
+      const r = await askWith({ agent: v.agent, model }, VARIANT_RULES, prompt);
+      const out = parseJson<{ latex?: string; why_zh?: string; exemplar?: string }>(r.reply);
+      if (typeof out.latex !== 'string' || !out.latex.trim()) throw new Error('agent 没有给出改写后的 LaTeX。');
+      patchVariant(cid, v.id, { status: 'done', latex: out.latex.trim(), why_zh: String(out.why_zh || ''), exemplar: String(out.exemplar || ''),
+        usedModel: (r.model || model || '默认模型') + (v.model && !listed ? `(指定的 ${v.model} 不在可用列表里)` : '') });
+    } catch (error) { patchVariant(cid, v.id, { status: 'failed', error: (error as Error).message }); }
+  };
+  const newVariant = (c: Comparison, n: number, s: Pick<Variant, 'strategy' | 'name' | 'agent' | 'model' | 'how'> & Partial<Variant>): Variant =>
+    ({ id: crypto.randomUUID(), label: label(c.variants.length + n), status: 'running', latex: '', why_zh: '', exemplar: '', at: Date.now(), ...s });
+  const runVariants = async () => {
+    const strategies = (state.strategies || DEFAULT_STRATEGIES).filter(s => s.on);
+    const ready = strategies.filter(s => connected(s.agent)), skipped = strategies.filter(s => !connected(s.agent));
+    if (!ready.length) { say('没有能运行的策略:策略里的 agent 都没有连接。在「策略设置」里换一个。'); return; }
+    const c = await openComparison(); if (!c) return;
+    const variants = ready.map((s, i) => newVariant(c, i, { strategy: s.id, name: s.name, agent: s.agent, model: s.model, how: s.how }));
+    // Skipped strategies show in the comparison, where the author is looking.
+    const off = skipped.map((s, i) => newVariant(c, ready.length + i, { strategy: s.id, name: s.name, agent: s.agent, model: s.model, how: s.how, status: 'failed',
+      error: `${AGENT_NAMES[s.agent] || s.agent} 没有连接,这一版跳过了。连接后点「再来一版」,或在「策略设置」里换一个 agent。` }));
+    saveCmp(c.id, x => ({ ...x, variants: [...x.variants, ...variants, ...off] }));
+    const ctx = await contextFor(c);
+    await Promise.all(variants.map(v => generate(c.id, v, variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx))));
+  };
+  const versions = (c: Comparison) => [{ label: '原文', name: 'original', latex: c.original }, ...c.variants.filter(v => v.status === 'done').map(v => ({ label: v.label, name: v.name, latex: v.latex }))];
+  const latest = (c: Comparison) => stateRef.current.comparisons?.find(x => x.id === c.id) || c;
+  const again = async (c: Comparison, v: Variant) => {
+    if (!connected(v.agent)) { say(`${AGENT_NAMES[v.agent] || v.agent} 没有连接。`); return; }
+    const next = newVariant(latest(c), 0, { strategy: v.strategy, name: v.name, agent: v.agent, model: v.model, how: v.how, base: v.base, ask: v.ask });
+    saveCmp(c.id, x => ({ ...x, variants: [...x.variants, next] }));
+    const ctx = await contextFor(c);
+    await generate(c.id, next, v.strategy === 'fuse' && v.base && v.ask ? fusePrompt(ctx, versions(latest(c)), v.base, v.ask) : variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx));
+  };
+  const fuse = async (c: Comparison, base: Variant, request: string) => {
+    const next = newVariant(latest(c), 0, { strategy: 'fuse', name: '融合', agent: choice.agent, model: choice.model, how: '', base: base.label, ask: request });
+    const sources = versions(latest(c));
+    saveCmp(c.id, x => ({ ...x, variants: [...x.variants, next] }));
+    await generate(c.id, next, fusePrompt(await contextFor(c), sources, base.label, request));
+  };
+  const diagnose = async (c: Comparison) => {
+    saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'running', agent: choice.agent, model: choice.model } }));
+    try {
+      const r = await ask(DIAGNOSE_RULES, diagnosePrompt(await contextFor(c)));
+      const items = parseJson<Finding[]>(r.reply);
+      saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'done', items: Array.isArray(items) ? items.filter(f => f && typeof f.quote === 'string').map(f => ({ quote: f.quote, rule_id: String(f.rule_id ?? ''), exemplar: String(f.exemplar ?? ''), problem_zh: String(f.problem_zh ?? ''), fix_zh: String(f.fix_zh ?? '') })) : [], agent: r.agent || choice.agent, model: r.model || choice.model } }));
+    } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model } })); }
+  };
+  // Writes a version over the exact original span, refusing when that span changed meanwhile.
+  const applyVariant = async (c: Comparison, v: Variant) => {
+    const f = compare(c.original, v.latex);
+    if (risky(f) && !window.confirm(`保真核对发现${f.numbersAdded.length ? `新增数字(${f.numbersAdded.join('、')})` : ''}${f.numbersAdded.length && f.strengthUps.length ? '、' : ''}${f.strengthUps.length ? '结论被加强' : ''}。确定仍要写入稿子吗?`)) return;
+    try {
+      const source = await api<{ text: string; revision: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(c.file)}`);
+      const text = source.text.replace(/\r\n/g, '\n'), lineAt = (i: number) => text.slice(0, i).split('\n').length;
+      let at = -1;
+      if (c.original.trim()) for (let i = text.indexOf(c.original); i >= 0; i = text.indexOf(c.original, i + 1)) if (at < 0 || Math.abs(lineAt(i) - c.line) < Math.abs(lineAt(at) - c.line)) at = i;
+      if (at < 0) { setBanner('这段原文在稿子里已经变了,为了不覆盖新的改动,没有写入。请重新勾选段落再生成。'); return; }
+      await api(`/api/projects/${projectId}/manuscript/source`, { id: crypto.randomUUID(), file: c.file, revision: source.revision, text: text.slice(0, at) + v.latex + text.slice(at + c.original.length) });
+      saveCmp(c.id, x => ({ ...x, applied: v.id }));
+      setPicked([]);
+      await loadPaper();
+      say(`已用 ${v.label} 版替换原文,正在重新编译`);
+    } catch (error) { setBanner('写入稿子失败:' + (error as Error).message); }
   };
 
   const sections = useMemo(() => [...new Set(paras.map(p => p.section))], [paras]);
@@ -270,6 +399,9 @@ export function FocusApp() {
         </button>}
         <button type="button" className="fx-chip" aria-pressed={deaiOn} onClick={() => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); }}>AI 痕迹</button>
         <BaselinePicker commits={history.commits} first={history.first} dirty={history.dirty} value={baseRev} onChange={rev => { setBaseRev(rev); if (!rev) setOnlyChanged(false); }}/>
+        <button type="button" className="fx-chip" aria-pressed={Boolean(state.brief)} title={state.brief || '还没写论文主线'} onClick={() => setDialog('brief')}>论文主线{state.brief ? '' : '(未写)'}</button>
+        <button type="button" className="fx-chip" onClick={() => setDialog('exemplars')}>范文{state.anchors?.length ? ` · 钉了 ${state.anchors.length}` : ''}</button>
+        {comparisons.length > 0 && <button type="button" className="fx-chip" onClick={() => setDialog('compare')}>多版本对比</button>}
         <ColdRead/>
         <a className="fx-link" href="/?classic=1">经典界面</a>
       </div>
@@ -302,31 +434,43 @@ export function FocusApp() {
               onNote={patch => patchNote(p.key, patch)} onStart={text => void startTask(p, text)} onFollow={text => void followTask(p, text)}
               onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}
               analysis={analyses[p.key]} vale={vale[p.key]} agentName={AGENT_NAMES[choice.agent] || choice.agent} pair={comparison?.pairs[p.key]}
+              picked={picked.includes(p.key)} onPick={() => togglePick(p)}
               onDeai={text => { const a = analyses[p.key]; if (a) { void startTask(p, text, deaiInstructions(p, a, text)); } }}/>
           </div>;
         })}
       </main>
     </div>
+    {selected.length > 0 && <SelectionBar first={selected[0].index} last={selected[selected.length - 1].index} count={selected.length}
+      onVariants={() => void runVariants()} onDiagnose={() => void openComparison().then(c => c && diagnose(c))} onClear={() => setPicked([])}>
+      <StrategyPop strategies={state.strategies || DEFAULT_STRATEGIES} onChange={next => persist({ ...stateRef.current, strategies: next })}
+        connected={connected} agentName={id => AGENT_NAMES[id] || id} models={id => (runtimes[id]?.models || []).map(m => m.id)}/>
+    </SelectionBar>}
+    <BriefDialog open={dialog === 'brief'} onClose={() => setDialog('')} brief={state.brief || ''} onSave={brief => persist({ ...stateRef.current, brief })}/>
+    <ExemplarDialog open={dialog === 'exemplars'} onClose={() => setDialog('')} data={style} anchors={state.anchors || []} auto={auto}
+      onAnchors={anchors => persist({ ...stateRef.current, anchors })}/>
+    <CompareDialog open={dialog === 'compare'} onClose={() => setDialog('')} list={comparisons} current={current} setCurrent={setCmpId} macros={macros} labels={labels} data={style}
+      agentName={id => AGENT_NAMES[id] || id} onApply={(c, v) => void applyVariant(c, v)} onFuse={(c, v, request) => void fuse(c, v, request)}
+      onAgain={(c, v) => void again(c, v)} onDiagnose={c => void diagnose(c)}/>
     {toast && <div className="fx-toast" role="status">{toast}</div>}
   </div>;
 }
 
 type Api = <T>(route: string, body?: unknown) => Promise<T>;
 
-function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize, analysis, vale, agentName, onDeai, pair }: {
+function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize, analysis, vale, agentName, onDeai, pair, picked, onPick }: {
   p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
   task?: TaskLite; projectId: string; api: Api;
   onNote: (patch: Partial<Note>) => void; onStart: (text: string) => void; onFollow: (text: string) => void; onApply: () => void; onDrop: () => void; onSummarize: () => void;
-  analysis?: Analysis; vale?: ValeAlert[]; agentName: string; onDeai: (text: string) => void; pair?: Pair;
+  analysis?: Analysis; vale?: ValeAlert[]; agentName: string; onDeai: (text: string) => void; pair?: Pair; picked: boolean; onPick: () => void;
 }) {
   const typeset = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
   const html = useMemo(() => analysis ? markSnippets(typeset, shownHits(analysis.hits).map(h => h.snippet)) : typeset, [typeset, analysis]);
   const [draft, setDraft] = useState(note?.text || '');
   useEffect(() => { setDraft(note?.text || ''); }, [note?.text]);
   const active = Boolean(note?.taskId);
-  return <article className="fx-row" data-key={p.key}>
+  return <article className={picked ? 'fx-row fx-row-picked' : 'fx-row'} data-key={p.key}>
     <div className="fx-en">
-      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
+      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><label className="fx-pick"><input type="checkbox" checked={picked} onChange={onPick}/>加入改写范围</label><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
       {pair ? <CompareText pair={pair} src={p.src} macros={macros} labels={labels} current={html}/> : <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>}
     </div>
     <div className="fx-zh">

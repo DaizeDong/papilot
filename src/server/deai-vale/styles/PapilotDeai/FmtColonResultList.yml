@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated
+extends: existence
+message: 'AI 痕迹:冒号引出的结果清单。写成有因果的段落，一段讲一个发现，段首句就是发现。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:results?|findings?|observations?|trends?|insights?|conclusions?|patterns?)\s*(?:are|is|emerge|stand\s+out)?\s*(?:as\s+follows)?\s*:\s*(?:\(i\)|\(1\)|1\)|first|\\begin\{(?:itemize|enumerate)\})'

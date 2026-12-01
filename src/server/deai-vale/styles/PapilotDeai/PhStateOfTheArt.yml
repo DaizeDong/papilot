@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:achieves state-of-the-art / new SOTA。说在哪个基准、比谁高多少、是否同等算力。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:achiev\w*|set\w*|establish\w*|attain\w*)\s+(?:a\s+)?(?:new\s+)?state[- ]of[- ]the[- ]art\b'

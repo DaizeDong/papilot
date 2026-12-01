@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated
+extends: existence
+message: 'AI 痕迹:Key finding:/Takeaway: 标签。用信息性段首句（主题句）代替标签：段首就是结论本身。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:\\textbf\{|\*\*|\\paragraph\{|\\noindent\s*)?\b(?:Key\s+(?:finding|insight|observation|result|takeaway)s?|Take-?aways?|Main\s+(?:finding|result|insight)s?|Finding\s+\d+|Observation\s+\d+|Insight\s+\d+|Lesson\s+\d+|Answer\s+to\s+RQ\d)\s*[:.}]'

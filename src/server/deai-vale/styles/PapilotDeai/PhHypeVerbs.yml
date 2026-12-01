@@ -1,0 +1,9 @@
+# https://iclr.cc/virtual/2026/poster/10008211
+extends: existence
+message: 'AI 痕迹:dramatic/drastic/striking 夸张词。用平实动词加数字。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:dramatic(?:ally)?|drastic(?:ally)?|striking(?:ly)?|staggering|massive(?:ly)?|tremendous(?:ly)?|unprecedented|groundbreaking|game-?changing)\b'

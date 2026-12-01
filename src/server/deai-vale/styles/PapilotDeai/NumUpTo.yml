@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:up to X%% 最大值话术。报典型值或平均值，必要时再加最大值并点名在哪个设置：「12 points on average and 40 on MATH」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bup\s+to\s+\d+(?:\.\d+)?\s*(?:%|×|x\b|points?|pp)'

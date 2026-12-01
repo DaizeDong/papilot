@@ -1,0 +1,9 @@
+# https://resources.cochrane.org/style-manual/numbers-statistics-and-units/statistical-and-mathematical-presentation
+extends: existence
+message: 'AI 痕迹:括号里的数字堆。一句一个数；多个数进表格，正文引用表号。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\([^()]*\d[^()]*[,;][^()]*\d[^()]*[,;][^()]*\d[^()]*\)'

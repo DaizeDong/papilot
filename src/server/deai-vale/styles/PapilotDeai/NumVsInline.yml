@@ -1,0 +1,9 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: existence
+message: 'AI 痕迹:正文 X vs. Y 对照。写成句子：「73.5, five points above the best baseline」，或只说差距。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\d+(?:\.\d+)?\s*%?\s+vs\.?\s+\d+(?:\.\d+)?'

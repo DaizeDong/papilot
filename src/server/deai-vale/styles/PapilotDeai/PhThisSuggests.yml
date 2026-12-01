@@ -1,0 +1,9 @@
+# https://www.sagepub.com/explore-our-content/blogs/posts/sage-perspectives/2025/06/11/ai-detection-for-peer-reviewers-look-out-for-red-flags
+extends: existence
+message: 'AI 痕迹:This suggests/indicates/demonstrates that。把解读并入结果句，或删掉；真需要推论时说清楚依据。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:This|These|Such)\s+(?:results?|findings?|observations?|trends?|patterns?|improvements?)?\s*(?:suggests?|indicates?|demonstrates?|highlights?|underscores?|confirms?|reveals?|implies|shows?)\s+that\b'

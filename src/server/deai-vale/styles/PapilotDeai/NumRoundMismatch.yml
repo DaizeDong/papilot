@@ -1,0 +1,9 @@
+# https://support.jmir.org/hc/en-us/articles/360019690851-Guidelines-for-Reporting-Statistics
+extends: existence
+message: 'AI 痕迹:同段精度不一致。全文同类指标统一精度。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\d+\.\d{2,}\s*%[^.]{0,80}\b\d+\s*%'

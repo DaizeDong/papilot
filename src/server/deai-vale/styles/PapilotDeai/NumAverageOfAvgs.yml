@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:average/mean improvement of 口号。说清楚是哪几个基准的平均，或改为说「each benchmark improves」并点出最大与最小。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:an?\s+)?(?:average|mean)\s+(?:absolute\s+)?(?:improvement|gain|increase|boost)\s+of\s+\d'

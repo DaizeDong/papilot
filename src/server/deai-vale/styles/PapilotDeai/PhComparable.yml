@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:comparable/on par/competitive with 含糊。给出差距并说明是否在噪声内：「within 0.3 points, below seed variance」。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:comparable|on\s+par|competitive)\s+(?:\w+\s+)?(?:to|with)\b'

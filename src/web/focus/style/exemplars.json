@@ -1,0 +1,1663 @@
+{
+ "_about": {
+  "note": "Award-paper style anchors for the focus view. Titles and abstracts are arXiv metadata (CC0). Intro moves, experiment organization and counts are our own analyses; numbers in counts strip citations, years and model-name digits (about ±1). DataComp is a non-award contrast case and is never picked automatically.",
+  "tags": [
+   "benchmark",
+   "dataset",
+   "evaluation",
+   "agents",
+   "empirical-finding",
+   "re-examination",
+   "concept",
+   "method",
+   "theory",
+   "alignment",
+   "security",
+   "interpretability",
+   "scaling",
+   "data"
+  ]
+ },
+ "entries": [
+  {
+   "id": "2304.15004",
+   "title": "Are Emergent Abilities of Large Language Models a Mirage?",
+   "venue": "NeurIPS 2023",
+   "award": "Outstanding Main Track Paper",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2304.15004",
+   "tags": [
+    "re-examination",
+    "evaluation",
+    "empirical-finding"
+   ],
+   "era": "2023 draft, before LLM editing was common",
+   "abstract": "Recent work claims that large language models display emergent abilities, abilities not present in smaller-scale models that are present in larger-scale models. What makes emergent abilities intriguing is two-fold: their sharpness, transitioning seemingly instantaneously from not present to present, and their unpredictability, appearing at seemingly unforeseeable model scales. Here, we present an alternative explanation for emergent abilities: that for a particular task and model family, when analyzing fixed model outputs, emergent abilities appear due to the researcher's choice of metric rather than due to fundamental changes in model behavior with scale. Specifically, nonlinear or discontinuous metrics produce apparent emergent abilities, whereas linear or continuous metrics produce smooth, continuous predictable changes in model performance. We present our alternative explanation in a simple mathematical model, then test it in three complementary ways: we (1) make, test and confirm three predictions on the effect of metric choice using the InstructGPT/GPT-3 family on tasks with claimed emergent abilities; (2) make, test and confirm two predictions about metric choices in a meta-analysis of emergent abilities on BIG-Bench; and (3) show to choose metrics to produce never-before-seen seemingly emergent abilities in multiple vision tasks across diverse deep networks. Via all three analyses, we provide evidence that alleged emergent abilities evaporate with different metrics or with better statistics, and may not be a fundamental property of scaling AI models.",
+   "counts": {
+    "abstract_numbers": 3,
+    "abstract_sentences": 6,
+    "intro_paragraphs": 10,
+    "intro_numbers": 5,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "broad context: emergence across sciences, then LLMs",
+    "quoted definition of the claim under study",
+    "names the two defining properties (sharpness, unpredictability)",
+    "list of the two properties",
+    "stakes: open questions and safety worries the claim raised",
+    "thesis: we call the claim into question; observation that >92% of emergent cases use two metrics",
+    "defines the two metrics",
+    "alternative explanation stated in plain words",
+    "roadmap: simple model, then three tests",
+    "enumerated tests (one line each)"
+   ],
+   "experiments": {
+    "organization": "Each section is one prediction from the simple model: section title states the prediction (\"Emergent Abilities Disappear With Different Metrics\"), then setup, then the confirming figure. Three evidence sections mirror the three tests promised in the intro.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Alternative Explanation for Emergent Abilities"
+     },
+     {
+      "level": "section",
+      "title": "Analyzing InstructGPT/GPT-3's Emergent Arithmetic Abilities"
+     },
+     {
+      "level": "paragraph",
+      "title": "Prediction: Emergent Abilities Disappear With Different Metrics"
+     },
+     {
+      "level": "paragraph",
+      "title": "Prediction: Emergent Abilities Disappear With Better Statistics"
+     },
+     {
+      "level": "section",
+      "title": "Meta-Analysis of Claimed Emergent Abilities"
+     },
+     {
+      "level": "paragraph",
+      "title": "Prediction: Emergent Abilities Should Appear with Metrics, not Task-Model Families"
+     },
+     {
+      "level": "paragraph",
+      "title": "Prediction: Changing Metric Removes Emergent Abilities"
+     },
+     {
+      "level": "section",
+      "title": "Inducing Emergent Abilities in Networks on Vision Tasks"
+     },
+     {
+      "level": "paragraph",
+      "title": "Emergent Reconstruction of CIFAR100 Natural Images by Nonlinear Autoencoders"
+     },
+     {
+      "level": "paragraph",
+      "title": "Emergent Classification of Omniglot Characters by Autoregressive Transformers"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2305.16264",
+   "title": "Scaling Data-Constrained Language Models",
+   "venue": "NeurIPS 2023",
+   "award": "Outstanding Main Track Runner-Up",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2305.16264",
+   "tags": [
+    "empirical-finding",
+    "scaling",
+    "method"
+   ],
+   "era": "2023 draft, before LLM editing was common",
+   "abstract": "The current trend of scaling language models involves increasing both parameter count and training dataset size. Extrapolating this trend suggests that training dataset size may soon be limited by the amount of text data available on the internet. Motivated by this limit, we investigate scaling language models in data-constrained regimes. Specifically, we run a large set of experiments varying the extent of data repetition and compute budget, ranging up to 900 billion training tokens and 9 billion parameter models. We find that with constrained data for a fixed compute budget, training with up to 4 epochs of repeated data yields negligible changes to loss compared to having unique data. However, with more repetition, the value of adding compute eventually decays to zero. We propose and empirically validate a scaling law for compute optimality that accounts for the decreasing value of repeated tokens and excess parameters. Finally, we experiment with approaches mitigating data scarcity, including augmenting the training dataset with code data or removing commonly used filters. Models and datasets from our 400 training runs are freely available at https://github.com/huggingface/datablations.",
+   "counts": {
+    "abstract_numbers": 4,
+    "abstract_sentences": 9,
+    "intro_paragraphs": 4,
+    "intro_numbers": 13,
+    "results_numbers_per_paragraph_median": 1.5
+   },
+   "intro_moves": [
+    "context (compute-optimal scaling) -> extrapolation -> question: what should we do when we run out of data?",
+    "what we study and why the needed comparison is missing",
+    "method + headline findings (4 epochs ~ unique data; value decays to zero)",
+    "complementary strategies + findings"
+   ],
+   "experiments": {
+    "organization": "Results are split by the question asked: \"Resource Allocation\", \"Resource Return\", \"Complementary Strategies\". Each opens with a one-sentence framing of the question, then figure-led paragraphs.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Method: Data-Constrained Scaling Laws"
+     },
+     {
+      "level": "subsection",
+      "title": "Parametric Fit"
+     },
+     {
+      "level": "section",
+      "title": "Experimental Setup"
+     },
+     {
+      "level": "section",
+      "title": "Results: Resource Allocation for Data-Constrained Scaling"
+     },
+     {
+      "level": "section",
+      "title": "Results: Resource Return for Data-Constrained Scaling"
+     },
+     {
+      "level": "section",
+      "title": "Results: Complementary Strategies for Obtaining Additional Data"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2305.08846",
+   "title": "Privacy Auditing with One (1) Training Run",
+   "venue": "NeurIPS 2023",
+   "award": "Outstanding Main Track Paper",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2305.08846",
+   "tags": [
+    "method",
+    "theory",
+    "security"
+   ],
+   "era": "2023 draft, before LLM editing was common",
+   "abstract": "We propose a scheme for auditing differentially private machine learning systems with a single training run. This exploits the parallelism of being able to add or remove multiple training examples independently. We analyze this using the connection between differential privacy and statistical generalization, which avoids the cost of group privacy. Our auditing scheme requires minimal assumptions about the algorithm and can be applied in the black-box or white-box setting.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 4,
+    "intro_paragraphs": 8,
+    "intro_numbers": 6,
+    "results_numbers_per_paragraph_median": 3
+   },
+   "intro_moves": [
+    "background: what DP guarantees and why audits matter",
+    "standard audits need many runs -> the question in a quote block",
+    "our approach in one idea (many canaries, one run)",
+    "procedure in concrete steps",
+    "intuition with one formula",
+    "analysis contribution vs naive group privacy",
+    "informal theorem in words",
+    "results: one headline number, contrast with prior impossibility"
+   ],
+   "experiments": {
+    "organization": "Theory-heavy; experiments are a single section with figures sweeping one variable at a time.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Our Auditing Procedure"
+     },
+     {
+      "level": "section",
+      "title": "Theoretical Analysis"
+     },
+     {
+      "level": "subsection",
+      "title": "Pure DP Analysis"
+     },
+     {
+      "level": "subsection",
+      "title": "Approximate DP Analysis"
+     },
+     {
+      "level": "section",
+      "title": "Experiments"
+     },
+     {
+      "level": "paragraph",
+      "title": "Experiment Setup"
+     },
+     {
+      "level": "subsection",
+      "title": "Gradient Space attacks"
+     },
+     {
+      "level": "subsection",
+      "title": "Input Space Attacks"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2305.14160",
+   "title": "Label Words are Anchors: An Information Flow Perspective for Understanding In-Context Learning",
+   "venue": "EMNLP 2023",
+   "award": "Best Paper",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2305.14160",
+   "tags": [
+    "interpretability",
+    "empirical-finding",
+    "concept"
+   ],
+   "era": "2023 draft, before LLM editing was common",
+   "abstract": "In-context learning (ICL) emerges as a promising capability of large language models (LLMs) by providing them with demonstration examples to perform diverse tasks. However, the underlying mechanism of how LLMs learn from the provided context remains under-explored. In this paper, we investigate the working mechanism of ICL through an information flow lens. Our findings reveal that label words in the demonstration examples function as anchors: (1) semantic information aggregates into label word representations during the shallow computation layers' processing; (2) the consolidated information in label words serves as a reference for LLMs' final predictions. Based on these insights, we introduce an anchor re-weighting method to improve ICL performance, a demonstration compression technique to expedite inference, and an analysis framework for diagnosing ICL errors in GPT2-XL. The promising applications of our findings again validate the uncovered ICL working mechanism and pave the way for future studies.",
+   "counts": {
+    "abstract_numbers": 2,
+    "abstract_sentences": 6,
+    "intro_paragraphs": 11,
+    "intro_numbers": 7,
+    "results_numbers_per_paragraph_median": 0.5
+   },
+   "intro_moves": [
+    "context ICL + mechanism still open",
+    "finding stated first, visual evidence, hypothesis box",
+    "hypothesis part 1 (shallow layers)",
+    "hypothesis part 2 (deep layers)",
+    "two experiments designed to test it",
+    "what the experiments showed",
+    "one-sentence summary: hypothesis holds",
+    "application 1 with one number (16.7%)",
+    "application 2 with one number (1.8x)",
+    "application 3 (error diagnosis)",
+    "closing sentence"
+   ],
+   "experiments": {
+    "organization": "Mirrors the hypothesis: one section per hypothesis half (Shallow Layers / Deep Layers), each with Settings -> Metrics -> Results and Analysis; then one section per application.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Label Words are Anchors"
+     },
+     {
+      "level": "subsection",
+      "title": "Hypothesis Motivated by Saliency Scores"
+     },
+     {
+      "level": "paragraph",
+      "title": "Experimental Settings"
+     },
+     {
+      "level": "paragraph",
+      "title": "Results and Analysis"
+     },
+     {
+      "level": "paragraph",
+      "title": "Proposed Hypothesis"
+     },
+     {
+      "level": "subsection",
+      "title": "Shallow Layers: Information Aggregation"
+     },
+     {
+      "level": "paragraph",
+      "title": "Experimental Settings"
+     },
+     {
+      "level": "paragraph",
+      "title": "Implementation Details"
+     },
+     {
+      "level": "paragraph",
+      "title": "Metrics"
+     },
+     {
+      "level": "paragraph",
+      "title": "Results and Analysis"
+     },
+     {
+      "level": "subsection",
+      "title": "Deep Layers: Information Extraction"
+     },
+     {
+      "level": "subsection",
+      "title": "Discussion of Our Hypothesis"
+     },
+     {
+      "level": "section",
+      "title": "Applications of Our Anchor-Based Understanding"
+     },
+     {
+      "level": "subsection",
+      "title": "Anchor Re-weighting"
+     },
+     {
+      "level": "subsection",
+      "title": "Anchor-Only Context Compression"
+     },
+     {
+      "level": "subsection",
+      "title": "Anchor Distances for Error Diagnosis"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2309.16588",
+   "title": "Vision Transformers Need Registers",
+   "venue": "ICLR 2024",
+   "award": "Outstanding Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2309.16588",
+   "tags": [
+    "empirical-finding",
+    "interpretability",
+    "method",
+    "concept"
+   ],
+   "era": "early LLM era",
+   "abstract": "Transformers have recently emerged as a powerful tool for learning visual representations. In this paper, we identify and characterize artifacts in feature maps of both supervised and self-supervised ViT networks. The artifacts correspond to high-norm tokens appearing during inference primarily in low-informative background areas of images, that are repurposed for internal computations. We propose a simple yet effective solution based on providing additional tokens to the input sequence of the Vision Transformer to fill that role. We show that this solution fixes that problem entirely for both supervised and self-supervised models, sets a new state of the art for self-supervised visual models on dense visual prediction tasks, enables object discovery methods with larger models, and most importantly leads to smoother feature maps and attention maps for downstream visual processing.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 5,
+    "intro_paragraphs": 6,
+    "intro_numbers": 2,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "history of generic image features",
+    "DINO property (clean attention maps)",
+    "observation: DINOv2 and others show artifacts; DINO is the exception",
+    "characterize artifacts (~10x norm, redundant patches)",
+    "what the outlier tokens contain",
+    "hypothesis + fix (registers) + what it buys"
+   ],
+   "experiments": {
+    "organization": "Problem Formulation section is a chain of bold claim-headed paragraphs (\"Artifacts are high-norm outlier tokens.\", \"High-norm tokens hold little local information.\") each backed by one figure; Experiments then verify the fix.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Problem Formulation"
+     },
+     {
+      "level": "subsection",
+      "title": "Artifacts in the local features of DINOv2"
+     },
+     {
+      "level": "paragraph",
+      "title": "Artifacts are high-norm outlier tokens."
+     },
+     {
+      "level": "paragraph",
+      "title": "Outliers appear during the training of larger large models."
+     },
+     {
+      "level": "paragraph",
+      "title": "High-norm tokens appear where patch information is redundant."
+     },
+     {
+      "level": "paragraph",
+      "title": "High-norm tokens hold little local information."
+     },
+     {
+      "level": "paragraph",
+      "title": "Artifacts hold global information."
+     },
+     {
+      "level": "subsection",
+      "title": "Hypothesis and remediation"
+     },
+     {
+      "level": "section",
+      "title": "Experiments"
+     },
+     {
+      "level": "subsection",
+      "title": "Training algorithms and data"
+     },
+     {
+      "level": "subsection",
+      "title": "Evaluation of the proposed solution"
+     },
+     {
+      "level": "subsection",
+      "title": "Object discovery"
+     },
+     {
+      "level": "subsection",
+      "title": "Qualitative evaluation of registers"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2310.02980",
+   "title": "Never Train from Scratch: Fair Comparison of Long-Sequence Models Requires Data-Driven Priors",
+   "venue": "ICLR 2024",
+   "award": "Outstanding Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2310.02980",
+   "tags": [
+    "re-examination",
+    "evaluation",
+    "empirical-finding"
+   ],
+   "era": "early LLM era",
+   "abstract": "Modeling long-range dependencies across sequences is a longstanding goal in machine learning and has led to architectures, such as state space models, that dramatically outperform Transformers on long sequences. However, these impressive empirical gains have been by and large demonstrated on benchmarks (e.g. Long Range Arena), where models are randomly initialized and trained to predict a target label from an input sequence. In this work, we show that random initialization leads to gross overestimation of the differences between architectures and that pretraining with standard denoising objectives, using $\\textit{only the downstream task data}$, leads to dramatic gains across multiple architectures and to very small gaps between Transformers and state space models (SSMs). In stark contrast to prior works, we find vanilla Transformers to match the performance of S4 on Long Range Arena when properly pretrained, and we improve the best reported results of SSMs on the PathX-256 task by 20 absolute points. Subsequently, we analyze the utility of previously-proposed structured parameterizations for SSMs and show they become mostly redundant in the presence of data-driven initialization obtained through pretraining. Our work shows that, when evaluating different architectures on supervised tasks, incorporation of data-driven priors via pretraining is essential for reliable performance estimation, and can be done efficiently.",
+   "counts": {
+    "abstract_numbers": 2,
+    "abstract_sentences": 7,
+    "intro_paragraphs": 10,
+    "intro_numbers": 12,
+    "results_numbers_per_paragraph_median": 1
+   },
+   "intro_moves": [
+    "context: pretraining standard, but not in architecture comparisons",
+    "example: LRA where Transformers look weak",
+    "claim: the gap comes from evaluation practice; simple fix (self pretraining)",
+    "evidence for Transformers",
+    "evidence for SSMs",
+    "interpretation: priors can be learned from task data",
+    "contributions (bulleted)",
+    "contribution: +20 points on PathX-256",
+    "contribution: manual biases become redundant",
+    "contribution: advocate pretraining stage in evaluation"
+   ],
+   "experiments": {
+    "organization": "Results subsections are claim-shaped titles: \"Underestimation of Long-range abilities of Transformers\", \"Comparing S4 and Transformers\", \"The Role of Explicit Priors\", \"Self pretraining is Effective Across Data Scales\".",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Experimental Setup"
+     },
+     {
+      "level": "paragraph",
+      "title": "Self Pretraining (SPT)"
+     },
+     {
+      "level": "section",
+      "title": "Results"
+     },
+     {
+      "level": "subsection",
+      "title": "Underestimation of Long-range abilities of Transformers"
+     },
+     {
+      "level": "subsection",
+      "title": "Comparing S4 and Transformers"
+     },
+     {
+      "level": "subsection",
+      "title": "The Role of Explicit Priors"
+     },
+     {
+      "level": "subsection",
+      "title": "Self pretraining is Effective Across Data Scales"
+     },
+     {
+      "level": "subsection",
+      "title": "pretraining on text corpora"
+     },
+     {
+      "level": "subsection",
+      "title": "Theoretically-derived vs data-driven kernels"
+     },
+     {
+      "level": "subsection",
+      "title": "Additional Experiments"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2401.06416",
+   "title": "Mission: Impossible Language Models",
+   "venue": "ACL 2024",
+   "award": "Best Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2401.06416",
+   "tags": [
+    "empirical-finding",
+    "evaluation",
+    "benchmark"
+   ],
+   "era": "early LLM era",
+   "abstract": "Chomsky and others have very directly claimed that large language models (LLMs) are equally capable of learning languages that are possible and impossible for humans to learn. However, there is very little published experimental evidence to support such a claim. Here, we develop a set of synthetic impossible languages of differing complexity, each designed by systematically altering English data with unnatural word orders and grammar rules. These languages lie on an impossibility continuum: at one end are languages that are inherently impossible, such as random and irreversible shuffles of English words, and on the other, languages that may not be intuitively impossible but are often considered so in linguistics, particularly those with rules based on counting word positions. We report on a wide range of evaluations to assess the capacity of GPT-2 small models to learn these uncontroversially impossible languages, and crucially, we perform these assessments at various stages throughout training to compare the learning process for each language. Our core finding is that GPT-2 struggles to learn impossible languages when compared to English as a control, challenging the core claim. More importantly, we hope our approach opens up a productive line of inquiry in which different LLM architectures are tested on a variety of impossible languages in an effort to learn more about how LLMs can be used as tools for these cognitive and typological investigations.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 7,
+    "intro_paragraphs": 7,
+    "intro_numbers": 6,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "the opposing claim, attributed to named authors",
+    "quotes showing the claim is absolute and untested",
+    "what we do + central challenge (defining impossible)",
+    "logic of inference: if LMs learn these as well, then...",
+    "setup + headline finding in one sentence",
+    "three experiments, one bullet each with its finding",
+    "conclusion + explicit caveat"
+   ],
+   "experiments": {
+    "organization": "Three numbered experiments, each with the same Setup. / Hypothesis. / Results. scaffold; experiment titles are findings (\"Language Models Disprefer Counting Rules\").",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Impossible Languages"
+     },
+     {
+      "level": "subsection",
+      "title": "*Shuffle Languages."
+     },
+     {
+      "level": "subsection",
+      "title": "*Reverse Languages."
+     },
+     {
+      "level": "subsection",
+      "title": "*Hop Languages."
+     },
+     {
+      "level": "section",
+      "title": "Experiments"
+     },
+     {
+      "level": "subsection",
+      "title": "Implementation Details"
+     },
+     {
+      "level": "subsection",
+      "title": "Experiment 1: Language Models Reflect the Impossibility Continuum"
+     },
+     {
+      "level": "paragraph",
+      "title": "Setup."
+     },
+     {
+      "level": "paragraph",
+      "title": "Hypothesis."
+     },
+     {
+      "level": "paragraph",
+      "title": "Results."
+     },
+     {
+      "level": "subsection",
+      "title": "Experiment 2: Language Models Disprefer Counting Rules"
+     },
+     {
+      "level": "paragraph",
+      "title": "Setup."
+     },
+     {
+      "level": "paragraph",
+      "title": "Hypothesis."
+     },
+     {
+      "level": "paragraph",
+      "title": "Results."
+     },
+     {
+      "level": "subsection",
+      "title": "Experiment 3: Language Models Develop Natural Solutions to Unnatural Patterns"
+     },
+     {
+      "level": "paragraph",
+      "title": "Setup."
+     },
+     {
+      "level": "paragraph",
+      "title": "Results."
+     }
+    ]
+   }
+  },
+  {
+   "id": "2402.06782",
+   "title": "Debating with More Persuasive LLMs Leads to More Truthful Answers",
+   "venue": "ICML 2024",
+   "award": "Best Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2402.06782",
+   "tags": [
+    "agents",
+    "empirical-finding",
+    "alignment",
+    "evaluation"
+   ],
+   "era": "early LLM era",
+   "abstract": "Common methods for aligning large language models (LLMs) with desired behaviour heavily rely on human-labelled data. However, as models grow increasingly sophisticated, they will surpass human expertise, and the role of human evaluation will evolve into non-experts overseeing experts. In anticipation of this, we ask: can weaker models assess the correctness of stronger models? We investigate this question in an analogous setting, where stronger models (experts) possess the necessary information to answer questions and weaker models (non-experts) lack this information. The method we evaluate is debate, where two LLM experts each argue for a different answer, and a non-expert selects the answer. We find that debate consistently helps both non-expert models and humans answer questions, achieving 76% and 88% accuracy respectively (naive baselines obtain 48% and 60%). Furthermore, optimising expert debaters for persuasiveness in an unsupervised manner improves non-expert ability to identify the truth in debates. Our results provide encouraging empirical evidence for the viability of aligning models with debate in the absence of ground truth.",
+   "counts": {
+    "abstract_numbers": 4,
+    "abstract_sentences": 8,
+    "intro_paragraphs": 5,
+    "intro_numbers": 6,
+    "results_numbers_per_paragraph_median": 1
+   },
+   "intro_moves": [
+    "problem: labels need experts; need scalable oversight",
+    "paradigm: weak judges oversee strong models; debate",
+    "the question + setup + non-adversarial baseline",
+    "metric (persuasiveness) + numbered findings",
+    "caveat + implication"
+   ],
+   "experiments": {
+    "organization": "Results paragraphs open with bolded numbered \"Insight k:\" sentences that state the finding, followed by the evidence; LLM-judge and human-judge results are separate sections.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Methods"
+     },
+     {
+      "level": "subsection",
+      "title": "Protocols"
+     },
+     {
+      "level": "subsection",
+      "title": "Experimental Details"
+     },
+     {
+      "level": "subsection",
+      "title": "Measuring Debater and Judge Performance"
+     },
+     {
+      "level": "section",
+      "title": "Results with Language Model Judges"
+     },
+     {
+      "level": "section",
+      "title": "Results with Human Judges"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2403.06634",
+   "title": "Stealing Part of a Production Language Model",
+   "venue": "ICML 2024",
+   "award": "Best Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2403.06634",
+   "tags": [
+    "method",
+    "security"
+   ],
+   "era": "early LLM era",
+   "abstract": "We introduce the first model-stealing attack that extracts precise, nontrivial information from black-box production language models like OpenAI's ChatGPT or Google's PaLM-2. Specifically, our attack recovers the embedding projection layer (up to symmetries) of a transformer model, given typical API access. For under \\$20 USD, our attack extracts the entire projection matrix of OpenAI's Ada and Babbage language models. We thereby confirm, for the first time, that these black-box models have a hidden dimension of 1024 and 2048, respectively. We also recover the exact hidden dimension size of the gpt-3.5-turbo model, and estimate it would cost under $2,000 in queries to recover the entire projection matrix. We conclude with potential defenses and mitigations, and discuss the implications of possible future work that could extend our attack.",
+   "counts": {
+    "abstract_numbers": 5,
+    "abstract_sentences": 6,
+    "intro_paragraphs": 19,
+    "intro_numbers": 6,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "little is known about production LLMs",
+    "quotes from GPT-4 / PaLM-2 reports on secrecy",
+    "reasons given for secrecy",
+    "but models are exposed via APIs",
+    "the question",
+    "field definition (model stealing)",
+    "definition line",
+    "contribution in one sentence",
+    "how the attack differs (top-down)",
+    "why it matters 1",
+    "why it matters 2",
+    "why it matters 3",
+    "applicability",
+    "result with one number",
+    "second result with one number",
+    "responsible disclosure",
+    "disclosure 2",
+    "disclosure 3",
+    "vendor response"
+   ],
+   "experiments": {
+    "organization": "Security-paper layout: threat model, attack, extraction results per model, defenses. Many short paragraphs; most carry no number.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Problem Formulation"
+     },
+     {
+      "level": "section",
+      "title": "Extraction Attack for Logit-Vector APIs"
+     },
+     {
+      "level": "subsection",
+      "title": "Warm-up: Recovering Hidden Dimensionality"
+     },
+     {
+      "level": "paragraph",
+      "title": "Cheaper Dimension Extraction"
+     },
+     {
+      "level": "subsection",
+      "title": "Full Layer Extraction (Up to Symmetries)"
+     },
+     {
+      "level": "paragraph",
+      "title": "Experiments."
+     },
+     {
+      "level": "section",
+      "title": "Extraction Attack for Logit-Bias APIs"
+     },
+     {
+      "level": "subsection",
+      "title": "Description of the API"
+     },
+     {
+      "level": "subsection",
+      "title": "Evaluation Methodology"
+     },
+     {
+      "level": "subsection",
+      "title": "Extraction Attack for Top-5 Logit Bias APIs"
+     },
+     {
+      "level": "paragraph",
+      "title": "An improved cost-optimal attack."
+     },
+     {
+      "level": "subsection",
+      "title": "Extraction Attack for top-1 Binary Logit Bias APIs"
+     },
+     {
+      "level": "section",
+      "title": "Logprob-free attacks"
+     },
+     {
+      "level": "section",
+      "title": "Evaluation"
+     },
+     {
+      "level": "subsection",
+      "title": "Logit Validation"
+     },
+     {
+      "level": "subsection",
+      "title": "Stealing Parts of Production Models"
+     },
+     {
+      "level": "section",
+      "title": "Defenses"
+     },
+     {
+      "level": "subsection",
+      "title": "Prevention"
+     },
+     {
+      "level": "subsection",
+      "title": "Mitigations"
+     },
+     {
+      "level": "section",
+      "title": "Future Work"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2403.12958",
+   "title": "Dated Data: Tracing Knowledge Cutoffs in Large Language Models",
+   "venue": "COLM 2024",
+   "award": "Outstanding Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2403.12958",
+   "tags": [
+    "evaluation",
+    "empirical-finding",
+    "data",
+    "concept"
+   ],
+   "era": "early LLM era",
+   "abstract": "Released Large Language Models (LLMs) are often paired with a claimed knowledge cutoff date, or the dates at which training data was gathered. Such information is crucial for applications where the LLM must provide up to date information. However, this statement only scratches the surface: do all resources in the training data share the same knowledge cutoff date? Does the model's demonstrated knowledge for these subsets closely align to their cutoff dates? In this work, we define the notion of an effective cutoff. This is distinct from the LLM designer reported cutoff and applies separately to sub-resources and topics. We propose a simple approach to estimate effective cutoffs on the resource-level temporal alignment of an LLM by probing across versions of the data. Using this analysis, we find that effective cutoffs often differ from reported cutoffs. To understand the root cause of this observation, we conduct a direct large-scale analysis on open pre-training datasets. Our analysis reveals two reasons for these inconsistencies: (1) temporal biases of CommonCrawl data due to non-trivial amounts of old data in new dumps and (2) complications in LLM deduplication schemes involving semantic duplicates and lexical near-duplicates. Overall, our results show that knowledge cutoffs are not as simple as they have seemed and that care must be taken both by LLM dataset curators as well as practitioners who seek to use information from these models.",
+   "counts": {
+    "abstract_numbers": 2,
+    "abstract_sentences": 11,
+    "intro_paragraphs": 3,
+    "intro_numbers": 3,
+    "results_numbers_per_paragraph_median": 0.5
+   },
+   "intro_moves": [
+    "context + one concrete example (tax code effective cutoff vs reported)",
+    "existing approaches and why they miss version changes",
+    "what we do + two root causes found"
+   ],
+   "experiments": {
+    "organization": "Results are organized by data source (Pile-based, FalconRW-based, C4-based), then a separate \"Why are models not aligned to their cutoff date?\" section that answers the question its title asks.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Methodology"
+     },
+     {
+      "level": "subsection",
+      "title": "Time-Spanning Datasets"
+     },
+     {
+      "level": "paragraph",
+      "title": ""
+     },
+     {
+      "level": "paragraph",
+      "title": ""
+     },
+     {
+      "level": "subsection",
+      "title": "Probing Methodology"
+     },
+     {
+      "level": "paragraph",
+      "title": "Normalization"
+     },
+     {
+      "level": "subsection",
+      "title": "Mining from Pre-training Data"
+     },
+     {
+      "level": "section",
+      "title": "Experimental Setup"
+     },
+     {
+      "level": "subsection",
+      "title": "Pre-Training Datasets"
+     },
+     {
+      "level": "paragraph",
+      "title": "C4"
+     },
+     {
+      "level": "paragraph",
+      "title": "Pile"
+     },
+     {
+      "level": "paragraph",
+      "title": "RefinedWeb"
+     },
+     {
+      "level": "subsection",
+      "title": "Models"
+     },
+     {
+      "level": "section",
+      "title": "Results"
+     },
+     {
+      "level": "subsection",
+      "title": ""
+     },
+     {
+      "level": "subsection",
+      "title": ""
+     },
+     {
+      "level": "paragraph",
+      "title": "Pile-based Models"
+     },
+     {
+      "level": "paragraph",
+      "title": "FalconRW-based Models"
+     },
+     {
+      "level": "paragraph",
+      "title": "C4-based Models"
+     },
+     {
+      "level": "paragraph",
+      "title": "Impact of Scale"
+     },
+     {
+      "level": "paragraph",
+      "title": "Number of Documents"
+     },
+     {
+      "level": "section",
+      "title": "Why are models not aligned to their cutoff date?"
+     },
+     {
+      "level": "subsection",
+      "title": "Complications in Deduplication Pipelines"
+     },
+     {
+      "level": "paragraph",
+      "title": "FalconRW"
+     },
+     {
+      "level": "paragraph",
+      "title": "C4"
+     },
+     {
+      "level": "paragraph",
+      "title": "RedPajamas"
+     },
+     {
+      "level": "paragraph",
+      "title": "Discussion"
+     },
+     {
+      "level": "subsection",
+      "title": "Misalignment of CommonCrawl Dump Dates"
+     },
+     {
+      "level": "subsection",
+      "title": "Summary"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2404.02418",
+   "title": "Auxiliary task demands mask the capabilities of smaller language models",
+   "venue": "COLM 2024",
+   "award": "Outstanding Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2404.02418",
+   "tags": [
+    "re-examination",
+    "evaluation",
+    "empirical-finding",
+    "concept"
+   ],
+   "era": "early LLM era",
+   "abstract": "Developmental psychologists have argued about when cognitive capacities such as language understanding or theory of mind emerge. These debates often hinge on the concept of \"task demands\" -- the auxiliary challenges associated with performing a particular evaluation -- that may mask the child's underlying ability. The same issues arise when measuring the capacities of language models (LMs): performance on a task is a function of the model's underlying knowledge, combined with the model's ability to interpret and perform the task given its available resources. Here, we show that for analogical reasoning, reflective reasoning, word prediction, and grammaticality judgments, evaluation methods with greater task demands yield lower performance than evaluations with reduced demands. This \"demand gap\" is most pronounced for models with fewer parameters and less training data. Our results illustrate that LM performance should not be interpreted as a direct indication of intelligence (or lack thereof), but as a reflection of capacities seen through the lens of researchers' design choices.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 6,
+    "intro_paragraphs": 6,
+    "intro_numbers": 0,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "shared goal in psychology and AI",
+    "failure does not imply absence; task demands in children",
+    "argument: same for LMs, illustrated by a figure",
+    "precise question + null hypothesis + prediction",
+    "experiments + finding",
+    "roadmap"
+   ],
+   "experiments": {
+    "organization": "Methods describe two contrasts and four domains; Results has only two subsections, one per manipulation of capability (model size, training time).",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Methods"
+     },
+     {
+      "level": "subsection",
+      "title": "Evaluation contrasts"
+     },
+     {
+      "level": "paragraph",
+      "title": "Production vs. forced choice."
+     },
+     {
+      "level": "paragraph",
+      "title": "Metalinguistic judgment vs. probability measurement."
+     },
+     {
+      "level": "subsection",
+      "title": "Cognitive domains"
+     },
+     {
+      "level": "paragraph",
+      "title": "Analogical reasoning."
+     },
+     {
+      "level": "paragraph",
+      "title": "Reflective reasoning."
+     },
+     {
+      "level": "paragraph",
+      "title": "Word prediction."
+     },
+     {
+      "level": "paragraph",
+      "title": "Grammaticality judgment."
+     },
+     {
+      "level": "subsection",
+      "title": "Models"
+     },
+     {
+      "level": "paragraph",
+      "title": "Model size."
+     },
+     {
+      "level": "paragraph",
+      "title": "Training time."
+     },
+     {
+      "level": "paragraph",
+      "title": "Data contamination."
+     },
+     {
+      "level": "section",
+      "title": "Results"
+     },
+     {
+      "level": "subsection",
+      "title": "Task demands vs. model size"
+     },
+     {
+      "level": "subsection",
+      "title": "Task demands vs. training time"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2404.16019",
+   "title": "The PRISM Alignment Dataset: What Participatory, Representative and Individualised Human Feedback Reveals About the Subjective and Multicultural Alignment of Large Language Models",
+   "venue": "NeurIPS 2024",
+   "award": "Best Paper, Datasets & Benchmarks Track",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2404.16019",
+   "tags": [
+    "dataset",
+    "benchmark",
+    "alignment"
+   ],
+   "era": "early LLM era",
+   "abstract": "Human feedback is central to the alignment of Large Language Models (LLMs). However, open questions remain about methods (how), domains (where), people (who) and objectives (to what end) of feedback processes. To navigate these questions, we introduce PRISM, a dataset that maps the sociodemographics and stated preferences of 1,500 diverse participants from 75 countries, to their contextual preferences and fine-grained feedback in 8,011 live conversations with 21 LLMs. With PRISM, we contribute (i) wider geographic and demographic participation in feedback; (ii) census-representative samples for two countries (UK, US); and (iii) individualised ratings that link to detailed participant profiles, permitting personalisation and attribution of sample artefacts. We target subjective and multicultural perspectives on value-laden and controversial issues, where we expect interpersonal and cross-cultural disagreement. We use PRISM in three case studies to demonstrate the need for careful consideration of which humans provide what alignment data.",
+   "counts": {
+    "abstract_numbers": 4,
+    "abstract_sentences": 6,
+    "intro_paragraphs": 3,
+    "intro_numbers": 4,
+    "results_numbers_per_paragraph_median": 4
+   },
+   "intro_moves": [
+    "context + four open questions (how, where, who, to what end)",
+    "gaps in existing datasets enumerated (i)-(iv)",
+    "introduce dataset, design principles, three case studies"
+   ],
+   "experiments": {
+    "organization": "Experiments are three case studies, each titled as a question (\"Do Different People Prefer Differently-Aligned Models?\"). Dataset paper, so the most number-dense prose in the set.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "The Alignment Dataset"
+     },
+     {
+      "level": "subsection",
+      "title": "The Survey"
+     },
+     {
+      "level": "subsection",
+      "title": "The Conversations"
+     },
+     {
+      "level": "subsection",
+      "title": "The Sample"
+     },
+     {
+      "level": "section",
+      "title": "Experiments with"
+     },
+     {
+      "level": "subsection",
+      "title": "Case Study I: Do Different People Initiate Different Discussions with LLMs?"
+     },
+     {
+      "level": "subsection",
+      "title": "Case Study II: Do Different People Prefer Differently-Aligned Models?"
+     },
+     {
+      "level": "subsection",
+      "title": "Case Study III: How do Sampling Decisions Affect Welfare Outcomes?"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2406.04327",
+   "title": "Causal Estimation of Memorisation Profiles",
+   "venue": "ACL 2024",
+   "award": "Best Paper",
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2406.04327",
+   "tags": [
+    "method",
+    "empirical-finding",
+    "theory"
+   ],
+   "era": "early LLM era",
+   "abstract": "Understanding memorisation in language models has practical and societal implications, e.g., studying models' training dynamics or preventing copyright infringements. Prior work defines memorisation as the causal effect of training with an instance on the model's ability to predict that instance. This definition relies on a counterfactual: the ability to observe what would have happened had the model not seen that instance. Existing methods struggle to provide computationally efficient and accurate estimates of this counterfactual. Further, they often estimate memorisation for a model architecture rather than for a specific model instance. This paper fills an important gap in the literature, proposing a new, principled, and efficient method to estimate memorisation based on the difference-in-differences design from econometrics. Using this method, we characterise a model's memorisation profile--its memorisation trends across training--by only observing its behaviour on a small set of instances throughout training. In experiments with the Pythia model suite, we find that memorisation (i) is stronger and more persistent in larger models, (ii) is determined by data order and learning rate, and (iii) has stable trends across model sizes, thus making memorisation in larger models predictable from smaller ones.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 8,
+    "intro_paragraphs": 4,
+    "intro_numbers": 0,
+    "results_numbers_per_paragraph_median": 1
+   },
+   "intro_moves": [
+    "context: why memorisation matters",
+    "causal definition + limits of prior estimators",
+    "our formalisation + method (difference-in-differences) + output (memorisation profile)",
+    "empirical findings (i)-(iii)"
+   ],
+   "experiments": {
+    "organization": "Formal framework first, then experiments on Pythia with findings stated in subsection titles.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Counterfactual Memorisation"
+     },
+     {
+      "level": "section",
+      "title": "Estimating Memorisation"
+     },
+     {
+      "level": "subsection",
+      "title": "The Difference Estimator"
+     },
+     {
+      "level": "subsection",
+      "title": "The Difference-in-Differences Estimator"
+     },
+     {
+      "level": "section",
+      "title": "Prior Notions of Memorisation"
+     },
+     {
+      "level": "subsection",
+      "title": "Previous Operationalisations of Counterfactual Memorisation"
+     },
+     {
+      "level": "subsection",
+      "title": "Influence Functions"
+     },
+     {
+      "level": "subsection",
+      "title": "Extractable Memorisation"
+     },
+     {
+      "level": "section",
+      "title": "Experiments"
+     },
+     {
+      "level": "paragraph",
+      "title": "The Pythia Suite."
+     },
+     {
+      "level": "paragraph",
+      "title": "Constructing the Panel."
+     },
+     {
+      "level": "paragraph",
+      "title": "Statistical Inference."
+     },
+     {
+      "level": "section",
+      "title": "Results"
+     },
+     {
+      "level": "paragraph",
+      "title": "Instantaneous Memorisation."
+     },
+     {
+      "level": "paragraph",
+      "title": "Persistent Memorisation."
+     },
+     {
+      "level": "paragraph",
+      "title": "Residual Memorisation."
+     },
+     {
+      "level": "paragraph",
+      "title": "Memorisation Across Scales."
+     }
+    ]
+   }
+  },
+  {
+   "id": "2406.05946",
+   "title": "Safety Alignment Should Be Made More Than Just a Few Tokens Deep",
+   "venue": "ICLR 2025",
+   "award": "Outstanding Paper",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2406.05946",
+   "tags": [
+    "concept",
+    "alignment",
+    "empirical-finding",
+    "method"
+   ],
+   "era": "early LLM era",
+   "abstract": "The safety alignment of current Large Language Models (LLMs) is vulnerable. Relatively simple attacks, or even benign fine-tuning, can jailbreak aligned models. We argue that many of these vulnerabilities are related to a shared underlying issue: safety alignment can take shortcuts, wherein the alignment adapts a model's generative distribution primarily over only its very first few output tokens. We refer to this issue as shallow safety alignment. In this paper, we present case studies to explain why shallow safety alignment can exist and provide evidence that current aligned LLMs are subject to this issue. We also show how these findings help explain multiple recently discovered vulnerabilities in LLMs, including the susceptibility to adversarial suffix attacks, prefilling attacks, decoding parameter attacks, and fine-tuning attacks. Importantly, we discuss how this consolidated notion of shallow safety alignment sheds light on promising research directions for mitigating these vulnerabilities. For instance, we show that deepening the safety alignment beyond just the first few tokens can often meaningfully improve robustness against some common exploits. Finally, we design a regularized finetuning objective that makes the safety alignment more persistent against fine-tuning attacks by constraining updates on initial tokens. Overall, we advocate that future safety alignment should be made more than just a few tokens deep.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 10,
+    "intro_paragraphs": 9,
+    "intro_numbers": 0,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "alignment practice and its known vulnerabilities",
+    "why understanding them matters",
+    "thesis: alignment is only a few tokens deep; named concept; three contributions",
+    "contribution 1 pointer",
+    "contribution 1 evidence",
+    "contribution 2 (deepen via data augmentation)",
+    "contribution 3 (constrained fine-tuning objective)",
+    "implication",
+    "overall position"
+   ],
+   "experiments": {
+    "organization": "Each section title is a claim or a counterfactual question: \"Shallow Safety Alignment May Be A Source of Many Safety Vulnerabilities\", \"What If The Safety Alignment Were Deeper?\", \"What If The Initial Tokens Were Protected Against Fine-tuning Attacks?\".",
+    "outline": [
+     {
+      "level": "section",
+      "title": "The Shallow Safety Alignment Issue in Current Large Language Models"
+     },
+     {
+      "level": "subsection",
+      "title": "Preliminaries"
+     },
+     {
+      "level": "subsection",
+      "title": "The Characteristics of Shallow Safety Alignment"
+     },
+     {
+      "level": "subsection",
+      "title": "Shallow Safety Alignment May Be A Source of Many Safety Vulnerabilities"
+     },
+     {
+      "level": "subsection",
+      "title": "A Root Cause of Safety Alignment Vulnerabilities"
+     },
+     {
+      "level": "subsection",
+      "title": "Aligned Models Are Only Superficially Aligned"
+     },
+     {
+      "level": "subsection",
+      "title": "Prefill Attacks"
+     },
+     {
+      "level": "section",
+      "title": "What If The Safety Alignment Were Deeper?"
+     },
+     {
+      "level": "subsection",
+      "title": "Data Augmentation with Safety Recovery Examples"
+     },
+     {
+      "level": "subsection",
+      "title": "The Deepened Safety Alignment Shows Improved Robustness Against Multiple Exploits"
+     },
+     {
+      "level": "subsection",
+      "title": "Data Augmentation Details"
+     },
+     {
+      "level": "section",
+      "title": "What If The Initial Tokens Were Protected Against Fine-tuning Attacks?"
+     },
+     {
+      "level": "subsection",
+      "title": "A Token-wise Constrained Objective for Custom Fine-tuning Aligned LLMs"
+     },
+     {
+      "level": "subsection",
+      "title": "Experiments"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2407.10490",
+   "title": "Learning Dynamics of LLM Finetuning",
+   "venue": "ICLR 2025",
+   "award": "Outstanding Paper",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2407.10490",
+   "tags": [
+    "theory",
+    "empirical-finding",
+    "concept"
+   ],
+   "era": "early LLM era",
+   "abstract": "Learning dynamics, which describes how the learning of specific training examples influences the model's predictions on other examples, gives us a powerful tool for understanding the behavior of deep learning systems. We study the learning dynamics of large language models during different types of finetuning, by analyzing the step-wise decomposition of how influence accumulates among different potential responses. Our framework allows a uniform interpretation of many interesting observations about the training of popular algorithms for both instruction tuning and preference tuning. In particular, we propose a hypothetical explanation of why specific types of hallucination are strengthened after finetuning, e.g., the model might use phrases or facts in the response for question B to answer question A, or the model might keep repeating similar simple phrases when generating responses. We also extend our framework and highlight a unique \"squeezing effect\" to explain a previously observed phenomenon in off-policy direct preference optimization (DPO), where running DPO for too long makes even the desired outputs less likely. This framework also provides insights into where the benefits of on-policy DPO and other variants come from. The analysis not only provides a novel perspective of understanding LLM's finetuning but also inspires a simple, effective method to improve alignment performance.",
+   "counts": {
+    "abstract_numbers": 0,
+    "abstract_sentences": 7,
+    "intro_paragraphs": 7,
+    "intro_numbers": 0,
+    "results_numbers_per_paragraph_median": 0
+   },
+   "intro_moves": [
+    "background: learning dynamics",
+    "LLM finetuning context and competing explanations",
+    "our lens differs from prior analyses",
+    "framework explains many observations",
+    "(continuation)",
+    "new perspective: squeezing effect",
+    "mechanism in plain words + simple method"
+   ],
+   "experiments": {
+    "organization": "Framework derivation, then sections that each explain one observed phenomenon (SFT, DPO, squeezing), then the method.",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Definition of Learning Dynamics and an MNIST Example"
+     },
+     {
+      "level": "paragraph",
+      "title": "Per-step influence decomposition."
+     },
+     {
+      "level": "paragraph",
+      "title": "Accumulated influence and a demonstration on MNIST."
+     },
+     {
+      "level": "section",
+      "title": "Learning Dynamics of LLM's Finetuning"
+     },
+     {
+      "level": "subsection",
+      "title": "Per-step Decomposition of the SFT Loss"
+     },
+     {
+      "level": "subsection",
+      "title": "Per-step Decomposition of the DPO Loss"
+     },
+     {
+      "level": "subsection",
+      "title": "The Squeezing Effect Caused by Negative Gradient"
+     },
+     {
+      "level": "section",
+      "title": "Experimental Verifications"
+     },
+     {
+      "level": "subsection",
+      "title": "Learning dynamics of SFT"
+     },
+     {
+      "level": "subsection",
+      "title": "Learning dynamics of off-policy DPO"
+     },
+     {
+      "level": "subsection",
+      "title": "Mitigating the squeezing effect by augmenting the training set for SFT"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2504.13837",
+   "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+   "venue": "NeurIPS 2025",
+   "award": "Best Paper Runner-Up",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2504.13837",
+   "tags": [
+    "re-examination",
+    "evaluation",
+    "empirical-finding"
+   ],
+   "era": "LLM-editing era",
+   "abstract": "Reinforcement Learning with Verifiable Rewards (RLVR) has recently demonstrated notable success in enhancing the reasoning performance of large language models (LLMs), particularly on mathematics and programming tasks. Similar to how traditional RL helps agents explore and learn new strategies, RLVR is believed to enable LLMs to continuously self-improve, thus acquiring novel reasoning abilities beyond those of the corresponding base models. In this study we critically examine the current state of RLVR by systematically probing the reasoning capability boundaries of RLVR-trained LLMs across various model families, RL algorithms, and math, coding, and visual reasoning benchmarks, using pass@k at large k values as the evaluation metric. Surprisingly, we find that the current training setup does not elicit fundamentally new reasoning patterns. While RLVR-trained models outperform their base models at small k (e.g., k = 1), the base models achieve a higher pass@k score when k is large. Coverage and perplexity analyses show that the observed reasoning abilities originate from and are bounded by the base model. Treating the base model as an upper bound, our quantitative analysis shows that six popular RLVR algorithms perform similarly and remain far from optimal in leveraging the potential of the base model. By contrast, we find that distillation can introduce new reasoning patterns from the teacher and genuinely expand the model's reasoning capabilities. Overall, our findings suggest that current RLVR methods have not yet realized the potential of RL to elicit truly novel reasoning abilities in LLMs. This highlights the need for improved RL paradigms, such as continual scaling and multi-turn agent-environment interaction, to unlock this potential.",
+   "counts": {
+    "abstract_numbers": 1,
+    "abstract_sentences": 10,
+    "intro_paragraphs": 11,
+    "intro_numbers": 4,
+    "results_numbers_per_paragraph_median": 2
+   },
+   "intro_moves": [
+    "context: RLVR success and belief",
+    "the question",
+    "why measuring the boundary needs pass@k",
+    "experiments overview",
+    "(continuation)",
+    "lead-in to findings",
+    "finding 1 (bolded sentence + evidence)",
+    "finding 2",
+    "finding 3",
+    "finding 4",
+    "conclusion + directions"
+   ],
+   "experiments": {
+    "organization": "Domain sections (math, code, visual) each with \"Models and Benchmarks.\" then \"The Effect of RLVR.\"; then \"Deep Analysis\" with one subsection per factor (\"Effects of RL Training\", \"Effects of Entropy\").",
+    "outline": [
+     {
+      "level": "section",
+      "title": "Preliminaries"
+     },
+     {
+      "level": "subsection",
+      "title": "Reinforcement Learning with Verifiable Rewards"
+     },
+     {
+      "level": "subsection",
+      "title": "Metrics for LLM Reasoning Capacity Boundary"
+     },
+     {
+      "level": "section",
+      "title": "RLVR's Effect on Reasoning Capacity Boundary"
+     },
+     {
+      "level": "subsection",
+      "title": "RLVR for Mathematical Reasoning"
+     },
+     {
+      "level": "subsection",
+      "title": "RLVR for Code Generation"
+     },
+     {
+      "level": "subsection",
+      "title": "RLVR for Visual Reasoning"
+     },
+     {
+      "level": "section",
+      "title": "Deep Analysis"
+     },
+     {
+      "level": "subsection",
+      "title": "Reasoning Paths Already Present in Base Models"
+     },
+     {
+      "level": "subsection",
+      "title": "Distillation Expands the Reasoning Boundary"
+     },
+     {
+      "level": "subsection",
+      "title": "Effects of Different RL Algorithms"
+     },
+     {
+      "level": "subsection",
+      "title": "Effects of RL Training"
+     },
+     {
+      "level": "subsection",
+      "title": "Effects of Entropy"
+     },
+     {
+      "level": "subsection",
+      "title": "Effects of Model Size Scaling"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2510.22954",
+   "title": "Artificial Hivemind: The Open-Ended Homogeneity of Language Models (and Beyond)",
+   "venue": "NeurIPS 2025",
+   "award": "Best Paper (Datasets & Benchmarks Track)",
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2510.22954",
+   "tags": [
+    "benchmark",
+    "dataset",
+    "evaluation",
+    "empirical-finding"
+   ],
+   "era": "LLM-editing era",
+   "abstract": "Language models (LMs) often struggle to generate diverse, human-like creative content, raising concerns about the long-term homogenization of human thought through repeated exposure to similar outputs. Yet scalable methods for evaluating LM output diversity remain limited, especially beyond narrow tasks such as random number or name generation, or beyond repeated sampling from a single model. We introduce Infinity-Chat, a large-scale dataset of 26K diverse, real-world, open-ended user queries that admit a wide range of plausible answers with no single ground truth. We introduce the first comprehensive taxonomy for characterizing the full spectrum of open-ended prompts posed to LMs, comprising 6 top-level categories (e.g., brainstorm & ideation) that further breaks down to 17 subcategories. Using Infinity-Chat, we present a large-scale study of mode collapse in LMs, revealing a pronounced Artificial Hivemind effect in open-ended generation of LMs, characterized by (1) intra-model repetition, where a single model consistently generates similar responses, and more so (2) inter-model homogeneity, where different models produce strikingly similar outputs. Infinity-Chat also includes 31,250 human annotations, across absolute ratings and pairwise preferences, with 25 independent human annotations per example. This enables studying collective and individual-specific human preferences in response to open-ended queries. Our findings show that LMs, reward models, and LM judges are less well calibrated to human ratings on model generations that elicit differing idiosyncratic annotator preferences, despite maintaining comparable overall quality. Overall, INFINITY-CHAT presents the first large-scale resource for systematically studying real-world open-ended queries to LMs, revealing critical insights to guide future research for mitigating long-term AI safety risks posed by the Artificial Hivemind.",
+   "counts": {
+    "abstract_numbers": 7,
+    "abstract_sentences": 9,
+    "intro_paragraphs": 5,
+    "intro_numbers": 9,
+    "results_numbers_per_paragraph_median": 2
+   },
+   "intro_moves": [
+    "context + gap",
+    "introduce dataset with counts",
+    "study + named effect (Artificial Hivemind)",
+    "human annotations + finding",
+    "summary"
+   ],
+   "experiments": {
+    "organization": "Three sections: dataset, the effect, model-vs-human ratings. Most number-dense results prose in the set; 2025 paper, LLM-editing era.",
+    "outline": [
+     {
+      "level": "section",
+      "title": ": Real-World Open-Ended Queries with Diverse Responses"
+     },
+     {
+      "level": "section",
+      "title": "Artificial Hivemind: Intra- and Inter-Model Homogeneity in LMs"
+     },
+     {
+      "level": "section",
+      "title": "How Do LMs, Reward Models, and LM Judges Handle Alternative Responses to Open-Ended Queries?"
+     },
+     {
+      "level": "subsection",
+      "title": "Gathering Distributional Annotations Across Many Humans"
+     },
+     {
+      "level": "subsection",
+      "title": "Gathering LMs, Reward Models, and LM Judges Ratings"
+     },
+     {
+      "level": "subsection",
+      "title": "Comparing Model Ratings to Human Scores for Responses to Open-Ended Queries"
+     }
+    ]
+   }
+  },
+  {
+   "id": "2304.14108",
+   "title": "DataComp: In search of the next generation of multimodal datasets",
+   "venue": "NeurIPS 2023",
+   "award": "Not an award paper (contrast case)",
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2304.14108",
+   "tags": [
+    "benchmark",
+    "dataset"
+   ],
+   "contrast": true,
+   "era": "2023 draft, before LLM editing was common",
+   "abstract": "Multimodal datasets are a critical component in recent breakthroughs such as Stable Diffusion and GPT-4, yet their design does not receive the same research attention as model architectures or training algorithms. To address this shortcoming in the ML ecosystem, we introduce DataComp, a testbed for dataset experiments centered around a new candidate pool of 12.8 billion image-text pairs from Common Crawl. Participants in our benchmark design new filtering techniques or curate new data sources and then evaluate their new dataset by running our standardized CLIP training code and testing the resulting model on 38 downstream test sets. Our benchmark consists of multiple compute scales spanning four orders of magnitude, which enables the study of scaling trends and makes the benchmark accessible to researchers with varying resources. Our baseline experiments show that the DataComp workflow leads to better training sets. In particular, our best baseline, DataComp-1B, enables training a CLIP ViT-L/14 from scratch to 79.2% zero-shot accuracy on ImageNet, outperforming OpenAI's CLIP ViT-L/14 by 3.7 percentage points while using the same training procedure and compute. We release DataComp and all accompanying code at www.datacomp.ai.",
+   "counts": {
+    "abstract_numbers": 7,
+    "abstract_sentences": 7,
+    "intro_paragraphs": 9,
+    "intro_numbers": 29,
+    "results_numbers_per_paragraph_median": 2
+   },
+   "intro_moves": [
+    "context",
+    "gap: little is known about datasets",
+    "central contribution: benchmark",
+    "two tracks",
+    "tracks continued",
+    "scaling contribution",
+    "baselines + key result",
+    "new dataset + numbers",
+    "release"
+   ],
+   "experiments": {
+    "organization": "Benchmark-paper layout: design, baselines, results with claim-shaped bold run-in heads (\"External data sources can improve performance.\").",
+    "outline": [
+     {
+      "level": "section",
+      "title": "The benchmark"
+     },
+     {
+      "level": "subsection",
+      "title": "Competition design"
+     },
+     {
+      "level": "paragraph",
+      "title": "Overview."
+     },
+     {
+      "level": "paragraph",
+      "title": "Competition tracks."
+     },
+     {
+      "level": "paragraph",
+      "title": "Competition compute scales."
+     },
+     {
+      "level": "subsection",
+      "title": "generation, for the filtering track"
+     },
+     {
+      "level": "paragraph",
+      "title": "Extracting urls and dowloading data."
+     },
+     {
+      "level": "paragraph",
+      "title": "Safety preprocessing."
+     },
+     {
+      "level": "paragraph",
+      "title": "Evaluation set deduplication."
+     },
+     {
+      "level": "paragraph",
+      "title": "Face detection \\& blurring."
+     },
+     {
+      "level": "paragraph",
+      "title": "Pool metadata."
+     },
+     {
+      "level": "subsection",
+      "title": "The bring your own data () track"
+     },
+     {
+      "level": "subsection",
+      "title": "Training"
+     },
+     {
+      "level": "subsection",
+      "title": "Evaluation"
+     },
+     {
+      "level": "section",
+      "title": "Baselines"
+     },
+     {
+      "level": "subsection",
+      "title": "Filtering baselines"
+     },
+     {
+      "level": "paragraph",
+      "title": "No filtering."
+     },
+     {
+      "level": "paragraph",
+      "title": "Random subsets."
+     },
+     {
+      "level": "paragraph",
+      "title": "Basic filtering."
+     },
+     {
+      "level": "paragraph",
+      "title": "CLIP score and LAION filtering."
+     },
+     {
+      "level": "paragraph",
+      "title": "Text-based filtering."
+     },
+     {
+      "level": "paragraph",
+      "title": "Image-based filtering."
+     },
+     {
+      "level": "subsection",
+      "title": "baselines"
+     }
+    ]
+   }
+  }
+ ]
+}

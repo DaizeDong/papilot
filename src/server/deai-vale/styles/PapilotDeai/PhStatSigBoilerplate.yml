@@ -1,0 +1,9 @@
+# https://doi.org/10.1080/00031305.2019.1583913
+extends: existence
+message: 'AI 痕迹:statistically significant 套话。说清检验、种子数和效应大小；或干脆不提显著性，给方差。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bstatistically\s+significant(?:ly)?\b'

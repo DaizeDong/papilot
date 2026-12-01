@@ -48,13 +48,19 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
     catch { return { text: null }; }
   });
 
+  // Besides summaries and notes: the author's storyline ("brief"), the pinned
+  // style exemplars, the multi-version strategies and the last comparisons.
   app.post<{ Params: { id: string } }>('/api/focus/:id/state', { bodyLimit: MAX_STATE }, async request => {
-    const body = request.body as { summaries?: unknown; notes?: unknown };
+    const body = request.body as { summaries?: unknown; notes?: unknown; brief?: unknown; anchors?: unknown; strategies?: unknown; comparisons?: unknown };
     if (!body || typeof body.summaries !== 'object' || typeof body.notes !== 'object') throw new Error('Invalid focus state.');
+    if (body.brief !== undefined && (typeof body.brief !== 'string' || body.brief.length > 50_000)) throw new Error('Invalid paper brief.');
+    if (body.anchors !== undefined && !(Array.isArray(body.anchors) && body.anchors.length <= 3 && body.anchors.every(a => typeof a === 'string'))) throw new Error('Invalid exemplar anchors.');
+    for (const key of ['strategies', 'comparisons'] as const) if (body[key] !== undefined && !Array.isArray(body[key])) throw new Error(`Invalid ${key}.`);
     const file = await stateFile(store.project(request.params.id).path);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temp = file + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify({ summaries: body.summaries, notes: body.notes }));
+    const { summaries, notes, brief, anchors, strategies, comparisons } = body;
+    fs.writeFileSync(temp, JSON.stringify({ summaries, notes, brief, anchors, strategies, comparisons }));
     fs.renameSync(temp, file);
     return { ok: true };
   });

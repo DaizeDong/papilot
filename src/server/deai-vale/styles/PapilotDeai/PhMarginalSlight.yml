@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2402.12431
+extends: existence
+message: 'AI 痕迹:slight/marginal/modest 自我淡化。给数字，并说这个代价换来了什么。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:a\s+)?(?:slight|marginal|modest|minor|negligible)\s+(?:drop|decrease|degradation|decline|loss|cost|trade-?off|overhead)\b'

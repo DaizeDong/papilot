@@ -1,0 +1,9 @@
+# https://oes.gsa.gov/assets/files/reporting-statistical-results.pdf
+extends: existence
+message: 'AI 痕迹:相对百分比与绝对百分比混用（percent-of-percent）。准确率这类指标只报绝对差；误差率想强调时说「error falls from 8%% to 6%%, a quarter fewer errors」。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:relative\s+(?:improvement|gain|reduction|increase|decrease)\s+of\s+\d+(?:\.\d+)?\s*%|\d+(?:\.\d+)?\s*%\s+relative\b)'

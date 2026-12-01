@@ -1,0 +1,9 @@
+# https://obgyn.onlinelibrary.wiley.com/pb-assets/hub-assets/obgyn/1600-0412_AOGS/ag/AOGS-Methods-Guidelines-May-2024-1718690717377.pdf
+extends: existence
+message: 'AI 痕迹:数字后括号置信区间。区间放表格或误差线，正文只在关键对比处说「差距大于 3 个种子的标准差」之类的一句话。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\d+(?:\.\d+)?\s*%?\s*[\(\[]\s*(?:95|90|99)\s*%\s*CI[:,]?\s*[-\d.]+'

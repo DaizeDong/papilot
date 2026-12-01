@@ -1,0 +1,9 @@
+# https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf
+extends: existence
+message: 'AI 痕迹:p < 0.05 阈值式报告。写确切 p 值，或不写 p 值而报种子方差；ML 论文常用后者。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bp\s*[<≤]\s*0?\.0?5\b'

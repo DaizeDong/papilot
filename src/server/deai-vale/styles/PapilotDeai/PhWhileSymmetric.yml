@@ -1,0 +1,9 @@
+# https://github.com/blader/humanizer
+extends: existence
+message: 'AI 痕迹:while X, Y 对称句。只说差距或因果：「B is 5 points better because …」。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '(?:^|[.!?]\s+)(?:While|Whereas|Although)\s+[^,]{3,80}?\d[^,]{0,40},\s+[^,]{3,80}?\d'

@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/1807.03341
+extends: existence
+message: 'AI 痕迹:误差相对下降话术。同时给出绝对数字，或只给绝对数字。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\breduc\w*\s+(?:the\s+)?(?:error|gap|loss)\s+(?:rate\s+)?by\s+\d+(?:\.\d+)?\s*%'

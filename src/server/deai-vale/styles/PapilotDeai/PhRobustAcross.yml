@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/comprehensive-guide-to-spotting-ai-writing-patterns
+extends: existence
+message: 'AI 痕迹:robust across / remains robust。给出变动幅度：「changing k from 4 to 16 moves accuracy by under a point」。'
+level: warning
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:robust|stable|consistent)\s+(?:across|to|under)\b|\bremains?\s+(?:robust|stable|consistent)\b'

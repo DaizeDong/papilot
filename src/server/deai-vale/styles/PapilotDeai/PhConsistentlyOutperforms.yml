@@ -1,0 +1,9 @@
+# https://arxiv.org/abs/2403.07183
+extends: existence
+message: 'AI 痕迹:consistently outperforms。说具体：「better on all six benchmarks, by 2 to 9 points」改写成「better on every benchmark; the gap is largest on MATH」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bconsistently\s+(?:outperform\w*|surpass\w*|beat\w*|improv\w*|exceed\w*|achiev\w*)'

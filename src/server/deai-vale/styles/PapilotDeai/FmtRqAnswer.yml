@@ -1,0 +1,9 @@
+# https://www.the-information-bottleneck.com/p/what-a-work-of-art-part-2-same-review
+extends: existence
+message: 'AI 痕迹:RQ1/RQ2 问答体。按论证顺序组织实验：先主结果，再解释它的来源，再看它何时失效。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bRQ\s?\d\b'

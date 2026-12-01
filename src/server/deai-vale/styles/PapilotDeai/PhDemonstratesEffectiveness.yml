@@ -1,0 +1,9 @@
+# https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated
+extends: existence
+message: 'AI 痕迹:demonstrates/validates the effectiveness。删除，或改成实验测试的具体假设：「so the gain comes from the router, not the extra parameters」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:demonstrat|validat|verif|confirm|prov|showcas)\w*\s+(?:the\s+)?(?:effectiveness|efficacy|superiority|benefits?|advantages?|validity|utility|generali[sz]ability)\b'

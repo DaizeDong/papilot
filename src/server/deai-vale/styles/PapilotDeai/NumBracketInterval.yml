@@ -1,0 +1,9 @@
+# https://resources.cochrane.org/style-manual/numbers-statistics-and-units/statistical-and-mathematical-presentation
+extends: existence
+message: 'AI 痕迹:正文方括号区间。区间放表格或图注;正文只说结论和它的可信程度,如「差异在噪声范围内」或「每个设置都显著」。'
+level: error
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\[\s*[-+−]?\d+(?:\.\d+)?\s*%?\s*,\s*[-+−]?\d+(?:\.\d+)?\s*%?\s*\]'

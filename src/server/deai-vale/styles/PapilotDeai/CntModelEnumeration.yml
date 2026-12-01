@@ -1,0 +1,7 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: occurrence
+message: 'AI 痕迹:逐模型列数。说规律与例外：「every model gains, larger ones less」，并点出一个反常的。'
+level: error
+scope: paragraph
+max: 3
+token: '(?i)\b(?:[A-Z][\w.-]*\d[\w.-]*|\d+(?:\.\d+)?B)\b[^.;]{0,30}?\b\d+(?:\.\d+)?\s*%?'

@@ -1,0 +1,7 @@
+# https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_numbers_statistics.html
+extends: occurrence
+message: 'AI 痕迹:from X to Y 区间/变化链。一段只留一个前后对比，并说明它为什么重要；其余放表。也可只报变化量：「accuracy rises by 12 points」。'
+level: warning
+scope: paragraph
+max: 1
+token: '(?i)\bfrom\s+[-+]?\d+(?:\.\d+)?\s*%?\s+(?:to|up to)\s+[-+]?\d+(?:\.\d+)?\s*%?'

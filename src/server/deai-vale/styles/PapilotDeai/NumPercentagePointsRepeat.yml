@@ -1,0 +1,9 @@
+# https://oes.gsa.gov/assets/files/reporting-statistical-results.pdf
+extends: existence
+message: 'AI 痕迹:percentage points 全称反复出现。首次说明一次「all differences are absolute」，之后用 points 或直接给数。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\bpercentage[- ]points?\b'

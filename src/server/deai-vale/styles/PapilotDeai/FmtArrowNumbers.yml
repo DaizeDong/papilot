@@ -1,0 +1,9 @@
+# https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing
+extends: existence
+message: 'AI 痕迹:箭头表示变化。写成句子，或放表。'
+level: suggestion
+scope: sentence
+ignorecase: true
+nonword: true
+tokens:
+  - '\d+(?:\.\d+)?\s*%?\s*(?:→|->|\\to|\\rightarrow)\s*\d'
