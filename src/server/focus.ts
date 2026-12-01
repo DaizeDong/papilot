@@ -28,6 +28,26 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return { summaries: {}, notes: {} }; }
   });
 
+  // Baselines for the before/after view: recent commits that touched the
+  // paper, its first commit, and any file as it was at one of them.
+  app.get<{ Params: { id: string }; Querystring: { file?: string } }>('/api/focus/:id/commits', async request => {
+    const root = store.project(request.params.id).path, file = String(request.query.file || '');
+    const scope = file && !file.includes('..') && !path.isAbsolute(file) ? ['--', file.replace(/\\/g, '/')] : [];
+    const { stdout } = await run('git', ['-C', root, 'log', '-30', '--format=%H%x09%cI%x09%s', ...scope]);
+    // The oldest commit holding the main file: the import, for a paper Papilot created or imported.
+    const added = scope.length ? (await run('git', ['-C', root, 'log', '--diff-filter=A', '--format=%H', ...scope])).stdout.trim().split('\n').filter(Boolean) : [];
+    const first = added.pop() || (await run('git', ['-C', root, 'rev-list', '--max-parents=0', 'HEAD'])).stdout.trim().split('\n').pop() || '';
+    const dirty = (await run('git', ['-C', root, 'status', '--porcelain', '--untracked-files=no'])).stdout.trim().length > 0;
+    const commits = stdout.trim().split('\n').filter(Boolean).map(line => { const [hash, date, subject] = line.split('\t'); return { hash, date, subject }; });
+    return { commits, first, dirty };
+  });
+  app.get<{ Params: { id: string }; Querystring: { file?: string; rev?: string } }>('/api/focus/:id/at', async request => {
+    const root = store.project(request.params.id).path, file = String(request.query.file || ''), rev = String(request.query.rev || '');
+    if (!/^[0-9a-f]{7,40}$/i.test(rev) || !file || file.includes('..') || path.isAbsolute(file)) throw new Error('Invalid baseline request.');
+    try { return { text: (await run('git', ['-C', root, 'show', `${rev}:${file.replace(/\\/g, '/')}`], { maxBuffer: 32 * 1024 * 1024 })).stdout }; }
+    catch { return { text: null }; }
+  });
+
   app.post<{ Params: { id: string } }>('/api/focus/:id/state', { bodyLimit: MAX_STATE }, async request => {
     const body = request.body as { summaries?: unknown; notes?: unknown };
     if (!body || typeof body.summaries !== 'object' || typeof body.notes !== 'object') throw new Error('Invalid focus state.');

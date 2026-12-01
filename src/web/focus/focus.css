@@ -110,3 +110,11 @@ html[data-theme="dark"] .fx { --ai-0: #7cc79b; --ai-1: #d9c55a; --ai-2: #e59a6a;
 .fx-fid-ok { background: var(--ins); color: var(--ins-ink); }
 .fx-fid-bad { background: var(--del); color: var(--del-ink); }
 .fx-fid-score { color: var(--ink-2); }
+.fx-cmp-head { max-width: 1400px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); color: var(--ink-2); font-size: 13px; }
+.fx-cmp-deleted { flex-basis: 100%; }
+.fx-cmp-deleted summary { cursor: pointer; color: var(--accent); }
+.fx-del-block { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--del-ink); background: var(--del); border-radius: 6px; font-size: 14px; }
+.fx-ins-block { padding: 6px 10px; border-left: 3px solid var(--ins-ink); background: color-mix(in srgb, var(--ins) 45%, var(--paper)); border-radius: 6px; }
+.fx-cmp-badge { display: inline-block; margin-bottom: 6px; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--ins); color: var(--ins-ink); }
+.fx-cmp-seg { margin-bottom: 8px; }
+.fx-cmp-diff .fx-del { text-decoration: line-through; }

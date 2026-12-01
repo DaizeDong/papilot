@@ -6,6 +6,7 @@ import { toPlain } from './deai/plain.ts';
 import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
+import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type Commit, type Pair } from './compare.tsx';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -71,6 +72,9 @@ export function FocusApp() {
   // The AI-trace check: off until the author turns it on, then remembered.
   const [deaiOn, setDeaiOn] = useState(read('papilot:focus:deai') === '1');
   const [vale, setVale] = useState<Record<string, ValeAlert[]>>({});
+  // Before/after: a baseline commit, compared paragraph by paragraph.
+  const [history, setHistory] = useState<{ commits: Commit[]; first: string; dirty: boolean }>({ commits: [], first: '', dirty: false });
+  const [baseRev, setBaseRev] = useState(''), [onlyChanged, setOnlyChanged] = useState(false);
   // Every action answers where the author is looking, not only at the top.
   const say = (message: string) => { setToast(message); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 6000); };
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
@@ -127,6 +131,12 @@ export function FocusApp() {
 
   const agents = useMemo(() => Object.entries(runtimes).filter(([id, r]) => AGENT_NAMES[id] && r.connected && r.authenticated && r.models?.length), [runtimes]);
   const models = runtimes[choice.agent]?.models || [];
+  useEffect(() => {
+    setBaseRev(''); setOnlyChanged(false);
+    if (projectId && token) api<{ commits: Commit[]; first: string; dirty: boolean }>(`/api/focus/${projectId}/commits?file=${encodeURIComponent(main)}`).then(setHistory).catch(() => setHistory({ commits: [], first: '', dirty: false }));
+  }, [projectId, token, api, main, paras.length]);
+  const baseline = useBaseline(projectId, main, baseRev, macros, api);
+  const comparison = useMemo(() => baseRev && baseline && baseline.length ? align(baseline, paras) : null, [baseRev, baseline, paras]);
   const analyzer = useAnalyzer(deaiOn);
   const analyses = useMemo<Record<string, Analysis>>(() => deaiOn && analyzer ? Object.fromEntries(paras.map(p => [p.key, analyzer.analyze(toPlain(p.src, macros))])) : {}, [deaiOn, analyzer, paras, macros]);
   // Vale, when it is installed, checks every paragraph in one run.
@@ -226,6 +236,7 @@ export function FocusApp() {
     const sum = state.summaries[p.key], note = state.notes[p.key];
     if (onlyIssues && !sum?.issues.length) return false;
     if (onlyNotes && !(note?.text || note?.status || note?.proposal)) return false;
+    if (onlyChanged && comparison && comparison.pairs[p.key]?.status === 'same') return false;
     return !q || (p.src + ' ' + (sum?.summary || '') + ' ' + (sum?.issues || []).join(' ')).toLowerCase().includes(q);
   });
   const missing = paras.filter(p => !state.summaries[p.key] || state.summaries[p.key].stale).length;
@@ -258,10 +269,14 @@ export function FocusApp() {
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}
         <button type="button" className="fx-chip" aria-pressed={deaiOn} onClick={() => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); }}>AI 痕迹</button>
+        <BaselinePicker commits={history.commits} first={history.first} dirty={history.dirty} value={baseRev} onChange={rev => { setBaseRev(rev); if (!rev) setOnlyChanged(false); }}/>
         <ColdRead/>
         <a className="fx-link" href="/?classic=1">经典界面</a>
       </div>
     </header>
+    {baseRev && !comparison && <div className="fx-cmp-head"><span className="fx-meta">正在读取基准版本…</span></div>}
+    {baseRev && baseline && baseline.length === 0 && <div className="fx-cmp-head"><span>这个版本里还没有主文件 {main},换一个更晚的版本。</span></div>}
+    {comparison && baseline && baseline.length > 0 && <CompareSummary pairs={comparison.pairs} deleted={comparison.deleted} macros={macros} labels={labels} onlyChanged={onlyChanged} setOnlyChanged={setOnlyChanged}/>}
     {deaiOn && <div className="fx-head-ai"><DeaiHeader items={paras.filter(p => analyses[p.key]).map(p => ({ key: p.key, analysis: analyses[p.key] }))} onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); } reveal(key); }}/>{!analyzer && <span className="fx-meta">正在载入 AI 痕迹词表…</span>}</div>}
     {banner && <div className="fx-banner" role="status"><span>{banner}</span><button type="button" aria-label="关闭" onClick={() => setBanner('')}>×</button></div>}
     <div className="fx-grid">
@@ -286,7 +301,7 @@ export function FocusApp() {
               task={state.notes[p.key]?.taskId ? tasks[state.notes[p.key]!.taskId!] : undefined} projectId={projectId} api={api}
               onNote={patch => patchNote(p.key, patch)} onStart={text => void startTask(p, text)} onFollow={text => void followTask(p, text)}
               onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}
-              analysis={analyses[p.key]} vale={vale[p.key]} agentName={AGENT_NAMES[choice.agent] || choice.agent}
+              analysis={analyses[p.key]} vale={vale[p.key]} agentName={AGENT_NAMES[choice.agent] || choice.agent} pair={comparison?.pairs[p.key]}
               onDeai={text => { const a = analyses[p.key]; if (a) { void startTask(p, text, deaiInstructions(p, a, text)); } }}/>
           </div>;
         })}
@@ -298,11 +313,11 @@ export function FocusApp() {
 
 type Api = <T>(route: string, body?: unknown) => Promise<T>;
 
-function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize, analysis, vale, agentName, onDeai }: {
+function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote, onStart, onFollow, onApply, onDrop, onSummarize, analysis, vale, agentName, onDeai, pair }: {
   p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
   task?: TaskLite; projectId: string; api: Api;
   onNote: (patch: Partial<Note>) => void; onStart: (text: string) => void; onFollow: (text: string) => void; onApply: () => void; onDrop: () => void; onSummarize: () => void;
-  analysis?: Analysis; vale?: ValeAlert[]; agentName: string; onDeai: (text: string) => void;
+  analysis?: Analysis; vale?: ValeAlert[]; agentName: string; onDeai: (text: string) => void; pair?: Pair;
 }) {
   const typeset = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
   const html = useMemo(() => analysis ? markSnippets(typeset, shownHits(analysis.hits).map(h => h.snippet)) : typeset, [typeset, analysis]);
@@ -312,7 +327,7 @@ function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote,
   return <article className="fx-row" data-key={p.key}>
     <div className="fx-en">
       <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
-      <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>
+      {pair ? <CompareText pair={pair} src={p.src} macros={macros} labels={labels} current={html}/> : <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>}
     </div>
     <div className="fx-zh">
       {analysis && <DeaiRow analysis={analysis} vale={vale} agentName={agentName} busy={busy} active={active} onRewrite={() => onDeai(draft)}/>}
