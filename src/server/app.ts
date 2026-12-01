@@ -7,6 +7,7 @@ import Fastify from 'fastify';
 import compress from '@fastify/compress';
 import staticFiles from '@fastify/static';
 import { registerImportUpload } from './import-upload.ts';
+import { registerFocus } from './focus.ts';
 import { listFolders, nearestFolder } from './folders.ts';
 import { isLocalRequest } from './security.ts';
 import { chooseFolder, closeFolderPicker } from './folder-picker.ts';
@@ -636,6 +637,7 @@ export async function buildApp(options: AppOptions) {
     return { project: await workspace.addProject(root) };
   });
   if (!options.singlePaper) registerImportUpload(app, imports);
+  registerFocus(app, { store, workspace });
   app.post('/api/folders', request => listFolders((request.body || {}) as any));
   // The system picker appears on this computer's screen, so only a browser here may open it.
   app.post<{ Body: { path?: unknown; title?: unknown } }>('/api/folders/choose', async (request, reply) => {

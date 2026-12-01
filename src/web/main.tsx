@@ -15,6 +15,7 @@ import { markText, NoteQuote } from './note-content.tsx';
 import { NoteAttachButton, NoteEditButton, PdfNoteCard, TaskRemoveButton } from './pdf-suggestion.tsx';
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { FocusApp } from './focus/focus.tsx';
 import { flushSync } from 'react-dom';
 import { ignorePattern } from '../commit.ts';
 import { effectiveServiceTier, modelServiceTier, AGENT_IDS, isAgentId, isManualAgent, isTaskReviewNote, taskFinished } from '../shared.ts';
@@ -2526,4 +2527,6 @@ function Root() {
   return <App/>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><Root/></StrictMode>);
+// The focus view is the default; ?classic=1 opens the full workspace.
+const classic = new URLSearchParams(location.search).has('classic');
+createRoot(document.getElementById('root')!).render(<StrictMode>{classic ? <Root/> : <FocusApp/>}</StrictMode>);
