@@ -32,7 +32,13 @@ export async function loadSources(main: string, fetchFile: Fetch) {
   const macros: Record<string, string> = {};
   const DEF = /\\(?:newcommand|renewcommand|providecommand)\*?\{?\\([A-Za-z]+)\}?\s*(?:\[\d\])?\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/g;
   for (const text of files.values()) for (const m of text.matchAll(DEF)) if (!/\[\d\]/.test(m[0].slice(0, m[0].indexOf(m[2]) ))) macros[m[1]] = m[2];
-  return { files, macros };
+  // Reference numbers from the last compile, when its .aux is readable.
+  const labels: Record<string, string> = {};
+  try {
+    const aux = (await fetchFile(main.replace(/\.tex$/i, '.aux'))).text;
+    for (const m of aux.matchAll(/\\newlabel\{([^}]+)\}\{\{([^}]*)\}/g)) labels[m[1]] = m[2];
+  } catch { /* not compiled yet */ }
+  return { files, macros, labels };
 }
 
 const FLOAT = /^\s*\\begin\{(figure|table|algorithm|wrapfigure|tabular|equation|align)\*?\}/;
@@ -83,7 +89,7 @@ const KIND: Record<string, string> = { fig: 'Figure', tab: 'Table', sec: 'Sectio
 
 /** The paragraph as typeset reading text: math through KaTeX, number macros
  *  resolved, citations and references as quiet markers. */
-export function renderLatex(src: string, macros: Record<string, string>): string {
+export function renderLatex(src: string, macros: Record<string, string>, labels: Record<string, string> = {}): string {
   const math: string[] = [];
   const keepMath = (tex: string, display: boolean) => {
     const resolved = tex.replace(/\\([A-Za-z]+)(\{\})?/g, (whole, name) => macros[name] !== undefined && !/\\/.test(macros[name]) ? macros[name] : whole);
@@ -98,8 +104,8 @@ export function renderLatex(src: string, macros: Record<string, string>): string
   t = escapeHtml(t);
   t = t.replace(/\\tbd\{((?:[^{}]|\{[^{}]*\})*)\}/g, '<span class="fx-tbd">[TBD: $1]</span>')
     .replace(/\\cite[tp]?\*?(?:\[[^\]]*\])?\{([^}]*)\}/g, (_, keys) => `<span class="fx-cite">[${keys.split(',').map((k: string) => k.trim()).join(', ')}]</span>`)
-    .replace(/\\[cC]ref\{([^}]*)\}/g, (_, keys) => { const first = keys.split(',')[0].trim(), kind = KIND[first.split(':')[0]] || ''; return `<span class="fx-ref">${kind || '→'} ${escapeHtml(first.split(':').slice(1).join(':') || first)}</span>`; })
-    .replace(/\\(?:ref|eqref)\{([^}]*)\}/g, '<span class="fx-ref">$1</span>')
+    .replace(/\\[cC]ref\{([^}]*)\}/g, (_, keys: string) => { const list = keys.split(',').map(k => k.trim()), kind = KIND[list[0].split(':')[0]] || ''; return `${kind}${kind && list.length > 1 ? 's' : ''} ${list.map(k => labels[k] ?? '?').join(', ')}`.trim(); })
+    .replace(/\\(?:ref|eqref)\{([^}]*)\}/g, (_, key: string) => labels[key.trim()] ?? '?')
     .replace(/\\label\{[^}]*\}/g, '')
     .replace(/\\paragraph\*?\{((?:[^{}]|\{[^{}]*\})*)\}/g, '<b class="fx-run">$1</b> ');
   for (let pass = 0; pass < 3; pass++) t = t.replace(/\\(textbf|textit|emph|textsc|texttt|underline|mbox|text)\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, cmd, body) =>
@@ -131,7 +137,12 @@ export function wordDiff(before: string, after: string): { kind: 'same' | 'del' 
 /** The first JSON value in an agent's reply, which may wrap it in prose or a fence. */
 export function parseJson<T>(reply: string): T {
   const text = reply.replace(/```(?:json)?/g, '');
-  const start = text.search(/[[{]/), open = text[start], close = open === '[' ? ']' : '}';
-  if (start < 0) throw new Error('The agent did not return JSON.');
-  return JSON.parse(text.slice(start, text.lastIndexOf(close) + 1));
+  // Prose before the JSON may itself hold braces (LaTeX does), so try each start.
+  for (let start = text.search(/[[{]/); start >= 0; start = text.slice(start + 1).search(/[[{]/) < 0 ? -1 : start + 1 + text.slice(start + 1).search(/[[{]/)) {
+    const close = text[start] === '[' ? ']' : '}';
+    for (let end = text.lastIndexOf(close); end > start; end = text.lastIndexOf(close, end - 1)) {
+      try { return JSON.parse(text.slice(start, end + 1)); } catch { /* try a shorter span */ }
+    }
+  }
+  throw new Error('The agent did not return JSON.');
 }

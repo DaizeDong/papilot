@@ -17,6 +17,8 @@ interface Runtime { connected?: boolean; authenticated?: boolean; account?: stri
 interface Choice { agent: string; model: string; effort: string }
 
 const AGENT_NAMES: Record<string, string> = { claude: 'Claude', codex: 'Codex', papilot: 'Papilot Writer', cursor: 'Cursor', copilot: 'Copilot', grok: 'Grok', antigravity: 'Antigravity', kimi: 'Kimi', glm: 'GLM', deepseek: 'DeepSeek', qwen: 'Qwen', opencode: 'OpenCode', pi: 'Pi' };
+// Review text quotes LaTeX now and then; show it as words.
+const tidy = (s: string) => s.replace(/\\([%$&_#])/g, '$1').replace(/~/g, ' ');
 const STATUS: Record<string, string> = { '': '未处理', todo: '待改', agree: '同意建议', done: '已改好' };
 const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* a convenience only */ } };
@@ -41,6 +43,7 @@ export function FocusApp() {
   const [main, setMain] = useState('');
   const [paras, setParas] = useState<Paragraph[]>([]);
   const [macros, setMacros] = useState<Record<string, string>>({});
+  const [labels, setLabels] = useState<Record<string, string>>({});
   const [state, setState] = useState<FocusState>({ summaries: {}, notes: {} });
   const [choice, setChoice] = useState<Choice>(() => { try { return JSON.parse(read('papilot:focus:agent') || ''); } catch { return { agent: 'claude', model: '', effort: '' }; } });
   const [query, setQuery] = useState(''), [onlyIssues, setOnlyIssues] = useState(false), [onlyNotes, setOnlyNotes] = useState(false);
@@ -79,7 +82,7 @@ export function FocusApp() {
       const manuscript = await api<{ document?: string }>(`/api/projects/${projectId}/manuscript`);
       const doc = manuscript.document || 'main.tex';
       const sources = await loadSources(doc, file => api(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(file)}`));
-      setMain(doc); setMacros(sources.macros); setParas(paragraphs(doc, sources.files.get(doc) || '', sources.macros));
+      setMain(doc); setMacros(sources.macros); setLabels(sources.labels); setParas(paragraphs(doc, sources.files.get(doc) || '', sources.macros));
       setState(await api<FocusState>(`/api/focus/${projectId}/state`));
     } catch (error) { setBanner('读取论文失败:' + (error as Error).message); }
     setLoading(false);
@@ -129,8 +132,10 @@ export function FocusApp() {
     try {
       const previous = follow && note.proposal ? `\n\nYour previous version:\n${note.proposal.latex}\n\nThe author's follow-up: ${follow}` : '';
       const prompt = `Section: ${p.section}${p.subsection ? ' / ' + p.subsection : ''}\nParagraph (LaTeX):\n${p.src}\n\nProblems found: ${sum?.issues.join('; ') || 'none'}\nSuggested direction: ${sum?.fix || 'none'}\nAuthor's note (follow it first): ${note.text || 'none; fix the problems found'}${previous}`;
-      const out = parseJson<{ latex: string; why: string }>((await ask(REWRITE_RULES, prompt)).reply);
-      if (!out.latex?.trim()) throw new Error('改写为空');
+      const raw = parseJson<Record<string, unknown>>((await ask(REWRITE_RULES, prompt)).reply);
+      const latex = [raw.latex, raw.revised, raw.paragraph, raw.text].find(v => typeof v === 'string' && v.trim()) as string | undefined;
+      const out = { latex: latex || '', why: String(raw.why ?? raw.explanation ?? raw.reason ?? '') };
+      if (!out.latex.trim()) throw new Error('改写为空:' + JSON.stringify(raw).slice(0, 120));
       patchNote(p.key, { proposal: { latex: out.latex.trim(), why: out.why || '', at: Date.now() }, history: [...(note.history || []), ...(follow ? [{ note: follow, latex: note.proposal?.latex || '' }] : [])] });
     } catch (error) { setBanner(`第 ${p.index} 段改写失败:` + (error as Error).message); }
     setBusy(b => { const { [p.key]: _, ...rest } = b; return rest; });
@@ -208,7 +213,7 @@ export function FocusApp() {
           const first = i === 0 || shown[i - 1].section !== p.section;
           return <div key={p.key}>
             {first && <h2 className="fx-sec" id={`fx-${sections.indexOf(p.section)}`}>{p.section}</h2>}
-            <Row p={p} macros={macros} sum={state.summaries[p.key]} note={state.notes[p.key]} busy={busy[p.key]}
+            <Row p={p} macros={macros} labels={labels} sum={state.summaries[p.key]} note={state.notes[p.key]} busy={busy[p.key]}
               onNote={patch => patchNote(p.key, patch)} onRewrite={follow => void rewrite(p, follow)} onAccept={() => void accept(p)}
               onDiscard={() => patchNote(p.key, { proposal: undefined })} onSummarize={() => void summarize([p])}/>
           </div>;
@@ -218,17 +223,17 @@ export function FocusApp() {
   </div>;
 }
 
-function Row({ p, macros, sum, note, busy, onNote, onRewrite, onAccept, onDiscard, onSummarize }: {
-  p: Paragraph; macros: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
+function Row({ p, macros, labels, sum, note, busy, onNote, onRewrite, onAccept, onDiscard, onSummarize }: {
+  p: Paragraph; macros: Record<string, string>; labels: Record<string, string>; sum?: Summary; note?: Note; busy?: string;
   onNote: (patch: Partial<Note>) => void; onRewrite: (follow?: string) => void; onAccept: () => void; onDiscard: () => void; onSummarize: () => void;
 }) {
-  const html = useMemo(() => renderLatex(p.src, macros), [p.src, macros]);
+  const html = useMemo(() => renderLatex(p.src, macros, labels), [p.src, macros, labels]);
   const [draft, setDraft] = useState(note?.text || ''), [follow, setFollow] = useState(''), [showDiff, setShowDiff] = useState(true);
   useEffect(() => { setDraft(note?.text || ''); }, [note?.text]);
   const proposal = note?.proposal;
-  const preview = useMemo(() => proposal ? renderLatex(proposal.latex, macros) : '', [proposal, macros]);
+  const preview = useMemo(() => proposal ? renderLatex(proposal.latex, macros, labels) : '', [proposal, macros, labels]);
   const diff = useMemo(() => proposal ? wordDiff(p.src, proposal.latex) : [], [proposal, p.src]);
-  return <article className="fx-row">
+  return <article className="fx-row" data-key={p.key}>
     <div className="fx-en">
       <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-line">{p.file}:{p.line}</span></div>
       <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>
@@ -236,9 +241,9 @@ function Row({ p, macros, sum, note, busy, onNote, onRewrite, onAccept, onDiscar
     <div className="fx-zh">
       {sum ? <>
         <div className="fx-rolebar"><span className="fx-role">{sum.role}</span>{sum.stale && <button type="button" className="fx-mini" onClick={onSummarize}>文本已改,重新生成梗概</button>}</div>
-        <p className="fx-sum">{sum.summary}</p>
-        {sum.issues.length > 0 && <ul className="fx-iss">{sum.issues.map((issue, k) => <li key={k}>{issue}</li>)}</ul>}
-        {sum.fix && <p className="fx-fix"><b>修改方向</b> {sum.fix}</p>}
+        <p className="fx-sum">{tidy(sum.summary)}</p>
+        {sum.issues.length > 0 && <ul className="fx-iss">{sum.issues.map((issue, k) => <li key={k}>{tidy(issue)}</li>)}</ul>}
+        {sum.fix && <p className="fx-fix"><b>修改方向</b> {tidy(sum.fix)}</p>}
       </> : <button type="button" className="fx-mini" onClick={onSummarize}>生成这段的梗概</button>}
       <textarea value={draft} placeholder="我的意见(例如:这段删掉;换成……;数字放到表里)" aria-label={`对第 ${p.index} 段的意见`}
         onChange={e => setDraft(e.target.value)} onBlur={() => { if (draft !== (note?.text || '')) onNote({ text: draft }); }}/>
@@ -251,7 +256,7 @@ function Row({ p, macros, sum, note, busy, onNote, onRewrite, onAccept, onDiscar
           <button type="button" className="fx-mini" aria-pressed={showDiff} onClick={() => setShowDiff(v => !v)}>{showDiff ? '看排版效果' : '看改动'}</button></div>
         {showDiff ? <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>
           : <div className="fx-text" dangerouslySetInnerHTML={{ __html: preview }}/>}
-        {proposal.why && <p className="fx-why">{proposal.why}</p>}
+        {proposal.why && <p className="fx-why">{tidy(proposal.why)}</p>}
         <div className="fx-bar">
           <button type="button" className="fx-primary" disabled={Boolean(busy)} onClick={onAccept}>接受,写入源文件</button>
           <button type="button" disabled={Boolean(busy)} onClick={onDiscard}>放弃</button>
