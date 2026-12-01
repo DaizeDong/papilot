@@ -614,5 +614,6 @@
   "{size} px (default)": "{size} px（默认）",
   "{title} · Review": "{title} · 审阅",
   "{tokens} of {window} tokens": "{tokens} / {window} 个 token",
-  "§{number} {title}": "§{number} {title}"
+  "§{number} {title}": "§{number} {title}",
+  "Side-by-side notes": "对照批注"
 }

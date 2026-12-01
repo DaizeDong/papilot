@@ -25,6 +25,7 @@ import { PdfNoteCard, type PdfNoteActions, type PdfNoteHandle } from './pdf-sugg
 import { cMapData } from '../../engine/src/web/pdf-cmaps.ts';
 import { cropDocument, cropLayerStyle, fullPageViewport, isCropped, originalPageRect, readPdfCrop, savePdfCrop, type PdfCrop } from './pdf-crop.ts';
 import { PdfCropDialog } from './pdf-crop-dialog.tsx';
+import { CompareGutter, COMPARE_GUTTER, COMPARE_STORAGE } from './compare-gutter.tsx';
 import { PdfSelectionActions } from './pdf-selection-actions.tsx';
 import { PdfPeek } from './pdf-peek.tsx';
 import { resolvePdfDestination } from './pdf-destination.ts';
@@ -272,6 +273,7 @@ export const PdfView = forwardRef<PdfHandle, {
   const loaded = useRef<PDFDocumentProxy | null>(null), restore = useRef<{ scale: string; top: number; left: number } | null>(null);
   const layerMap = useRef(new Map<number, HTMLElement>());
   const [layers, setLayers] = useState(new Map<number, HTMLElement>());
+  const [compare, setCompare] = useState(() => browserStorage.getItem(COMPARE_STORAGE) === '1');
   const [, relayoutTags] = useState(0);
   // pdf.js resizes page layers after its scale event. Recalculate marker
   // positions from their final dimensions, including phone rotation.
@@ -1019,12 +1021,21 @@ export const PdfView = forwardRef<PdfHandle, {
     : mark.status === 'failed' || mark.status === 'uncertain' ? t('Needs attention') : t('Running');
 
   const cropTool = (className: string) => <button type="button" className={className + ' pdf-crop-toggle' + (isCropped(crop) ? ' active' : '')} aria-label={t('Crop margins')} title={t('Crop margins')} aria-haspopup="dialog" disabled={loading || Boolean(error) || Boolean(editing) || noteLocked} onClick={() => { clearSelection(); setCropping(true); }}><Icon name="crop" size={16}/></button>;
+  // Side-by-side notes make room for the note column by shrinking the page
+  // from its fitted width; turning it off fits the page to the width again.
+  const toggleCompare = () => {
+    const next = !compare; setCompare(next); browserStorage.setItem(COMPARE_STORAGE, next ? '1' : '0');
+    const viewer = tools.current?.viewer, box = container.current; if (!viewer || !box) return;
+    viewer.currentScaleValue = 'page-width';
+    if (next) requestAnimationFrame(() => viewer.updateScale({ scaleFactor: Math.max(0.35, (box.clientWidth - COMPARE_GUTTER - 48) / box.clientWidth) }));
+  };
+  const compareTool = (className: string) => <button type="button" className={className + ' pdf-compare-toggle' + (compare ? ' active' : '')} aria-pressed={compare} aria-label={t('Side-by-side notes')} title={t('Side-by-side notes')} disabled={loading || Boolean(error)} onClick={toggleCompare}><Icon name="split" size={16}/></button>;
   const findTool = (className: string) => <PdfFindButton className={className} open={findOpen} onClick={() => { if (findOpen) closeFind(); else setFindOpen(true); }}/>;
   const anchorTools = props.place ? <PdfAnchors key={props.place} ref={anchorControls} place={props.place} pages={pages} ready={anchorsReady && !loading && !error} title={props.outline[props.section]?.title}
     buildKey={shown.key} prepare={prepareAnchor} resolve={props.anchorApi ? resolveAnchors : undefined}
     capture={captureAnchor} jump={target => { restorePosition(target); container.current?.focus({ preventScroll: true }); }}/> : null;
 
-  return <div ref={root} className={'pdf-view' + (isCropped(crop) ? ' pdf-cropped' : '') + (props.region ? ' marking' : '') + (markable ? ` tool-${active}` : '')} onKeyDown={event => {
+  return <div ref={root} className={'pdf-view' + (compare ? ' pdf-compare' : '') + (isCropped(crop) ? ' pdf-cropped' : '') + (props.region ? ' marking' : '') + (markable ? ` tool-${active}` : '')} onKeyDown={event => {
     if (!activeSuggestion || noteLocked || editing || props.region || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     const target = event.target instanceof Element ? event.target : null;
@@ -1040,13 +1051,14 @@ export const PdfView = forwardRef<PdfHandle, {
       <PdfContents outline={props.outline} section={props.section} ready={!loading} onSelect={item => { void tools.current?.links.goToDestination(item.dest as string | unknown[]); }}/>
       <div className="pdf-toolbar-spacer"/>
       <PdfPageControls page={page} pages={pages} zoom={zoom} onPage={number => { if (tools.current) tools.current.viewer.currentPageNumber = number; }} onZoom={value => { if (tools.current) tools.current.viewer.currentScaleValue = value; }} onZoomBy={factor => tools.current?.viewer.updateScale({ scaleFactor: factor })}/>
-      {!markable && <>{findTool('icon-button')}{cropTool('icon-button')}</>}
+      {!markable && <>{findTool('icon-button')}{compareTool('icon-button')}{cropTool('icon-button')}</>}
 
       {/* Narrow desktop panes keep compact tools; phones show a collapsible bottom capsule. */}
       {markable && !props.place && <span className="pdf-compact-tools">
         {findTool('icon-button')}
         <button type="button" className={'icon-button region-toggle' + (props.region ? ' active' : '')} aria-label={t('Mark region')} aria-pressed={props.region} title={t('Mark a figure or region')} onClick={() => pickTool(props.region ? 'select' : 'region')}><Icon name="region" size={16}/></button>
         {props.onGroupChange && <GroupPicker value={props.group || null} onChange={group => { props.onGroupChange!(group); if (group && tool !== 'region') choose('note'); }} disabled={props.markingDisabled || Boolean(editing)}/>}
+        {compareTool('icon-button')}
         {cropTool('icon-button')}
       </span>}
       {suggestions.length > 0 && <button type="button" className="pdf-suggestion-trigger" aria-label={t('AI suggestions')} title={t('AI suggestions')} aria-pressed={Boolean(activeSuggestion)} disabled={noteLocked} onClick={() => activeSuggestion ? closeNote() : props.onSelect(suggestions.find(({ note }) => note.page >= page - 1)?.note || suggestions[0].note)}><Icon name="spark" size={15}/><span>{suggestions.length}</span></button>}
@@ -1058,7 +1070,7 @@ export const PdfView = forwardRef<PdfHandle, {
       <pre tabIndex={0} role="region" aria-label={t('Compilation problems')}>{shown.errors.join('\n\n')}</pre>
     </details>}
     <div className="pdf-body">
-    {markable && <PdfToolRail controller={railControls} tool={tool} onTool={pickTool} group={props.group || null} onGroup={props.onGroupChange} disabled={props.markingDisabled} suspended={props.suspended} editing={Boolean(editing)} stamps={stamps} locked={locked} onLock={slot => slot === null ? setLocked(null) : lock(slot)} history={props.history} sourceTool={Boolean(props.onSource)} anchors={anchorTools} readingTools={findTool('rail-tool')} endTools={cropTool('rail-tool')}/>}
+    {markable && <PdfToolRail controller={railControls} tool={tool} onTool={pickTool} group={props.group || null} onGroup={props.onGroupChange} disabled={props.markingDisabled} suspended={props.suspended} editing={Boolean(editing)} stamps={stamps} locked={locked} onLock={slot => slot === null ? setLocked(null) : lock(slot)} history={props.history} sourceTool={Boolean(props.onSource)} anchors={anchorTools} readingTools={findTool('rail-tool')} endTools={<>{compareTool('rail-tool')}{cropTool('rail-tool')}</>}/>}
     {!markable && anchorTools && <div className="pdf-rail" data-anchors role="group" aria-label={t('PDF controls')}><div className="rail-items"><div className="rail-anchors">{anchorTools}</div></div></div>}
     <div className="pdf-scroll-host">
       <div ref={container} className="pdf-container" tabIndex={0} aria-label={t('PDF pages')}>
@@ -1080,6 +1092,7 @@ export const PdfView = forwardRef<PdfHandle, {
       [...buttons || []].find(button => button.getClientRects().length)?.focus({ preventScroll: true });
     }}/>}
     {[...layers].map(([number, layer]) => createPortal(<Fragment>
+      {compare && <CompareGutter notes={notesRef.current.filter(({ note }) => note.page === number - 1)} active={props.active} onSelect={props.onSelect}/>}
       {(() => {
         const width = crop[2] - crop[0], height = crop[3] - crop[1], compact = layer.clientWidth * width <= 680;
         const entries: { note: Annotation; number: number; flight?: InFlightMark }[] = [...notesRef.current, ...inFlightRef.current.map(flight => ({ note: flight.note, number: 0, flight }))];
