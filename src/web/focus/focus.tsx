@@ -7,7 +7,7 @@ import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
 import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type Commit, type Pair } from './compare.tsx';
-import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, levelDiagnoseRules, paperPrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
+import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, levelDiagnoseRules, paperPrompt, paperParts, isGemini3, isGemini4, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
   type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
 import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
 import { buildDoc, detectGenre, resolveProfile, type Doc } from './levels/doc.ts';
@@ -346,39 +346,49 @@ export function FocusApp() {
     saveCmp(c.id, x => ({ ...x, variants: [...x.variants, next] }));
     await generate(c.id, next, fusePrompt(await contextFor(c), sources, base.label, request));
   };
-  const cleanFindings = (items: unknown) => Array.isArray(items) ? (items as Finding[]).filter(f => f && typeof f.quote === 'string').map(f => ({ quote: f.quote, rule_id: String(f.rule_id ?? ''), exemplar: String(f.exemplar ?? ''), problem_zh: String(f.problem_zh ?? ''), fix_zh: String(f.fix_zh ?? '') })) : [];
+  // A level prompt may still answer with {"findings": [...]}; both shapes are read.
+  const cleanFindings = (reply: unknown) => { const items = Array.isArray(reply) ? reply : (reply as { findings?: unknown } | null)?.findings; return Array.isArray(items) ? (items as Finding[]).filter(f => f && typeof f.quote === 'string').map(f => ({ quote: f.quote, rule_id: String(f.rule_id ?? ''), exemplar: String(f.exemplar ?? ''), problem_zh: String(f.problem_zh ?? ''), fix_zh: String(f.fix_zh ?? '') })) : []; };
   // A diagnosis of the passage at every level, or at the level picked in the selection bar.
   const diagnose = async (c: Comparison, level: LevelId | '' = levelSel) => {
     const data = await loadStyle(), lv = level ? data.levels.levels.find(l => l.id === level) : undefined;
     saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'running', agent: choice.agent, model: choice.model, level: lv?.id } }));
     try {
       const r = await ask(lv ? levelDiagnoseRules(lv) : DIAGNOSE_RULES, diagnosePrompt(await contextFor(c), lv?.id));
-      saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'done', items: cleanFindings(parseJson<Finding[]>(r.reply)), agent: r.agent || choice.agent, model: r.model || choice.model, level: lv?.id } }));
+      saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'done', items: cleanFindings(parseJson<unknown>(r.reply)), agent: r.agent || choice.agent, model: r.model || choice.model, level: lv?.id } }));
     } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model, level: lv?.id } })); }
   };
   // The writing check: the paper as the level detectors read it, built when the panel opens.
   const doc = useMemo<Doc | null>(() => dialog === 'checkup' && main && files.size ? buildDoc(main, files, macros) : null, [dialog, main, files, macros]);
   const saveDiagnosis = (level: LevelId, d: LevelDiagnosis) => { const s = stateRef.current; persist({ ...s, levels: { ...s.levels, diagnoses: { ...s.levels?.diagnoses, [level]: d } } }); };
-  // A whole-paper model diagnosis of the story or framework level.
+  // Who runs the whole-paper diagnosis: a Gemini 4 model of the Papilot Writer when one is listed (the default), else Claude;
+  // never a Gemini 3.x model. The author's pick is remembered.
+  const diagnosers = useMemo(() => {
+    const out: { agent: string; model: string; label: string }[] = [];
+    const gemini4 = (runtimes.papilot?.models || []).map(m => m.id).filter(id => isGemini4(id));
+    if (connected('papilot')) for (const id of gemini4) out.push({ agent: 'papilot', model: id, label: `Gemini 4 · ${id.replace(/^.*\//, '')}` });
+    if (connected('claude')) out.push({ agent: 'claude', model: '', label: 'Claude' });
+    if (connected(choice.agent) && !out.some(o => o.agent === choice.agent) && !isGemini3(choice.model)) out.push({ agent: choice.agent, model: choice.model, label: AGENT_NAMES[choice.agent] || choice.agent });
+    return out;
+  }, [runtimes, agents, choice]);
+  const [diagPick, setDiagPick] = useState(() => read('papilot:focus:diagnoser') || '');
+  const diagnoser = diagnosers.find(d => `${d.agent}|${d.model}` === diagPick) || diagnosers[0];
+  // A whole-paper model diagnosis of one level.
   const diagnosePaper = async (level: LevelId) => {
     const data = await loadStyle(), lv = data.levels.levels.find(l => l.id === level);
     if (!lv || !doc) return;
+    const who = diagnoser || { agent: choice.agent, model: choice.model };
     const at = Date.now();
-    saveDiagnosis(level, { status: 'running', agent: choice.agent, model: choice.model, at });
+    saveDiagnosis(level, { status: 'running', agent: who.agent, model: who.model, at });
     try {
+      if (isGemini3(who.model)) throw new Error('模型诊断不用 Gemini 3.x;换成 Gemini 4 或 Claude。');
       const genre = resolveProfile(profile, doc);
-      const report = runLevels(data.levels, data.deai, doc, genre), text = (role: string) => doc.paras.filter(p => p.role === role).map(p => p.src).join('\n\n');
-      const prompt = paperPrompt(lv, {
-        title: doc.title, abstract: text('abstract') || text('summary'), intro: text('intro'), conclusion: text('conclusion'),
-        genre: `${genre} (${profile === 'auto' ? `detected: ${detectGenre(doc).signals.join('; ')}` : 'chosen by the author'})`,
-        outline: doc.sections.map(s => `${s.title}\n${doc.paras.filter(p => p.sec === s.index).map(p => `  [${p.subsection || '-'}] ${p.sentences[0]?.latex.slice(0, 160) || ''}`).join('\n')}`).join('\n'),
-        leads: doc.sections.filter(s => s.lead.trim()).map(s => `${s.title}: ${s.lead.trim().slice(0, 600)}`).join('\n'),
-        shares: report.shares.map(s => `${s.title} (${s.role}): ${s.share}%${s.range ? `, profile ${s.range[0]}-${s.range[1]}%` : ''}`).join('\n') + `\nMain text ${report.total} characters; ${report.floats} floats.`,
-        findings: (report.levels.find(l => l.id === level)?.findings || []).slice(0, 30).map(f => `- ${f.rule_id} ${f.problem_zh} :: ${f.quote}`).join('\n'),
-      });
-      const r = await ask(levelDiagnoseRules(lv), prompt);
-      saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<Finding[]>(r.reply)), agent: r.agent || choice.agent, model: r.model || choice.model, at });
-    } catch (error) { saveDiagnosis(level, { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model, at }); }
+      const report = runLevels(data.levels, data.deai, doc, genre);
+      const prompt = paperPrompt(lv, paperParts(doc, report, level, `${genre} (${profile === 'auto' ? `detected: ${detectGenre(doc).signals.join('; ')}` : 'chosen by the author'})`));
+      const r = await askWith(who, levelDiagnoseRules(lv, 20), prompt);
+      // The Writer falls back to its default model when the named one is missing; a Gemini 3.x answer is refused.
+      if (who.agent === 'papilot' && !isGemini4(r.model)) throw new Error(`回答的是 ${r.model || '未知模型'},不是 Gemini 4;检查 ${who.model} 是否还在 Papilot Writer 的模型列表里,或改用 Claude。`);
+      saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<unknown>(r.reply)), agent: r.agent || who.agent, model: r.model || who.model, at });
+    } catch (error) { saveDiagnosis(level, { status: 'failed', error: (error as Error).message, agent: who.agent, model: who.model, at }); }
   };
   // Writes a version over the exact original span, refusing when that span changed meanwhile.
   const writeSpan = async (file: string, line: number, original: string, latex: string) => {
@@ -514,6 +524,8 @@ export function FocusApp() {
     <CheckupDialog open={dialog === 'checkup'} onClose={() => setDialog('')} doc={doc} data={style?.levels || null} rules={style?.deai || null}
       profile={profile} onProfile={p => { setProfile(p); write('papilot:focus:profile', p); }} agentName={id => AGENT_NAMES[id] || id}
       diagnoses={state.levels?.diagnoses || {}} onDiagnose={level => void diagnosePaper(level)}
+      diagnosers={diagnosers.map(d => ({ id: `${d.agent}|${d.model}`, label: d.label }))} diagnoser={diagnoser ? `${diagnoser.agent}|${diagnoser.model}` : ''}
+      onDiagnoser={id => { setDiagPick(id); write('papilot:focus:diagnoser', id); }}
       onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); setOnlyChanged(false); } reveal(key); }}/>
     <BriefDialog open={dialog === 'brief'} onClose={() => setDialog('')} brief={state.brief || ''} onSave={brief => persist({ ...stateRef.current, brief })}/>
     <ExemplarDialog open={dialog === 'exemplars'} onClose={() => setDialog('')} data={style} anchors={state.anchors || []} auto={auto}

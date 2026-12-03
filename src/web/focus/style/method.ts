@@ -6,8 +6,8 @@
  * files load on first use. */
 import type { Paragraph } from '../latex.ts';
 import { loadLevels } from '../levels/index.ts';
-import { checkPassageWith, type DeaiRules } from '../levels/engine.ts';
-import { passageDoc, roleOf } from '../levels/doc.ts';
+import { checkPassageWith, type DeaiRules, type Report } from '../levels/engine.ts';
+import { passageDoc, roleOf, type Doc } from '../levels/doc.ts';
 import type { Finding as LevelFinding, Level, LevelId, LevelsData, Role } from '../levels/types.ts';
 
 export interface Exemplar {
@@ -53,7 +53,11 @@ export function passageFindings(data: StyleData, latex: string, section: string,
   return level ? found.filter(f => f.level === level) : found;
 }
 
-const SAME_THINKING = 'Map the passage onto the move sequence of the first style anchor (listed with it), adapted to this paper\'s own content, and match the anchor\'s sentence economy and number density. Restructure freely within the passage.';
+/** Model families the writing tools accept: Gemini 4 for the Writer; a Gemini 3.x model is never used. */
+export const isGemini4 = (name: string | null | undefined) => Boolean(name && /gemini[-\s]?4/i.test(name) && !/gemini[-\s]?3/i.test(name));
+export const isGemini3 = (name: string | null | undefined) => Boolean(name && /gemini[-\s]?3/i.test(name));
+
+const SAME_THINKING ='Map the passage onto the move sequence of the first style anchor (listed with it), adapted to this paper\'s own content, and match the anchor\'s sentence economy and number density. Restructure freely within the passage.';
 export const DEFAULT_STRATEGIES: Strategy[] = [
   { id: 'imitate', name: '仿范文 · Claude', agent: 'claude', model: '', how: SAME_THINKING, on: true },
   { id: 'gateway', name: '仿范文 · Papilot Writer', agent: 'papilot', model: 'model-gateway/gemini-4-neon', how: SAME_THINKING, on: true },
@@ -190,20 +194,47 @@ export const DIAGNOSE_RULES = `You review one passage of an ML paper against con
 Always check for a claim stronger than its evidence (a universal from a few cases, a modeled quantity named as a measured one, a running analysis stated as settled) and for a missing premise (a condition such as a sampling temperature or model subset that the claim depends on but does not state); report them with the rule they break (N3, ST-8, NR-17, WD-6).
 Report at most 12 findings, most important first: argument and structure (move order, gap, claim, finding first, storyline) before wording. Never suggest adding numbers, results or claims the passage lacks. Do not use tools.`;
 export const diagnosePrompt = (c: PassageContext, level?: LevelId) => passage(c, level);
-/** The system instruction for diagnosing at one level: the level's own prompt plus the shared output contract. */
-export const levelDiagnoseRules = (level: Level) => `${level.diagnose_prompt}
-Output contract (overrides any format above): return only a JSON array, no prose and no code fence: [{"quote": "...", "rule_id": "...", "exemplar": "", "problem_zh": "...", "fix_zh": "..."}]. "quote" is an exact span of the input, at most 30 words. "rule_id" is one of the ${level.name.toLowerCase()} rules listed in the prompt. At most 12 findings. Never suggest adding numbers, results or claims the text lacks. Do not use tools.`;
+/** The system instruction for diagnosing at one level: the level's own prompt plus the shared output contract. A whole-paper
+ *  diagnosis may report more findings than a passage. */
+export const levelDiagnoseRules = (level: Level, max = 12) => `${level.diagnose_prompt}
+Output contract (overrides any format above): return only a JSON array, no prose and no code fence: [{"quote": "...", "rule_id": "...", "exemplar": "", "problem_zh": "...", "fix_zh": "..."}]. "quote" is an exact span of the input, at most 30 words. "rule_id" is one of the ${level.name.toLowerCase()} rules listed in the prompt. At most ${max} findings. Never suggest adding numbers, results or claims the text lacks. Do not use tools.`;
 
-/** The whole paper condensed for a paper-level diagnosis: the parts the story
- *  level reads, or the outline and section leads the framework level reads. */
-export function paperPrompt(level: Level, parts: { title: string; outline: string; abstract: string; intro: string; conclusion: string; leads: string; shares: string; findings: string; genre?: string }) {
+export interface PaperParts { title: string; outline: string; abstract: string; intro: string; conclusion: string; leads: string; shares: string; findings: string; genre?: string; text?: string; captions?: string }
+const MAX_TEXT = 160_000;
+/** The parts of a paper that a whole-paper diagnosis reads, from the level detectors' document: the claim-bearing parts, the
+ *  outline and section leads, figure titles, and the main text paragraph by paragraph (LaTeX as written, so quotes match). */
+export function paperParts(doc: Doc, report: Report, level: LevelId, genre: string): PaperParts {
+  const text = (role: string) => doc.paras.filter(p => p.role === role).map(p => p.src).join('\n\n');
+  const cap = (f: Doc['floats'][number]) => `${f.env === 'table' ? 'Table' : 'Figure'} in "${doc.sections[f.section]?.title || ''}": ${f.caption.replace(/\s+/g, ' ').trim()}${f.note ? ` | How to read: ${f.note.replace(/\s+/g, ' ').trim()}` : ''}`;
+  let full = doc.sections.map(s => [`## ${s.title}`, ...doc.paras.filter(p => p.sec === s.index).map(p => `${p.subsection ? `[${p.subsection}] ` : ''}${p.src.trim()}`),
+    ...doc.floats.filter(f => f.section === s.index && f.caption).map(f => `(${cap(f)})`)].join('\n\n')).join('\n\n');
+  if (full.length > MAX_TEXT) full = full.slice(0, MAX_TEXT) + '\n[... main text cut here ...]';
+  return {
+    title: doc.title, abstract: text('abstract') || text('summary'), intro: text('intro'), conclusion: text('conclusion'), genre,
+    outline: doc.sections.map(s => `${s.title}\n${doc.paras.filter(p => p.sec === s.index).map(p => `  [${p.subsection || '-'}] ${p.sentences[0]?.latex.slice(0, 160) || ''}`).join('\n')}`).join('\n'),
+    leads: doc.sections.filter(s => s.lead.trim()).map(s => `${s.title}: ${s.lead.trim().slice(0, 600)}`).join('\n'),
+    shares: report.shares.map(s => `${s.title} (${s.role}): ${s.share}%${s.range ? `, profile ${s.range[0]}-${s.range[1]}%` : ''}`).join('\n') + `\nMain text ${report.total} characters; ${report.floats} floats.`,
+    findings: (report.levels.find(l => l.id === level)?.findings || []).slice(0, 30).map(f => `- ${f.rule_id} ${f.problem_zh} :: ${f.quote}`).join('\n'),
+    captions: doc.floats.filter(f => f.caption).map(cap).join('\n'),
+    text: full,
+  };
+}
+
+/** The whole paper for a paper-level diagnosis of one level: the story level reads the claim-bearing parts first and then
+ *  the main text (claims in captions, FAQ answers and Limitations count too); the framework level reads the outline, section
+ *  leads, shares and figure titles; the paragraph, narration and wording levels read the main text paragraph by paragraph. */
+export function paperPrompt(level: Level, parts: PaperParts) {
+  const main = parts.text ? `\n\nMain text, section by section and paragraph by paragraph ([subsection] before a paragraph; figure and table captions in parentheses):\n${parts.text}` : '';
   const body = level.id === 'story'
-    ? `Title: ${parts.title}\n\nAbstract (or the summary box of a post):\n${parts.abstract}\n\nIntroduction:\n${parts.intro}\n\nConclusion:\n${parts.conclusion || '(none: the paper has no conclusion section; report that under ST-5)'}`
-    : `Title: ${parts.title}\n\nOutline (headings with the first sentence of each paragraph):\n${parts.outline}\n\nSection leads:\n${parts.leads}\n\nSection shares of main-text prose against the chosen profile:\n${parts.shares}`;
+    ? `Title: ${parts.title}\n\nAbstract (or the summary box of a post):\n${parts.abstract}\n\nIntroduction:\n${parts.intro}\n\nConclusion:\n${parts.conclusion || '(none: the paper has no conclusion section; report that under ST-5)'}${main}`
+    : level.id === 'framework'
+      ? `Title: ${parts.title}\n\nOutline (headings with the first sentence of each paragraph):\n${parts.outline}\n\nSection leads:\n${parts.leads}\n\nSection shares of main-text prose against the chosen profile:\n${parts.shares}${parts.captions ? `\n\nFigure and table captions:\n${parts.captions}` : ''}`
+      : `Title: ${parts.title}${main || `\n\n${parts.abstract}\n\n${parts.intro}`}`;
+  const scope = level.id === 'story' || level.id === 'framework' ? '' : `\nThis is the whole paper, not one passage: judge every paragraph by the ${level.name.toLowerCase()} rules, report the most damaging problems first, and quote each finding exactly from the paragraph it is in.\n`;
   return `${parts.genre ? `Genre: ${parts.genre}. Judge by this genre: a blog or essay has no length cap, its TL;DR or Key Takeaways box is a summary rather than an abstract, and question headings are fine.\n\n` : ''}Rules of the ${level.name.toLowerCase()} level (${level.name_zh}):\n${level.rules.map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`).join('\n')}
 
 Checks only a careful reader can make at this level:\n${modelChecks(level)}
-${parts.findings ? `\nCode detectors already flagged (confirm, dismiss or extend):\n${parts.findings}\n` : ''}
+${scope}${parts.findings ? `\nCode detectors already flagged (confirm, dismiss or extend; report what they missed):\n${parts.findings}\n` : ''}
 The paper:
 <<<
 ${body}

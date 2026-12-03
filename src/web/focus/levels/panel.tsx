@@ -2,7 +2,7 @@ import './levels.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Modal } from '../style/panels.tsx';
 import { detectGenre, type Doc } from './doc.ts';
-import { runLevels, type DeaiRules, type Report } from './engine.ts';
+import { runLevels, scoreWithModel, type DeaiRules, type Report } from './engine.ts';
 import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileChoice, type ProfileId, type Severity } from './types.ts';
 
 /* The writing check ("写作体检"): the five levels as tabs, each with its
@@ -16,9 +16,11 @@ const SEV: Record<Severity, string> = { high: '高', medium: '中', low: '低' }
 const ROLE_ZH: Record<string, string> = { abstract: '摘要', summary: '摘要框', intro: '引言', method: '方法', setup: '实验设置', results: '结果', discussion: '讨论', limitations: '局限', related: '相关工作', conclusion: '结论', other: '其他' };
 const tone = (score: number) => score >= 80 ? 'ok' : score >= 60 ? 'mid' : 'low';
 
-export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProfile, onJump, diagnoses, onDiagnose, agentName, initialTab = 'story' }: {
+export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProfile, onJump, diagnoses, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser, initialTab = 'story' }: {
   open: boolean; onClose: () => void; doc: Doc | null; data: LevelsData | null; rules: DeaiRules | null; profile: ProfileChoice; onProfile: (p: ProfileChoice) => void;
   onJump: (key: string) => void; diagnoses: Partial<Record<LevelId, LevelDiagnosis>>; onDiagnose: (level: LevelId) => void; agentName: (agent: string) => string; initialTab?: LevelId;
+  /** Who can run the whole-paper diagnosis (Gemini 4 first when listed, then Claude) and the current pick. */
+  diagnosers?: { id: string; label: string }[]; diagnoser?: string; onDiagnoser?: (id: string) => void;
 }) {
   const [tab, setTab] = useState<LevelId>(initialTab);
   const guess = useMemo(() => doc ? detectGenre(doc) : null, [doc]);
@@ -35,6 +37,9 @@ export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProf
     setTab(levels[k].id); tabs.current[k]?.focus();
   };
   const level = levels.find(l => l.id === tab), lr = report?.levels.find(l => l.id === tab);
+  // The score with a finished model diagnosis folded in, next to the code-only score.
+  const withModel = (id: LevelId) => { const d = diagnoses[id], l = levels.find(x => x.id === id), r = report?.levels.find(x => x.id === id);
+    return d?.status === 'done' && d.items && l && r && doc ? scoreWithModel(r.findings, d.items, l, doc.words) : undefined; };
   return <Modal open={open} onClose={onClose} title="写作体检" wide>
     {!report || !level || !lr ? <p className="fx-meta">{doc ? '正在读取规则…' : '先打开一篇论文。'}</p> : <>
       <div className="fx-bar fx-lv-top">
@@ -47,14 +52,15 @@ export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProf
         {levels.map((l, i) => { const r = report.levels.find(x => x.id === l.id)!;
           return <button key={l.id} ref={el => { tabs.current[i] = el; }} type="button" role="tab" id={`${id}-${l.id}`} aria-selected={tab === l.id} tabIndex={tab === l.id ? 0 : -1}
             onClick={() => setTab(l.id)} onKeyDown={e => onKey(e, i)}>
-            <span>{l.name_zh}</span><span className={`fx-lv-score fx-lv-${tone(r.score)}`}>{r.score}</span><span className="fx-meta">{r.findings.length} 处</span>
+            <span>{l.name_zh}</span><span className={`fx-lv-score fx-lv-${tone(r.score)}`} title="代码分">{r.score}</span>{withModel(l.id) !== undefined && <span className={`fx-lv-score fx-lv-${tone(withModel(l.id)!)}`} title="含模型诊断">{withModel(l.id)}</span>}<span className="fx-meta">{r.findings.length} 处</span>
           </button>; })}
       </div>
       <div role="tabpanel" aria-labelledby={`${id}-${tab}`} className="fx-lv-panel">
         <details className="fx-lv-principles"><summary>这一层的原则</summary><p>{level.principles_zh}</p></details>
         {tab === 'story' && <StoryView report={report}/>}
         {tab === 'framework' && <FrameworkView report={report} profile={genre}/>}
-        <ModelBlock level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName}/>
+        <p className="fx-meta">代码分 {lr.score}{withModel(tab) !== undefined ? ` · 含模型诊断 ${withModel(tab)}(模型诊断的发现按规则严重度计入)` : ' · 做过模型诊断后显示「含模型诊断」分'}{lr.findings.some(f => f.cap !== undefined) ? ` · 缺少必备章节,这一层封顶 ${Math.min(...lr.findings.map(f => f.cap ?? 100))}` : ''}</p>
+        <ModelBlock level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName} diagnosers={diagnosers} diagnoser={diagnoser} onDiagnoser={onDiagnoser}/>
         <Findings findings={lr.findings} rules={level.rules} onJump={key => { onClose(); onJump(key); }}/>
       </div>
     </>}
@@ -89,11 +95,16 @@ function FrameworkView({ report, profile }: { report: Report; profile: ProfileId
   </section>;
 }
 
-function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName }: { level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string }) {
-  if (level !== 'story' && level !== 'framework') return <p className="fx-meta fx-lv-hint">这一层的模型诊断针对具体段落:勾选段落,在底部选「{level === 'paragraph' ? '段落' : level === 'narration' ? '叙述' : '用词'}」层,再点「按范文诊断」或「多版本改写」。</p>;
+function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser }: { level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string;
+  diagnosers?: { id: string; label: string }[]; diagnoser?: string; onDiagnoser?: (id: string) => void }) {
+  // Every level can be diagnosed over the whole paper; the paragraph, narration and wording levels can also be diagnosed on a
+  // selected passage from the bottom bar.
   return <section className="fx-lv-model">
-    <div className="fx-bar"><button type="button" disabled={diagnosis?.status === 'running'} onClick={onDiagnose}>{diagnosis?.status === 'running' ? '模型诊断中…' : diagnosis ? '重新做模型诊断' : '模型诊断这一层(全文)'}</button>
+    <div className="fx-bar"><button type="button" disabled={diagnosis?.status === 'running' || !diagnosers.length} onClick={onDiagnose}>{diagnosis?.status === 'running' ? '模型诊断中…' : diagnosis ? '重新做模型诊断' : '模型诊断这一层(全文)'}</button>
+      {diagnosers.length > 0 && <label className="fx-meta">用 <select value={diagnoser} onChange={e => onDiagnoser?.(e.target.value)}>{diagnosers.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}</select></label>}
+      {!diagnosers.length && <span className="fx-meta">没有可用的诊断模型:连接 Papilot Writer(Gemini 4)或 Claude。</span>}
       {diagnosis && <span className="fx-meta">{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''} · {new Date(diagnosis.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}</div>
+    {level !== 'story' && level !== 'framework' && <p className="fx-meta fx-lv-hint">也可以只诊断一段:勾选段落,在底部选「{level === 'paragraph' ? '段落' : level === 'narration' ? '叙述' : '用词'}」层,再点「按范文诊断」或「多版本改写」。</p>}
     {diagnosis?.status === 'failed' && <p className="fx-why fx-card-err">{diagnosis.error}</p>}
     {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id);
       return <li key={i}><q>{f.quote}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
