@@ -384,10 +384,21 @@ export function FocusApp() {
       const genre = resolveProfile(profile, doc);
       const report = runLevels(data.levels, data.deai, doc, genre);
       const prompt = paperPrompt(lv, paperParts(doc, report, level, `${genre} (${profile === 'auto' ? `detected: ${detectGenre(doc).signals.join('; ')}` : 'chosen by the author'})`));
-      const r = await askWith(who, levelDiagnoseRules(lv, 20), prompt);
-      // The Writer falls back to its default model when the named one is missing; a Gemini 3.x answer is refused.
-      if (who.agent === 'papilot' && !isGemini4(r.model)) throw new Error(`回答的是 ${r.model || '未知模型'},不是 Gemini 4;检查 ${who.model} 是否还在 Papilot Writer 的模型列表里,或改用 Claude。`);
-      saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<unknown>(r.reply)), agent: r.agent || who.agent, model: r.model || who.model, at });
+      const run = async (w: { agent: string; model: string }) => {
+        const r = await askWith(w, levelDiagnoseRules(lv, 20), prompt);
+        // The Writer falls back to its default model when the named one is missing; an answer from anything but Gemini 4 is refused.
+        if (w.agent === 'papilot' && !isGemini4(r.model)) throw new Error(`回答的是 ${r.model || '未知模型'},不是 Gemini 4`);
+        return r;
+      };
+      let r: Awaited<ReturnType<typeof run>>, note = '';
+      try { r = await run(who); }
+      catch (error) {
+        // A failed Gemini 4 call (quota 429, overload 503, a refused answer) reruns the same diagnosis with Claude, and says so.
+        if (who.agent !== 'papilot' || !connected('claude')) throw error;
+        note = `Gemini 4 失败(${(error as Error).message.slice(0, 120)}),已改用 Claude 重跑`;
+        r = await run({ agent: 'claude', model: '' });
+      }
+      saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<unknown>(r.reply)), agent: r.agent || who.agent, model: r.model || (note ? '' : who.model), at, ...(note ? { note } : {}) });
     } catch (error) { saveDiagnosis(level, { status: 'failed', error: (error as Error).message, agent: who.agent, model: who.model, at }); }
   };
   // Writes a version over the exact original span, refusing when that span changed meanwhile.

@@ -10,7 +10,9 @@ import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, 
  * story and framework also show the whole-paper view. */
 
 /** A model diagnosis of one level over the whole paper, kept in the focus state. */
-export interface LevelDiagnosis { status: 'running' | 'done' | 'failed'; items?: { quote: string; rule_id: string; problem_zh: string; fix_zh: string }[]; error?: string; agent: string; model: string; at: number }
+export interface LevelDiagnosis { status: 'running' | 'done' | 'failed'; items?: { quote: string; rule_id: string; problem_zh: string; fix_zh: string }[]; error?: string; agent: string; model: string; at: number;
+  /** Set when the picked model failed and another one ran the diagnosis. */
+  note?: string }
 
 const SEV: Record<Severity, string> = { high: '高', medium: '中', low: '低' };
 const ROLE_ZH: Record<string, string> = { abstract: '摘要', summary: '摘要框', intro: '引言', method: '方法', setup: '实验设置', results: '结果', discussion: '讨论', limitations: '局限', related: '相关工作', conclusion: '结论', other: '其他' };
@@ -105,6 +107,7 @@ function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName, diagnosers
       {!diagnosers.length && <span className="fx-meta">没有可用的诊断模型:连接 Papilot Writer(Gemini 4)或 Claude。</span>}
       {diagnosis && <span className="fx-meta">{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''} · {new Date(diagnosis.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}</div>
     {level !== 'story' && level !== 'framework' && <p className="fx-meta fx-lv-hint">也可以只诊断一段:勾选段落,在底部选「{level === 'paragraph' ? '段落' : level === 'narration' ? '叙述' : '用词'}」层,再点「按范文诊断」或「多版本改写」。</p>}
+    {diagnosis?.note && <p className="fx-meta">实际用的模型:{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''}。{diagnosis.note}。</p>}
     {diagnosis?.status === 'failed' && <p className="fx-why fx-card-err">{diagnosis.error}</p>}
     {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id);
       return <li key={i}><q>{f.quote}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}

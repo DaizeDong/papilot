@@ -193,10 +193,20 @@ function runGeneric(c: Ctx, spec: RunSpec) {
 
 // ---------------------------------------------------------------- whole-paper measures (also shown in the panel)
 const ROLE_ORDER = ['abstract', 'intro', 'method', 'setup', 'results', 'discussion', 'limitations', 'related', 'conclusion', 'other'];
+/** A technical report about a benchmark (it names a benchmark, leaderboard or test suite in its title or summary, or keeps
+ *  using the word): only then do the benchmark reports' section ranges and length cap apply. Other technical reports have
+ *  no length bounds. */
+export function benchmarkContext(doc: Doc) {
+  const head = [doc.title, ...doc.paras.filter(p => p.role === 'abstract' || p.role === 'summary').map(p => p.plain)].join(' ');
+  const BENCH = /\bbenchmark(?:s|ing)?\b|\bleaderboards?\b|\btest\s+suites?\b/gi;
+  return (head.match(BENCH) || []).length > 0 || (doc.paras.map(p => p.plain).join(' ').match(BENCH) || []).length >= 5;
+}
+/** Whether the profile's length bounds apply to this document. */
+export const boundsApply = (doc: Doc, profile?: ProfileId) => profile !== 'benchmark-report' || benchmarkContext(doc);
 export function sectionShares(doc: Doc, level?: Level, profile?: ProfileId): { shares: Share[]; total: number; totalRange?: [number, number]; floatRange?: [number, number] } {
   const kept = doc.sections.filter(s => !/acknowledg|contribution|impact|ethic|availability|reproducib/i.test(s.title) && s.chars > 0);
   const total = kept.reduce((n, s) => n + s.chars, 0) || 1;
-  const type = profile && level?.section_profiles?.types[profile];
+  const type = profile && boundsApply(doc, profile) ? level?.section_profiles?.types[profile] : undefined;
   const byRole = new Map<string, Share>();
   for (const s of kept) {
     const prev = byRole.get(s.role);
@@ -656,7 +666,7 @@ const IMPLS: Record<string, Impl> = {
   floatBudget(c) {
     const main = c.doc.floats.filter(f => f.env !== 'algorithm');
     const range = sectionShares(c.doc, c.level, c.profile).floatRange || [6, 10];
-    if (main.length > 12 && !c.blog) emit(c, null, `${main.length} 个图表`, `正文有 ${main.length} 个图表,同类论文是 ${range[0]}–${range[1]} 个。`, { section: '全文' });
+    if (main.length > 12 && !c.blog && boundsApply(c.doc, c.profile)) emit(c, null, `${main.length} 个图表`, `正文有 ${main.length} 个图表,同类论文是 ${range[0]}–${range[1]} 个。`, { section: '全文' });
     // A text that never cross-references a float places each one where it is discussed (a converted post); "not referenced" says nothing there.
     if (!main.some(f => c.doc.refs.some(r => f.label.includes(r.key)))) return;
     for (const f of main) if (f.label.length && !c.doc.refs.some(r => f.label.includes(r.key))) { const name = short(toPlain(f.caption, c.doc.macros), 80) || f.label[0]; emit(c, null, name, `图表「${name}」在正文里没有被引用。`, { section: c.doc.sections[f.section]?.title }); }
@@ -688,7 +698,7 @@ const IMPLS: Record<string, Impl> = {
     for (const t of terms) { const set = content(t); if (set.size && !heads.some(h => shared(h, set) > 0)) emit(c, intro(c.doc).find(p => p.plain.includes(m[0].slice(0, 30))) || null, m[0], `引言许诺的「${t}」没有出现在任何结果小节标题里。`); }
   },
   limitationsShare(c) {
-    if (c.profile !== 'benchmark-report') return;
+    if (c.profile !== 'benchmark-report' || !benchmarkContext(c.doc)) return;
     const { shares } = sectionShares(c.doc, c.level, c.profile), lim = shares.find(s => s.role === 'limitations');
     if (!lim) return; // limitationsReal reports a missing section
     if (lim.share < 4) emit(c, c.doc.paras.find(p => p.role === 'limitations') || null, lim.title, `局限节只占正文 ${lim.share}%,同类技术报告是 5.5–9.4%。`);
@@ -1300,11 +1310,14 @@ export function score(findings: Finding[], words: number) {
 export interface ModelItem { quote: string; rule_id: string; problem_zh?: string; fix_zh?: string }
 /** How much a model finding weighs in the 含模型诊断 score. */
 export const MODEL_CONFIDENCE = 0.6;
-/** The level score with a model diagnosis folded in: each model finding costs its rule's severity at confidence 0.6 (a model diagnosis has its own false positives: on a real blog about one in fifteen findings misread the text), unless a
- *  code finding of the same rule already marks the same text. The code-only score stays what the detectors alone can see. */
+/** The level score with a model diagnosis folded in. Model findings that repeat a code finding of the same rule on the same
+ *  text are dropped; of the rest, each rule counts once, at its severity times 0.6 (a model diagnosis has its own false
+ *  positives: on a real blog about one in fifteen findings misread the text). The code-only score stays what the detectors
+ *  alone can see. */
 export function scoreWithModel(findings: Finding[], items: ModelItem[], level: Level, words: number) {
   const key = (q: string) => q.replace(/\\[A-Za-z]+\*?|[{}$\\]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40);
-  const extra: Finding[] = items.filter(it => it.rule_id && !findings.some(f => f.rule_id === it.rule_id && key(f.quote).length > 8 && (key(f.quote).includes(key(it.quote).slice(0, 25)) || key(it.quote).includes(key(f.quote).slice(0, 25)))))
+  const fresh = items.filter(it => it.rule_id && !findings.some(f => f.rule_id === it.rule_id && key(f.quote).length > 8 && (key(f.quote).includes(key(it.quote).slice(0, 25)) || key(it.quote).includes(key(f.quote).slice(0, 25)))));
+  const extra: Finding[] = fresh.filter((it, i) => fresh.findIndex(x => x.rule_id === it.rule_id) === i)
     .map(it => ({ level: level.id, rule_id: it.rule_id, detector: 'model', severity: level.rules.find(r => r.id === it.rule_id)?.severity || 'medium', quote: it.quote, section: '', problem_zh: it.problem_zh || '', fix_zh: it.fix_zh || '', confidence: MODEL_CONFIDENCE }));
   return score([...findings, ...extra], words);
 }
