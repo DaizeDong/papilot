@@ -33,8 +33,9 @@ All rules live in `src/web/focus/style/levels.json`:
 }
 ```
 
-- `applies_to` lists the section roles a rule is written for (`abstract`, `intro`, `method`, `setup`, `results`, `discussion`, `limitations`, `related`, `conclusion`, `any`). Roles come from section titles (`src/web/focus/levels/doc.ts`, `roleOf`); an unnamed section between the introduction and the results counts as the method.
-- `section_profiles` (framework only) holds the measured section shares of reference papers per paper type. The panel offers two profiles: technical report (`benchmark-report`) and conference paper (`award-paper`).
+- `applies_to` lists the section roles a rule is written for (`abstract`, `intro`, `method`, `setup`, `results`, `discussion`, `limitations`, `related`, `conclusion`, `any`). Roles come from section titles (`src/web/focus/levels/doc.ts`, `roleOf`); an unnamed section between the introduction and the setup counts as the method, and one after the setup counts as results until limitations, discussion or the conclusion begin. Checks that need to know a section really reports results (run-in heads, promised results subsections) use only sections whose title says so.
+- A paragraph in a TL;DR or Key Takeaways box has the role `summary`: it is not an abstract, and the abstract-shape rules do not apply to it. FAQ answers (a bold question as run-in head under an FAQ heading) are recap blocks, where repetition is the point.
+- `section_profiles` (framework only) holds the measured section shares of reference papers per paper type. The panel judges a document by genre: technical report (`benchmark-report`), conference paper (`award-paper`) or blog / essay (`blog`, no section ranges and no length cap). **自动识别** (the default) reads the genre off the document (`detectGenre` in `doc.ts`): an abstract environment, a TL;DR or Key Takeaways box, question headings, a venue style in the preamble, a report self-reference and a Related Work section; the author can pick a genre instead.
 - `deai_partition` (wording only) assigns every entry of the de-AI rules to the level that owns it; the de-AI files stay where they are.
 - The rules of the former `craft.json` keep their ids. Old N5 was split: framework keeps N5 ("each subject in one place") and wording has WD-19 ("one name per concept").
 - Examples (`bad`, `good`) are synthetic. Evidence quotes are at most 25 words from public arXiv papers, with the arXiv id.
@@ -45,8 +46,11 @@ A detector has a `kind`:
 
 - `regex`, `metric` and `structural` detectors run in code on every paper (`src/web/focus/levels/engine.ts`). A declarative `run` spec drives the generic runner; detectors that need more logic name an `impl` function in `engine.ts`.
 - `model` detectors are not run automatically. Their `spec` text is given to the model as a checklist when a level is diagnosed.
+- Every code detector carries `fp_impl`: how the false positives listed in `false_positives` are handled in code, and what is left to a reader. A detector whose exemptions only a reader can apply runs at low `severity` or lower `confidence`, or moves to `kind: "model"`. `config` holds detector settings such as the synonym classes of WD-19 and the field-wide acronym whitelist of WD-4 and PA11; `genres` limits a detector to some genres.
 
-The paper is read from the abstract to the appendix or bibliography, with `\input` files inlined, comments removed and floats kept apart (`buildDoc` in `doc.ts`). Paragraphs carry the focus view's keys, so a finding can jump to its paragraph. Sentences are split on the LaTeX source (outside braces and math, at `\item`), and each sentence also has a plain-text form with number macros resolved.
+The paper is read from the abstract (or the untitled opening of a post) to the appendix or bibliography, with `\input` files inlined, comments removed and floats kept apart (`buildDoc` in `doc.ts`). Paragraphs carry the focus view's keys, so a finding can jump to its paragraph. Sentences are split on the LaTeX source (outside braces and math, at `\item`), and each sentence also has a plain-text form with number macros resolved.
+
+LaTeX converted from Markdown is read as its author wrote it: `{[}3, 4{]}` is a citation; display math set as its own block joins the paragraph it belongs to (and the text after it when that starts in lower case); a reading guide after a figure (`\emph{How to read:} ...`) is part of that figure's caption; a bold lead ending in punctuation (`\textbf{Training Details.} ...`) is a run-in head; a reference list typed as a section ends the body. Numbers are counted as reported values only: citations, labels (`N = 16`, Section 5, layer 4), model versions and formula content are left out, and a range ("0.4 to 0.6") is one value where a rule asks for distinct claims.
 
 A `run` spec has these fields (one spec or a list of specs):
 
@@ -57,16 +61,22 @@ A `run` spec has these fields (one spec or a list of specs):
 | `match`, `flags` | A JavaScript regular expression; flags default to `i`. |
 | `deai` | Ids of de-AI rules whose patterns are reused. |
 | `also`, `unless`, `unless_prev` | The unit must also match; the unit must not match; the previous sentence must not match. |
+| `unless_latex` | The unit's LaTeX (citations and math visible) must not match. |
+| `low_if` | A hit whose unit also matches is reported at low severity. |
+| `skip_cited`, `skip_recap`, `skip_roadmap` | Skip units with a citation (statements about cited work), recap blocks (TL;DR, Key Takeaways, FAQ answers), and the introduction's roadmap paragraph. |
 | `sections`, `skip`, `skip_title` | Roles to include or exclude; a regular expression on the section and subsection title to exclude. |
+| `genres` | Genres the spec runs in. |
 | `group`, `min` | `group: "section"` reports hits only when a top-level section has at least `min` of them. |
 
-`problem_zh` and `fix_zh` are the Chinese texts shown with a finding; `{detail}` is replaced by what the detector measured.
+`problem_zh` and `fix_zh` are the Chinese texts shown with a finding; `{detail}` is replaced by what the detector measured. A hit inside quotation marks, and code in `\texttt`, is never matched.
 
-Each finding has the shape `{ level, rule_id, detector, severity, quote, match?, paragraph?, section, problem_zh, fix_zh }`. A level's score (0-100) costs each rule its severity weight (high 3, medium 2, low 1) per finding, counting at most five findings per rule, against the paper's length.
+Each finding has the shape `{ level, rule_id, detector, severity, quote, match?, paragraph?, section, problem_zh, fix_zh, confidence? }`. A level's score (0-100) costs each finding its severity weight (high 3, medium 2, low 1) times its detector's confidence, caps each rule at 6 (two high findings) so one noisy rule cannot sink a level, and sets the total against the paper's length: `100 * exp(-penalty / (30 + 10 * max(1, words / 1500)))`.
+
+Absence is reported, not read as a pass: ST-D33 reports a missing abstract, introduction or conclusion (a blog: a missing closing section), and EX20 a missing limitations section. Claims stronger than their evidence and missing premises (a condition such as a sampling temperature that the headline claim depends on) need a reader; every level's diagnose prompt asks for them explicitly.
 
 ## In the Focus View
 
-- **写作体检** in the header opens the check: one tab per level with its score, its principles and the code findings grouped by rule, each with a jump to its paragraph. The story tab compares the claim in title, abstract, introduction and conclusion; the framework tab charts section proportions against the chosen paper type, with total length and float count.
+- **写作体检** in the header opens the check: one tab per level with its score, its principles and the code findings grouped by rule, each with a jump to its paragraph. The story tab compares the claim in title, abstract, introduction and conclusion; the framework tab charts section proportions against the chosen genre (no ranges for a blog), with total length and float count. **文体** picks the genre; **自动识别** shows what it detected and why.
 - **模型诊断这一层(全文)** on the story and framework tabs sends that level's diagnose prompt, rules, model checks and code findings with a condensed paper (story: title, abstract, introduction, conclusion; framework: outline, section leads and shares) to the selected agent.
 - In the selection bar, **目标层级** picks the level for **按范文诊断** (the level's diagnose prompt and rules) and **多版本改写** (the level's rewrite prompt leads the instruction). With all levels, the diagnosis uses every level's rules for the passage's sections. The paper brief and the exemplars are used as before.
 - Each version card shows the code findings of the original and of the version at the targeted level, and names the rules the version breaks more often.

@@ -1,9 +1,9 @@
 import './levels.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Modal } from '../style/panels.tsx';
-import type { Doc } from './doc.ts';
+import { detectGenre, type Doc } from './doc.ts';
 import { runLevels, type DeaiRules, type Report } from './engine.ts';
-import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileId, type Severity } from './types.ts';
+import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileChoice, type ProfileId, type Severity } from './types.ts';
 
 /* The writing check ("写作体检"): the five levels as tabs, each with its
  * score, principles and code-detector findings that jump to the paragraph;
@@ -13,15 +13,17 @@ import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, 
 export interface LevelDiagnosis { status: 'running' | 'done' | 'failed'; items?: { quote: string; rule_id: string; problem_zh: string; fix_zh: string }[]; error?: string; agent: string; model: string; at: number }
 
 const SEV: Record<Severity, string> = { high: '高', medium: '中', low: '低' };
-const ROLE_ZH: Record<string, string> = { abstract: '摘要', intro: '引言', method: '方法', setup: '实验设置', results: '结果', discussion: '讨论', limitations: '局限', related: '相关工作', conclusion: '结论', other: '其他' };
+const ROLE_ZH: Record<string, string> = { abstract: '摘要', summary: '摘要框', intro: '引言', method: '方法', setup: '实验设置', results: '结果', discussion: '讨论', limitations: '局限', related: '相关工作', conclusion: '结论', other: '其他' };
 const tone = (score: number) => score >= 80 ? 'ok' : score >= 60 ? 'mid' : 'low';
 
 export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProfile, onJump, diagnoses, onDiagnose, agentName, initialTab = 'story' }: {
-  open: boolean; onClose: () => void; doc: Doc | null; data: LevelsData | null; rules: DeaiRules | null; profile: ProfileId; onProfile: (p: ProfileId) => void;
+  open: boolean; onClose: () => void; doc: Doc | null; data: LevelsData | null; rules: DeaiRules | null; profile: ProfileChoice; onProfile: (p: ProfileChoice) => void;
   onJump: (key: string) => void; diagnoses: Partial<Record<LevelId, LevelDiagnosis>>; onDiagnose: (level: LevelId) => void; agentName: (agent: string) => string; initialTab?: LevelId;
 }) {
   const [tab, setTab] = useState<LevelId>(initialTab);
-  const report = useMemo<Report | null>(() => open && doc && data && rules ? runLevels(data, rules, doc, profile) : null, [open, doc, data, rules, profile]);
+  const guess = useMemo(() => doc ? detectGenre(doc) : null, [doc]);
+  const genre: ProfileId = profile === 'auto' ? guess?.profile || 'benchmark-report' : profile;
+  const report = useMemo<Report | null>(() => open && doc && data && rules ? runLevels(data, rules, doc, genre) : null, [open, doc, data, rules, genre]);
   const id = useId(), tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const levels = data?.levels || [];
   // Arrow keys move between tabs and selection follows focus.
@@ -36,7 +38,9 @@ export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProf
   return <Modal open={open} onClose={onClose} title="写作体检" wide>
     {!report || !level || !lr ? <p className="fx-meta">{doc ? '正在读取规则…' : '先打开一篇论文。'}</p> : <>
       <div className="fx-bar fx-lv-top">
-        <label className="fx-meta">论文类型 <select value={profile} onChange={e => onProfile(e.target.value as ProfileId)}>{PROFILES.map(p => <option key={p.id} value={p.id}>{p.name_zh}</option>)}</select></label>
+        <label className="fx-meta" title={guess ? `识别依据:${guess.signals.join('、')}` : undefined}>文体 <select value={profile} onChange={e => onProfile(e.target.value as ProfileChoice)}>
+          <option value="auto">自动识别{guess ? `(${PROFILES.find(p => p.id === guess.profile)?.name_zh})` : ''}</option>
+          {PROFILES.map(p => <option key={p.id} value={p.id}>{p.name_zh}</option>)}</select></label>
         <span className="fx-meta">代码检测 {report.levels.reduce((n, l) => n + l.findings.length, 0)} 处 · 只看正文(摘要到参考文献前) · 模型才能判断的检查在「模型诊断」里</span>
       </div>
       <div className="fx-lv-tabs" role="tablist" aria-label="写作层级">
@@ -49,7 +53,7 @@ export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProf
       <div role="tabpanel" aria-labelledby={`${id}-${tab}`} className="fx-lv-panel">
         <details className="fx-lv-principles"><summary>这一层的原则</summary><p>{level.principles_zh}</p></details>
         {tab === 'story' && <StoryView report={report}/>}
-        {tab === 'framework' && <FrameworkView report={report} profile={profile}/>}
+        {tab === 'framework' && <FrameworkView report={report} profile={genre}/>}
         <ModelBlock level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName}/>
         <Findings findings={lr.findings} rules={level.rules} onJump={key => { onClose(); onJump(key); }}/>
       </div>
@@ -72,7 +76,7 @@ function FrameworkView({ report, profile }: { report: Report; profile: ProfileId
   const max = Math.max(50, ...report.shares.map(s => Math.max(s.share, s.range?.[1] ?? 0))) + 5;
   const out = (s: Report['shares'][number]) => s.range && (s.share > s.range[1] + 5 || s.share < s.range[0] - 5 || (s.range[1] === 0 && s.share > 0));
   return <section className="fx-lv-whole" aria-label="章节篇幅">
-    <h3>章节篇幅 · 对照{PROFILES.find(p => p.id === profile)?.name_zh}</h3>
+    <h3>章节篇幅 · 对照{PROFILES.find(p => p.id === profile)?.name_zh}{report.shares.some(s => s.range) ? '' : '(这一文体没有篇幅参照,只看分布)'}</h3>
     <p className="fx-meta">正文 {report.total.toLocaleString()} 个字符{report.totalRange ? `(同类 ${report.totalRange[0].toLocaleString()}–${report.totalRange[1].toLocaleString()})` : ''} · 正文图表 {report.floats} 个{report.floatRange ? `(同类 ${report.floatRange[0]}–${report.floatRange[1]})` : ''}。浅色带是同类参考论文的范围,超出 5 个百分点标红。</p>
     <ul className="fx-lv-chart">{report.shares.map(s => <li key={s.role}>
       <span className="fx-lv-role" title={s.title}>{ROLE_ZH[s.role] || s.role}</span>

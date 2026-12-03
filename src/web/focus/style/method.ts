@@ -187,6 +187,7 @@ export const DIAGNOSE_RULES = `You review one passage of an ML paper against con
 - "rule_id": the id of the craft rule it breaks (such as AB3 or EX5), or "NUM" for the numbers-in-prose rules.
 - "exemplar": the anchor that handles this move well and how, in a few words (such as "E1: names the claim under test in sentence 1"), or "".
 - "problem_zh": one Chinese sentence on what is wrong. "fix_zh": one concrete Chinese sentence on how to fix it here.
+Always check for a claim stronger than its evidence (a universal from a few cases, a modeled quantity named as a measured one, a running analysis stated as settled) and for a missing premise (a condition such as a sampling temperature or model subset that the claim depends on but does not state); report them with the rule they break (N3, ST-8, NR-17, WD-6).
 Report at most 12 findings, most important first: argument and structure (move order, gap, claim, finding first, storyline) before wording. Never suggest adding numbers, results or claims the passage lacks. Do not use tools.`;
 export const diagnosePrompt = (c: PassageContext, level?: LevelId) => passage(c, level);
 /** The system instruction for diagnosing at one level: the level's own prompt plus the shared output contract. */
@@ -195,11 +196,11 @@ Output contract (overrides any format above): return only a JSON array, no prose
 
 /** The whole paper condensed for a paper-level diagnosis: the parts the story
  *  level reads, or the outline and section leads the framework level reads. */
-export function paperPrompt(level: Level, parts: { title: string; outline: string; abstract: string; intro: string; conclusion: string; leads: string; shares: string; findings: string }) {
+export function paperPrompt(level: Level, parts: { title: string; outline: string; abstract: string; intro: string; conclusion: string; leads: string; shares: string; findings: string; genre?: string }) {
   const body = level.id === 'story'
-    ? `Title: ${parts.title}\n\nAbstract:\n${parts.abstract}\n\nIntroduction:\n${parts.intro}\n\nConclusion:\n${parts.conclusion}`
+    ? `Title: ${parts.title}\n\nAbstract (or the summary box of a post):\n${parts.abstract}\n\nIntroduction:\n${parts.intro}\n\nConclusion:\n${parts.conclusion || '(none: the paper has no conclusion section; report that under ST-5)'}`
     : `Title: ${parts.title}\n\nOutline (headings with the first sentence of each paragraph):\n${parts.outline}\n\nSection leads:\n${parts.leads}\n\nSection shares of main-text prose against the chosen profile:\n${parts.shares}`;
-  return `Rules of the ${level.name.toLowerCase()} level (${level.name_zh}):\n${level.rules.map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`).join('\n')}
+  return `${parts.genre ? `Genre: ${parts.genre}. Judge by this genre: a blog or essay has no length cap, its TL;DR or Key Takeaways box is a summary rather than an abstract, and question headings are fine.\n\n` : ''}Rules of the ${level.name.toLowerCase()} level (${level.name_zh}):\n${level.rules.map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`).join('\n')}
 
 Checks only a careful reader can make at this level:\n${modelChecks(level)}
 ${parts.findings ? `\nCode detectors already flagged (confirm, dismiss or extend):\n${parts.findings}\n` : ''}

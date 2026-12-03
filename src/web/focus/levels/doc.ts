@@ -4,21 +4,35 @@
  * loads, so a finding can jump to its paragraph. */
 import { documentParagraphs, hashText, type Paragraph } from '../latex.ts';
 import { toPlain } from '../deai/plain.ts';
-import type { Role } from './types.ts';
+import type { ProfileChoice, ProfileId, Role } from './types.ts';
 
 export interface Sent { latex: string; plain: string }
 export interface Para extends Paragraph {
   role: Role; body: string; runin: string; sentences: Sent[]; plain: string; words: number; list: boolean;
   /** Index of the top-level section and of the (section, subsection) group. */
   sec: number; group: string;
+  /** A recap block: a TL;DR or Key Takeaways box, or the answer to an FAQ question. */
+  recap?: boolean;
+  /** What comes right before the paragraph: a heading, a float or display math. */
+  after?: 'heading' | 'float' | 'math';
+  /** Display math (with the text it continues) was merged into this paragraph. */
+  math?: boolean;
 }
 export interface Heading { level: number; title: string; pos: number; section: number }
-export interface Float { env: string; label: string[]; caption: string; pos: number; end: number; section: number; subsection: string }
+/** `note` is a reading guide that follows the float in the text ("How to read: ..."), which counts as caption. */
+export interface Float { env: string; label: string[]; caption: string; pos: number; end: number; section: number; subsection: string; note?: string }
 export interface Ref { key: string; pos: number; section: number; subsection: string }
-export interface Section { index: number; title: string; role: Role; text: string; chars: number; subsections: string[]; lead: string; start: number }
+/** `named`: the role comes from the title (Results, Method ...), not from the section's position. */
+export interface Section { index: number; title: string; role: Role; text: string; chars: number; subsections: string[]; lead: string; start: number; named?: boolean }
 export interface Doc {
   title: string; paras: Para[]; sections: Section[]; headings: Heading[]; floats: Float[]; refs: Ref[];
   macros: Record<string, string>; numberMacros: Set<string>; words: number; passage?: boolean;
+  /** Whether the text has an abstract environment, and the summary-box labels it uses (TL;DR, Key Takeaways). */
+  abstractEnv?: boolean; summaryLabels?: string[];
+  /** Words in the preamble that name a venue or report style (iclr2027_conference, report). */
+  styles?: string;
+  /** A subtitle given with a report hook such as \subtitle{} or \reportsubtitle{}. */
+  subtitle?: string;
 }
 
 export const stripComments = (t: string) => t.replace(/(^|[^\\])%.*$/gm, '$1');
@@ -38,7 +52,7 @@ export function braced(text: string, open: number): { body: string; end: number 
 
 const ROLES: [Role, RegExp][] = [
   ['abstract', /^abstract$/i], ['intro', /intro/i], ['related', /related|background|prior work/i],
-  ['limitations', /limitation/i], ['conclusion', /conclu|summary/i], ['discussion', /discussion|lessons|implication|outlook/i],
+  ['limitations', /limitation/i], ['conclusion', /conclu|summary|takeaways|closing thoughts|final thoughts|wrapping up/i], ['discussion', /discussion|lessons|implication|outlook|open questions|future (?:work|directions)/i],
   ['setup', /setup|experimental details|implementation details|evaluation protocol|experimental design/i],
   ['results', /result|experiment|evaluat|analys|finding|ablation|empirical/i],
   ['method', /method|approach|framework|algorithm|pipeline|formulation|preliminar|architecture|design|protocol/i],
@@ -83,7 +97,17 @@ export function splitSentences(src: string): string[] {
 }
 
 const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const RUNIN = /^\s*\\paragraph\*?\{((?:[^{}]|\{[^{}]*\})*)\}\s*/;
+// A run-in head: \paragraph{...}, or a bold lead that ends in punctuation (\textbf{Training Details.} ...), as Markdown converters write it.
+const RUNIN = /^\s*(?:\\paragraph\*?\{((?:[^{}]|\{[^{}]*\})*)\}|\\textbf\{((?:[^{}]|\{[^{}]*\}){1,140}?[.?!:]\s*)\})\s*/;
+/** Pandoc writes a numbered citation as {[}3, 4{]}; it is a citation, not text. */
+export const PANDOC_CITE = /\{\[\}[^{}]{0,80}?\{\]\}/g;
+/** A reading guide set as its own paragraph after a figure, as converters write a Markdown caption. */
+export const CAPTION_NOTE = /^\s*\\(?:emph|textit|textbf)\{\s*(?:How to read|Reading (?:the|this) (?:figure|plot|chart|table)|Figure notes?|Notes?)\s*[:.]?\s*\}/i;
+const DISPLAY_ONLY = /^\s*(?:\\\[[\s\S]*\\\]|\$\$[\s\S]*\$\$)\s*[.,;]?\s*$/;
+const SUMMARY_LABEL = /^\s*(?:TL;?\s?DR|Key\s+Takeaways?|Takeaways|At\s+a\s+Glance|In\s+(?:Short|Brief)|Highlights|Key\s+Findings|Main\s+Findings)\s*[:.]?\s*$/i;
+const FAQ = /\bFAQs?\b|frequently asked|questions and answers|\bQ\s*&\s*A\b/i;
+/** Converter residue that is not prose. */
+const residue = (t: string) => t.replace(/\\tightlist\b/g, '').replace(/\\pandocbounded\{/g, '{');
 const isNumberValue = (v: string) => /^\s*[-+]?\d[\d,]*(?:\.\d+)?\s*(?:\\?%)?\s*$/.test(v);
 
 /** Main text with every \input/\include of its body read in place, comments removed. */
@@ -112,9 +136,17 @@ export function buildDoc(main: string, files: Map<string, string>, rawMacros: Re
   const macros = textMacros(rawMacros);
   const numberMacros = new Set(Object.entries(macros).filter(([, v]) => isNumberValue(v)).map(([k]) => k));
   const flat = flatten(main, files);
+  const abstractEnv = flat.includes('\\begin{abstract}');
   const from = Math.max(0, flat.indexOf('\\begin{abstract}'));
   const endAt = ['\\appendix', '\\bibliography{', '\\begin{thebibliography}', '\\end{document}'].map(m => flat.indexOf(m, from)).filter(i => i >= 0);
+  // A reference list typed as a section (as converters write it) ends the body too.
+  const refsAt = flat.slice(from).search(/\\section\*?\{\s*(?:References|Bibliography|Works Cited)\s*\}/);
+  if (refsAt >= 0) endAt.push(from + refsAt);
   const text = flat.slice(from, endAt.length ? Math.min(...endAt) : flat.length);
+  const mainText = files.get(main) || '';
+  const preamble = mainText.slice(0, Math.max(0, mainText.indexOf('\\begin{document}')));
+  const styles = [...preamble.matchAll(/\\(?:documentclass|usepackage)(?:\[[^\]]*\])?\{([^}]+)\}/g)].map(m => m[1]).join(' ');
+  const sub = /\\(?:sub|report)?subtitle\s*\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(mainText);
   const titleAt = (files.get(main) || '').search(/\\title\s*(?:\[[^\]]*\])?\{/);
   const titleSrc = titleAt >= 0 ? braced(files.get(main)!, files.get(main)!.indexOf('{', titleAt)) : null;
   const title = titleSrc ? toPlain(titleSrc.body.replace(/\\\\/g, ' '), macros) : '';
@@ -127,17 +159,22 @@ export function buildDoc(main: string, files: Map<string, string>, rawMacros: Re
   }
   const tops = headings.filter(h => h.level === 1);
   const absEnd = text.indexOf('\\end{abstract}');
-  const bounds = [{ title: 'Abstract', pos: 0 }, ...tops.map(h => ({ title: h.title, pos: h.pos }))];
-  let seenIntro = false;
-  const firstResults = bounds.findIndex(b => /result|experiment|evaluat/i.test(b.title));
+  // Without an abstract environment the text before the first section is an untitled opening: an introduction, with any summary box in it.
+  const bounds = [{ title: abstractEnv ? 'Abstract' : 'Opening', pos: 0 }, ...tops.map(h => ({ title: h.title, pos: h.pos }))];
+  let seenIntro = !abstractEnv, seenSetup = false, closed = false;
+  const firstResults = bounds.findIndex(b => /result|experiment|evaluat/i.test(b.title) && !SETUP_SUB.test(b.title) && !/setup|design/i.test(b.title));
   const sections: Section[] = bounds.map((b, i) => {
     const end = i === 0 && absEnd >= 0 ? absEnd : bounds[i + 1]?.pos ?? text.length;
-    const role = i === 0 ? 'abstract' : roleOf(b.title, seenIntro, firstResults < 0 || i < firstResults);
+    // A section after the experimental setup that names no role reports results, until limitations, discussion or the conclusion begin.
+    const named = ROLES.some(([, re]) => re.test(b.title));
+    let role: Role = i === 0 ? (abstractEnv ? 'abstract' : 'intro') : !named && seenSetup && !closed ? 'results' : roleOf(b.title, seenIntro, firstResults < 0 || i < firstResults);
+    if (role === 'setup') seenSetup = true;
+    if (['limitations', 'discussion', 'conclusion', 'related'].includes(role) && seenSetup) closed = true;
     if (role === 'intro') seenIntro = true;
     const body = text.slice(b.pos, end);
     const firstSub = body.search(/\\subsection\*?\s*\{/);
     const lead = (firstSub >= 0 ? body.slice(0, firstSub) : '').replace(/^\\section\*?\s*\{(?:[^{}]|\{[^{}]*\})*\}/, '');
-    return { index: i, title: b.title, role, text: body, chars: proseChars(body, macros), start: b.pos,
+    return { index: i, title: b.title, role, named: i === 0 ? abstractEnv : named, text: body, chars: proseChars(body, macros), start: b.pos,
       subsections: headings.filter(h => h.level === 2 && h.pos > b.pos && h.pos < end).map(h => h.title), lead: firstSub >= 0 ? lead : '' };
   });
   const sectionAt = (pos: number) => { let s = 0; for (const x of sections) if (x.start <= pos) s = x.index; return s; };
@@ -161,25 +198,68 @@ export function buildDoc(main: string, files: Map<string, string>, rawMacros: Re
   }
 
   // Paragraphs: the focus view's, with their role and sentences. Each is
-  // placed at its section by title, in reading order.
-  let cursor = 0;
-  const paras = documentParagraphs(main, files, rawMacros).map(p => {
-    const found = sections.findIndex((s, i) => i >= cursor && (norm(s.title) === norm(p.section) || (i === 0 && p.section === 'Abstract')));
+  // placed at its section by title, in reading order. Display math set as
+  // its own block joins the paragraph it belongs to, a reading guide after a
+  // figure joins that figure's caption, and a summary box is marked.
+  const where = (src: string, from: number) => { const head = src.split('\n').find(l => l.trim() && !/^\s*%/.test(l))?.trim().slice(0, 60) || ''; return head ? text.indexOf(head, from) : -1; };
+  const labels = [...text.matchAll(/\\(?:textbf|section\*|subsection\*|paragraph\*?)\{([^{}]{2,40})\}/g)].filter(m => SUMMARY_LABEL.test(m[1])).map(m => ({ name: m[1].replace(/[:.]\s*$/, '').trim(), pos: m.index!, end: m.index! + m[0].length }));
+  const raw = documentParagraphs(main, files, rawMacros);
+  const merged: (Paragraph & { pos: number; math?: boolean })[] = [];
+  let at = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i], pos = where(p.src, at);
+    if (pos >= 0) at = pos;
+    const prev = merged[merged.length - 1];
+    const same = prev && prev.section === p.section && prev.subsection === p.subsection;
+    if (DISPLAY_ONLY.test(p.src)) {
+      if (!same) continue;
+      prev.src += '\n\n' + p.src; prev.math = true;
+      // The text after the formula continues the sentence when it starts in lower case ("which gives ...").
+      const next = raw[i + 1];
+      if (next && next.section === p.section && next.subsection === p.subsection && /^\s*[a-z]/.test(next.src)) { prev.src += '\n\n' + next.src; i++; }
+      continue;
+    }
+    // A bibliography read in through \input is not prose.
+    if (/^\s*\\bibitem\b/.test(p.src)) continue;
+    if (CAPTION_NOTE.test(p.src)) {
+      const f = [...floats].reverse().find(x => x.end <= (pos >= 0 ? pos : Infinity) && x.section === sectionAt(pos >= 0 ? pos : 0));
+      if (f) { f.note = (f.note ? f.note + ' ' : '') + p.src.replace(CAPTION_NOTE, ''); continue; }
+    }
+    merged.push({ ...p, pos });
+  }
+  let cursor = 0, lastPos = -1;
+  const paras = merged.map((p, k) => {
+    const found = sections.findIndex((s, i) => i >= cursor && (norm(s.title) === norm(p.section) || (i === 0 && (p.section === 'Abstract' || p.section === 'Opening'))));
     if (found >= 0) cursor = found;
     const sec = sections[cursor];
     let role: Role = sec ? sec.role : roleOf(p.section);
     if (role !== 'abstract' && SETUP_SUB.test(p.subsection)) role = 'setup';
-    return makePara(p, role, cursor, macros);
+    const prevPos = lastPos; lastPos = p.pos >= 0 ? p.pos : lastPos;
+    // The first paragraph after a summary label (TL;DR, Key Takeaways) is the box itself.
+    // A summary box sits in the opening or the introduction.
+    const boxZone = cursor === 0 || sec?.role === 'intro';
+    const label = boxZone && p.pos >= 0 ? labels.find(l => l.end <= p.pos && l.pos > prevPos) : undefined;
+    const inlineLabel = boxZone && SUMMARY_LABEL.test(RUNIN.exec(p.src)?.[2] || RUNIN.exec(p.src)?.[1] || '');
+    if (label || inlineLabel) role = 'summary';
+    const para = makePara(p, role, cursor, macros);
+    if (p.math) para.math = true;
+    if (role === 'summary' || (para.runin.trim().endsWith('?') && FAQ.test(`${p.section} ${p.subsection}`))) para.recap = true;
+    if (p.pos >= 0 && k > 0) {
+      const between = (x: number) => x > prevPos && x < p.pos;
+      para.after = headings.some(h => between(h.pos)) ? 'heading' : floats.some(f => between(f.pos)) ? 'float' : merged[k - 1].math && /\\\]\s*[.,;]?\s*$|\$\$\s*[.,;]?\s*$/.test(merged[k - 1].src) ? 'math' : undefined;
+    } else if (k === 0) para.after = 'heading';
+    return para;
   });
   const words = paras.reduce((n, p) => n + p.words, 0);
-  return { title, paras, sections, headings, floats, refs, macros, numberMacros, words };
+  return { title, paras, sections, headings, floats, refs, macros, numberMacros, words, abstractEnv, summaryLabels: [...new Set(labels.map(l => l.name))], styles, subtitle: sub ? toPlain(sub[1], macros) : '' };
 }
 
 export function makePara(p: Paragraph, role: Role, sec: number, macros: Record<string, string>): Para {
-  const runin = RUNIN.exec(p.src), body = runin ? p.src.slice(runin[0].length) : p.src;
-  const sentences = splitSentences(body).map(latex => ({ latex, plain: toPlain(latex, macros) }));
-  const plain = toPlain(body, macros);
-  return { ...p, role, body, runin: runin ? toPlain(runin[1], macros) : '', sentences, plain, words: (plain.match(/[A-Za-z][A-Za-z'’-]*|\d+(?:\.\d+)?/g) || []).length,
+  const src = residue(p.src);
+  const runin = RUNIN.exec(src), body = runin ? src.slice(runin[0].length) : src;
+  const sentences = splitSentences(body).map(latex => ({ latex, plain: toPlain(latex.replace(PANDOC_CITE, ' '), macros) }));
+  const plain = toPlain(body.replace(PANDOC_CITE, ' '), macros);
+  return { ...p, role, body, runin: runin ? toPlain(runin[1] ?? runin[2], macros) : '', sentences, plain, words: (plain.match(/[A-Za-z][A-Za-z'’-]*|\d+(?:\.\d+)?/g) || []).length,
     list: /\\item\b/.test(body), sec, group: `${sec}|${p.subsection}` };
 }
 
@@ -187,6 +267,9 @@ export function makePara(p: Paragraph, role: Role, sec: number, macros: Record<s
  *  references dropped, inline math as one character. */
 export function proseChars(latex: string, macros: Record<string, string>) {
   const t = latex.replace(/\\begin\{(figure|table|wrapfigure|wraptable|algorithm|lstlisting|tabular|equation|align|gather|multline)(\*?)\}[\s\S]*?\\end\{\1\2\}/g, ' ')
+    // Reading guides after figures are captions, not prose.
+    .replace(/(^|\n\s*\n)\s*\\(?:emph|textit|textbf)\{\s*(?:How to read|Reading (?:the|this) (?:figure|plot|chart|table)|Figure notes?|Notes?)\s*[:.]?\s*\}[\s\S]*?(?=\n\s*\n|$)/gi, '$1')
+    .replace(/\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$/g, ' ')
     .replace(/\\(?:sub)*section\*?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, ' ').replace(/\\caption\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, ' ');
   return toPlain(t, macros).replace(/\s+/g, ' ').trim().length;
 }
@@ -215,3 +298,29 @@ export function passageDoc(text: string, section: string, rawMacros: Record<stri
   return { title: '', paras, sections: [{ index: 0, title, role: title ? roleOf(title, true) : 'other', text, chars: proseChars(text, macros), subsections: [], lead: '', start: 0 }],
     headings: [], floats: [], refs: [], macros, numberMacros, words: paras.reduce((n, p) => n + p.words, 0), passage: true };
 }
+
+export interface GenreGuess { profile: ProfileId; signals: string[] }
+/** The genre a document reads as, from its structure: an abstract
+ *  environment, a TL;DR or Key Takeaways box, section names, question
+ *  headings, venue styles and length. The author can override it. */
+export function detectGenre(doc: Doc): GenreGuess {
+  const signals: string[] = [];
+  const roles = new Set(doc.sections.map(s => s.role));
+  const tops = doc.headings.filter(h => h.level === 1);
+  const questions = doc.headings.filter(h => h.level <= 2 && /\?\s*$/.test(h.title)).length;
+  const prose = doc.paras.map(p => p.plain).join(' ');
+  if (doc.abstractEnv) signals.push('有 abstract 环境'); else signals.push('没有 abstract 环境');
+  if (doc.summaryLabels?.length) signals.push(`有 ${doc.summaryLabels.join('、')} 摘要框`);
+  if (questions >= 2) signals.push(`${questions} 个问句标题`);
+  if (/\b(?:this|our)\s+(?:post|blog|essay|article)\b/i.test(prose)) signals.push('正文自称 post / blog');
+  const venue = /\b(?:iclr|neurips|nips|icml|acl|emnlp|naacl|cvpr|iccv|eccv|aaai|ijcai|colm|kdd|sigir)\w*/i.exec(doc.styles || '')?.[0];
+  if (venue) signals.push(`会议样式 ${venue}`);
+  const report = /\b(?:this|the present)\s+(?:technical\s+)?report\b/i.test(prose) || /report/i.test(doc.styles || '');
+  if (report) signals.push('正文自称 report 或用报告样式');
+  if (roles.has('related')) signals.push('有相关工作节');
+  const blog = !doc.abstractEnv && (Boolean(doc.summaryLabels?.length) || questions >= 2 || /\b(?:this|our)\s+(?:post|blog)\b/i.test(prose) || (!roles.has('related') && !tops.some(h => /^intro/i.test(h.title))));
+  const profile: ProfileId = blog ? 'blog' : report ? 'benchmark-report' : venue || roles.has('related') ? 'award-paper' : 'benchmark-report';
+  return { profile, signals };
+}
+/** The genre to judge by: the author's pick, or the detected one. */
+export const resolveProfile = (choice: ProfileChoice, doc: Doc | null): ProfileId => choice !== 'auto' ? choice : doc ? detectGenre(doc).profile : 'benchmark-report';

@@ -34,9 +34,9 @@ import type { Finding, LevelsData, ProfileId } from './types.ts';
 import { passageDoc } from './doc.ts';
 import { checkPassageWith, type DeaiRules } from './engine.ts';
 
-export type { Finding, LevelId, Level, LevelRule, LevelsData, Detector, ProfileId } from './types.ts';
+export type { Finding, LevelId, Level, LevelRule, LevelsData, Detector, ProfileId, ProfileChoice } from './types.ts';
 export { LEVEL_IDS, PROFILES } from './types.ts';
-export { buildDoc, passageDoc } from './doc.ts';
+export { buildDoc, passageDoc, detectGenre, resolveProfile, type GenreGuess } from './doc.ts';
 export { runLevels, score, type Report, type LevelReport } from './engine.ts';
 
 let loading: Promise<{ data: LevelsData; rules: DeaiRules }> | null = null;

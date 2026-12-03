@@ -1,7 +1,7 @@
 {
  "_about": {
   "title": "Papilot writing toolkit: five levels",
-  "note": "Story > framework > paragraph > narration > wording. Each rule lives at exactly one level; the 69 rules of the former craft.json keep their ids (old N5 was split: framework keeps N5, wording has WD-19). Detectors of kind regex, metric and structural run in code (src/web/focus/levels); kind model feeds the level diagnose prompt. Examples are synthetic; evidence quotes are at most 25 words from public arXiv papers.",
+  "note": "Story > framework > paragraph > narration > wording. Each rule lives at exactly one level; the 69 rules of the former craft.json keep their ids (old N5 was split: framework keeps N5, wording has WD-19). Detectors of kind regex, metric and structural run in code (src/web/focus/levels); kind model feeds the level diagnose prompt. Examples are synthetic; evidence quotes are at most 25 words from public arXiv papers. Code detectors carry fp_impl (how their false_positives are handled), optional confidence (weight in the score), severity (override) and config. A document is judged by genre (benchmark-report, award-paper, blog), detected from its structure unless the author picks one.",
   "levels": [
    "story",
    "framework",
@@ -947,7 +947,8 @@
      "impl": "storyClaim",
      "scope": "document",
      "problem_zh": "中心主张在标题、摘要、引言末段和结论里说法不一致(实词重合 {detail})。",
-     "fix_zh": "先写出一句中心主张,再让四处用同一主语、动词和范围复述它。"
+     "fix_zh": "先写出一句中心主张,再让四处用同一主语、动词和范围复述它。",
+     "fp_impl": "Implemented: a title with a colon is judged by its subtitle; a question title by containment of its content words in the claim (>= 0.6) instead of Jaccard; short artifact titles are skipped. A missing conclusion is reported by ST-D33, not as an N1 failure."
     },
     {
      "id": "ST-D2",
@@ -959,7 +960,8 @@
      "impl": "titleClaim",
      "scope": "document",
      "problem_zh": "标题只有名称,没有说出发现、问题或让它重要的性质。",
-     "fix_zh": "给标题或副标题加上主张或问题,例如「X:Y 让 Z 下降一半」。"
+     "fix_zh": "给标题或副标题加上主张或问题,例如「X:Y 让 Z 下降一半」。",
+     "fp_impl": "Implemented: question titles and a subtitle given with \\subtitle or \\reportsubtitle pass."
     },
     {
      "id": "ST-D3",
@@ -971,7 +973,8 @@
      "impl": "abstractVerb",
      "scope": "document",
      "problem_zh": "摘要前四句没有用强动词(show、find、introduce)说出做了什么、发现了什么。",
-     "fix_zh": "第三句前用「We show / We find / We introduce」交代贡献。"
+     "fix_zh": "第三句前用「We show / We find / We introduce」交代贡献。",
+     "fp_impl": "Implemented: 'study' is not a strong verb; a quantified declarative sentence (a number or about half / a dozen with a finite verb) states the finding too. In a blog the summary box is checked at low severity."
     },
     {
      "id": "ST-D4",
@@ -983,7 +986,8 @@
      "impl": "abstractNumbers",
      "scope": "document",
      "problem_zh": "摘要里的数字太多或缺少参照({detail})。",
-     "fix_zh": "只留一两个读者要记住的数字,并写明和什么比。"
+     "fix_zh": "只留一两个读者要记住的数字,并写明和什么比。",
+     "fp_impl": "Implemented: a range counts as one headline; citations, labels, model versions and formula content are not counted; a blog summary box may hold five numbers."
     },
     {
      "id": "ST-D5",
@@ -995,7 +999,8 @@
      "impl": "abstractClose",
      "scope": "document",
      "problem_zh": "摘要最后一句是数字、发布声明或套话,没有回答缺口、说明意义。",
-     "fix_zh": "用最后一两句回答开头的缺口,并说明证据有多强、对谁有用。"
+     "fix_zh": "用最后一两句回答开头的缺口,并说明证据有多强、对谁有用。",
+     "fp_impl": "By construction: only the last sentence is checked, so an earlier release sentence passes."
     },
     {
      "id": "ST-D6",
@@ -1010,10 +1015,12 @@
        "abstract",
        "intro"
       ],
-      "match": "\\b(?:remains?\\s+(?:largely\\s+|relatively\\s+)?(?:unexplored|underexplored|understudied)|has\\s+(?:received|attracted)\\s+(?:little|limited|scant)\\s+attention|few\\s+(?:works|studies)\\s+have|has\\s+not\\s+been\\s+(?:well\\s+|fully\\s+)?(?:studied|explored))\\b"
+      "match": "\\b(?:remains?\\s+(?:largely\\s+|relatively\\s+)?(?:unexplored|underexplored|understudied)|has\\s+(?:received|attracted)\\s+(?:little|limited|scant)\\s+attention|few\\s+(?:works|studies)\\s+have|has\\s+not\\s+been\\s+(?:well\\s+|fully\\s+)?(?:studied|explored))\\b",
+      "skip_cited": true
      },
      "problem_zh": "缺口句写的是「研究不足」,不是一个具体的未知或失败。",
-     "fix_zh": "改成现有方法做不到什么、哪个问题答不上来。"
+     "fix_zh": "改成现有方法做不到什么、哪个问题答不上来。",
+     "fp_impl": "Implemented: sentences with a citation (statements about a cited system) are skipped."
     },
     {
      "id": "ST-D7",
@@ -1026,12 +1033,14 @@
       "unit": "sentence",
       "sections": [
        "abstract",
+       "summary",
        "conclusion"
       ],
       "match": "\\b(?:still\\s+running|under\\s*way|not\\s+yet\\s+(?:reported|complete|available|finished)|have\\s+not\\s+yet\\s+reported|pending)\\b"
      },
      "problem_zh": "摘要或结论把尚未完成的分析当作证据来源。",
-     "fix_zh": "只写已完成证据支持的主张,未完成的放进局限或引言证据段。"
+     "fix_zh": "只写已完成证据支持的主张,未完成的放进局限或引言证据段。",
+     "fp_impl": "By construction: only abstract, summary box and conclusion are scanned; comments are stripped. The conclusion-relies verdict stays with the model."
     },
     {
      "id": "ST-D8",
@@ -1044,13 +1053,15 @@
       "unit": "sentence",
       "sections": [
        "abstract",
+       "summary",
        "conclusion"
       ],
       "match": "\\b(?:always|never|universally|in\\s+general|guarantee[sd]?|prove[sd]?|eliminat(?:e|es|ed)|does\\s+not\\s+depend|independent\\s+of|regardless\\s+of)\\b",
       "unless": "\\b(?:on|for|in|over|across)\\s+(?:the\\s+)?(?:\\d+|three|four|five|six|our|these|tested|evaluated|every|all)\\b|\\bwe\\s+(?:tested|evaluated|ran)\\b"
      },
      "problem_zh": "绝对化的主张没有在同一句里给出范围,强度可能超过证据。",
-     "fix_zh": "在同一句里写出范围(在哪些数据、模型、条件下),或换成与证据相当的动词。"
+     "fix_zh": "在同一句里写出范围(在哪些数据、模型、条件下),或换成与证据相当的动词。",
+     "fp_impl": "Implemented: boosters inside quotation marks are skipped. Theorem statements are rare in prose and left to the model."
     },
     {
      "id": "ST-D9",
@@ -1062,7 +1073,8 @@
      "impl": "scopeTravels",
      "scope": "document",
      "problem_zh": "局限里写明的范围限制「{detail}」没有出现在摘要或结论的主张旁边。",
-     "fix_zh": "把范围条件写进摘要和结论的主张句,或紧跟其后。"
+     "fix_zh": "把范围条件写进摘要和结论的主张句,或紧跟其后。",
+     "fp_impl": "Partial: the scope phrase now runs to its head noun; whether a limit belongs to a secondary analysis needs a reader (the model check confirms)."
     },
     {
      "id": "ST-D10",
@@ -1074,7 +1086,9 @@
      "impl": "claimTrace",
      "scope": "document",
      "problem_zh": "这句主张在结果节里找不到对应的数字或段落(候选,需人工或模型确认)。",
-     "fix_zh": "确认它由哪条结果支撑,并在结果节里写出;找不到就删掉或降级。"
+     "fix_zh": "确认它由哪条结果支撑,并在结果节里写出;找不到就删掉或降级。",
+     "confidence": 0.5,
+     "fp_impl": "Implemented: gap and release sentences are not candidates. Candidate-only detector: confidence 0.5, low severity."
     },
     {
      "id": "ST-D11",
@@ -1086,7 +1100,9 @@
      "impl": "spine",
      "scope": "document",
      "problem_zh": "引言或结论里的这项额外发现没有出现在摘要里,故事出现第二条主线。",
-     "fix_zh": "要么把它写成中心主张的推论并放进摘要,要么降到讨论里。"
+     "fix_zh": "要么把它写成中心主张的推论并放进摘要,要么降到讨论里。",
+     "confidence": 0.5,
+     "fp_impl": "Not implementable in code (whether the abstract summarises a secondary finding in aggregate): low severity, confidence 0.5."
     },
     {
      "id": "ST-D12",
@@ -1098,7 +1114,8 @@
      "impl": "contributionVerbs",
      "scope": "document",
      "problem_zh": "贡献条目只说做了什么(propose、build、release),没有说发现了什么。",
-     "fix_zh": "把每条贡献写成可被检验的发现,并附上证据和章节指向。"
+     "fix_zh": "把每条贡献写成可被检验的发现,并附上证据和章节指向。",
+     "fp_impl": "Implemented: an artifact bullet next to bullets with findings is low; medium only when most bullets are activities."
     },
     {
      "id": "ST-D14",
@@ -1110,7 +1127,8 @@
      "impl": "abstractShape",
      "scope": "document",
      "problem_zh": "摘要的顺序不对:{detail}。",
-     "fix_zh": "按背景、缺口、做法、发现、意义的顺序重排摘要。"
+     "fix_zh": "按背景、缺口、做法、发现、意义的顺序重排摘要。",
+     "fp_impl": "Implemented: the gap is still required without a result. A blog summary box is not an abstract and is skipped (the model checks the gap in the introduction)."
     },
     {
      "id": "ST-D15",
@@ -1133,7 +1151,8 @@
       "match": "\\b(?:has|have)\\s+(?:attracted|received|gained)\\s+(?:increasing|growing|significant|much)\\s+(?:attention|interest)\\b|\\bplays?\\s+an?\\s+(?:important|crucial|key)\\s+role\\b"
      },
      "problem_zh": "开头第一句是套话式的「X 很重要 / 受到关注」。",
-     "fix_zh": "第一句写一个读者都认可、但落在具体子领域里的事实。"
+     "fix_zh": "第一句写一个读者都认可、但落在具体子领域里的事实。",
+     "fp_impl": "None listed."
     },
     {
      "id": "ST-D16",
@@ -1145,7 +1164,21 @@
      "impl": "conclusionClose",
      "scope": "document",
      "problem_zh": "结论{detail}。",
-     "fix_zh": "结论先给缺口的答案和读者该记住的一条结论,再写对具体人群的含义。"
+     "fix_zh": "结论先给缺口的答案和读者该记住的一条结论,再写对具体人群的含义。",
+     "fp_impl": "By construction: a recap followed in the same sentence by the finding passes (claim verbs in the first three sentences). A missing conclusion is reported by ST-D33."
+    },
+    {
+     "id": "ST-D33",
+     "rule_id": "ST-5",
+     "kind": "structural",
+     "spec": "Section roles by title. Paper or report: an abstract (environment), an introduction and a conclusion section must exist. Blog or essay: a closing section (Conclusion, Takeaways, Wrapping Up) must exist; a TL;DR box at the top does not replace it.",
+     "threshold": "Any required part missing.",
+     "false_positives": "A conclusion folded into a section titled otherwise (e.g. the first paragraph of Limitations): the reader decides whether it does the job, but the missing section is still reported.",
+     "impl": "requiredSections",
+     "scope": "document",
+     "problem_zh": "{detail}。缺失不能当作通过:读者找不到回答缺口、点名读者和外推范围的那一节。",
+     "fix_zh": "在文末加一节结论(博客可以叫 Takeaways),用一两段回答开头的问题、说清对谁有用、适用到哪里为止。",
+     "fp_impl": "New: reports missing required parts by genre so absence is not read as a pass."
     },
     {
      "id": "ST-D17",
@@ -1157,7 +1190,8 @@
      "impl": "limitationsReal",
      "scope": "document",
      "problem_zh": "局限部分{detail}。",
-     "fix_zh": "单列局限,逐条写出实验没有证明什么、为什么可能影响中心主张。"
+     "fix_zh": "单列局限,逐条写出实验没有证明什么、为什么可能影响中心主张。",
+     "fp_impl": "Implemented: without a Limitations section, two or more limitation sentences in a discussion or conclusion pass."
     },
     {
      "id": "ST-D18",
@@ -1169,7 +1203,8 @@
      "impl": "promisesTested",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "让每个结果小节对应引言许诺的一项,并用同样的叫法。"
+     "fix_zh": "让每个结果小节对应引言许诺的一项,并用同样的叫法。",
+     "fp_impl": "By construction: only results subsections are tested, so an overview paragraph without a subsection is never flagged."
     },
     {
      "id": "ST-D19",
@@ -1269,7 +1304,8 @@
      "impl": "abstractReuse",
      "scope": "document",
      "problem_zh": "摘要的这句话被原样搬进了引言。",
-     "fix_zh": "引言换个角度展开,不要逐字复用摘要。"
+     "fix_zh": "引言换个角度展开,不要逐字复用摘要。",
+     "fp_impl": "Implemented: the last introduction paragraph may restate the central claim."
     },
     {
      "id": "ST-D32",
@@ -1283,13 +1319,15 @@
       "sections": [
        "intro"
       ],
-      "match": "\\b(?:(?:rapid|remarkable|unprecedented|tremendous|impressive)\\s+(?:progress|advances?|success|growth)|have\\s+(?:revolutionized|transformed)|(?:has|have)\\s+become\\s+(?:increasingly|ubiquitous|indispensable)|increasingly\\s+(?:popular|important|capable))\\b"
+      "match": "\\b(?:(?:rapid|remarkable|unprecedented|tremendous|impressive)\\s+(?:progress|advances?|success|growth)|have\\s+(?:revolutionized|transformed)|(?:has|have)\\s+become\\s+(?:increasingly|ubiquitous|indispensable)|increasingly\\s+(?:popular|important|capable))\\b",
+      "unless_latex": "(?:\\\\cite|\\{\\[\\})[\\s\\S]*\\d|\\d[\\s\\S]*(?:\\\\cite|\\{\\[\\})"
      },
      "problem_zh": "引言开头在讲这个领域有多重要。",
-     "fix_zh": "删掉宏大开场,直接从具体问题写起。"
+     "fix_zh": "删掉宏大开场,直接从具体问题写起。",
+     "fp_impl": "Implemented: a first sentence with a citation and a number (a measured trend) passes."
     }
    ],
-   "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.",
+   "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.\n\nAlways check, and report when found, these two story problems that code cannot see:\n- Claim stronger than its evidence (N3, EX13, ST-4): a sentence in the title, abstract or summary box, contributions, conclusion or an FAQ answer that states more than the results support: a universal (\"no larger model could do better\") where only some variants were tried, a quantity named as a stronger one than was measured (end-to-end latency for a simulated cost), a finding still being run stated as settled, or a mechanism offered as an explanation of other work without a test. Quote the claim, name the result it outruns, and narrow it in fix_zh.\n- Missing premise (ST-8, IN5): a condition the headline result depends on (a sampling temperature or decoding setting, a model subset, a dataset, a cost model) that is stated only in the setup and not next to the claim or in the limitations. Name the condition and where the claim should carry it.\nIf the paper has no conclusion section, report that under ST-5: absence is a finding, not a pass.",
    "rewrite_prompt": "Rewrite the passage to fix STORY-level problems only: make the central claim the same in title, abstract, last intro paragraph and conclusion; order the arc context -> gap -> idea -> evidence -> implication; size every claim to its evidence and carry its scope (domain, datasets, models tested) in the claim sentence; move claims that rest on pending analyses out of the abstract, contributions and conclusion into the evidence paragraph or limitations; fold a secondary finding into the central claim as a consequence, or demote it; end the abstract on the answer and the conclusion on an implication addressed to a named reader.\n\nFidelity is absolute: keep every fact, number, number macro (such as \\MeanGainAll), \\cite key, \\label, \\ref and \\cref target exactly; never write a number that is not in the passage or its macros; add no claim, result, experiment or citation; never strengthen a claim (suggest < indicate < show < demonstrate < prove) and never drop a hedge that marks real uncertainty. You may weaken or narrow a claim, reorder sentences, merge or split sentences, and delete sentences that report activity without a claim.\n\nDo not polish wording, rhythm or paragraph structure beyond what the story fix needs; those belong to other levels. Use the author's terms, one name per concept. Return only the rewritten LaTeX, followed by a line '%% story-changes:' and one comment line per change naming the rule id."
   },
   {
@@ -2248,7 +2286,8 @@
      "impl": "methodSettings",
      "scope": "document",
      "problem_zh": "方法节出现具体设置({detail})。",
-     "fix_zh": "方法里改用角色名或符号,具体模型、次数、预算和阈值移到实验设置。"
+     "fix_zh": "方法里改用角色名或符号,具体模型、次数、预算和阈值移到实验设置。",
+     "fp_impl": "Implemented: running-example paragraphs, model names next to a citation and harness names in compatibility phrases are skipped; mechanism counts are exempt via EXEMPT. Version numbers of libraries are rare and left to the model."
     },
     {
      "id": "FW-D2",
@@ -2260,7 +2299,8 @@
      "impl": "settingsOutsideSetup",
      "scope": "document",
      "problem_zh": "实验设置节以外出现模型分工或具体设置({detail})。",
-     "fix_zh": "把这句移到实验设置节(或其角色表),这里只用角色名指代。"
+     "fix_zh": "把这句移到实验设置节(或其角色表),这里只用角色名指代。",
+     "fp_impl": "Implemented (reworked): a setting needs a configuring verb or phrase; result sentences that only report a named model's value, sentences about cited work, recap blocks, captions and the Limitations section are not settings."
     },
     {
      "id": "FW-D3",
@@ -2272,7 +2312,8 @@
      "impl": "resultsProcedures",
      "scope": "document",
      "problem_zh": "结果小节在写操作过程({detail})。",
-     "fix_zh": "过程移到实验设置或附录;确需交代的偏离写在小节开头一两句。"
+     "fix_zh": "过程移到实验设置或附录;确需交代的偏离写在小节开头一两句。",
+     "fp_impl": "By construction: definitions (we define) and findings (we find) are not in the procedure verb list; appendices are outside the body."
     },
     {
      "id": "FW-D4",
@@ -2284,7 +2325,8 @@
      "impl": "sectionShares",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "按所选论文类型调整篇幅:压缩超出的部分,补足不足的部分。"
+     "fix_zh": "按所选论文类型调整篇幅:压缩超出的部分,补足不足的部分。",
+     "fp_impl": "Implemented: a merged method+results paper passes when method+setup+results is within the combined range. Model technical reports and blogs have no profile here (no ranges are shown)."
     },
     {
      "id": "FW-D5",
@@ -2296,7 +2338,8 @@
      "impl": "mainLength",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "把参考材料移到附录,合并重复内容,使正文长度落在同类论文范围内。"
+     "fix_zh": "把参考材料移到附录,合并重复内容,使正文长度落在同类论文范围内。",
+     "fp_impl": "Implemented: a blog has no length cap; References and figure reading guides are not counted."
     },
     {
      "id": "FW-D6",
@@ -2308,7 +2351,8 @@
      "impl": "sectionOrder",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "按论文类型调整节序。"
+     "fix_zh": "按论文类型调整节序。",
+     "fp_impl": "Implemented: setup as the first subsection of Results is in place; a survey paragraph needs five cited works cited in most sentences. Short Background before the method is by construction (> 8% only)."
     },
     {
      "id": "FW-D7",
@@ -2327,7 +2371,8 @@
       "unless": "\\b(?:find|finds|show|shows|resolve|reach|drop|drops|fall|falls|rise|rises|outperform\\w*|less than|more than)\\b|\\d"
      },
      "problem_zh": "引言里的路线图句只报章节内容,不带发现。",
-     "fix_zh": "删掉路线图,或让每句同时说出该节的发现。"
+     "fix_zh": "删掉路线图,或让每句同时说出该节的发现。",
+     "fp_impl": "By construction: the unless pattern passes roadmaps whose sentences carry findings."
     },
     {
      "id": "FW-D8",
@@ -2339,7 +2384,8 @@
      "impl": "headingGrammar",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "同一级标题用同一种语法;技术报告用名词短语作标题。"
+     "fix_zh": "同一级标题用同一种语法;技术报告用名词短语作标题。",
+     "fp_impl": "Implemented: blogs are exempt; a heading equal to the paper's artifact name keeps its verbs; after a colon the second part is classified; embedded questions (What X Captures) read as noun phrases."
     },
     {
      "id": "FW-D9",
@@ -2351,7 +2397,8 @@
      "impl": "duplicateSubjects",
      "scope": "document",
      "problem_zh": "这一段和「{detail}」在不同章节讨论同一主题(候选)。",
-     "fix_zh": "只在一处展开,另一处缩成一句指向它的话。"
+     "fix_zh": "只在一处展开,另一处缩成一句指向它的话。",
+     "fp_impl": "Implemented: FAQ answers and summary boxes are reported low (confidence 0.5); captions are not paragraphs; appendices are outside the body."
     },
     {
      "id": "FW-D10",
@@ -2363,7 +2410,8 @@
      "impl": "numberHomes",
      "scope": "document",
      "problem_zh": "同一个数字 {detail} 在多个正文章节出现。",
-     "fix_zh": "只在一个章节(通常是第一次出现的结果小节)解释它,其他地方删掉或改成指向。"
+     "fix_zh": "只在一个章节(通常是第一次出现的结果小节)解释它,其他地方删掉或改成指向。",
+     "fp_impl": "Implemented (reworked): a range is one token; the two sentences must share three content words (same quantity); confidence levels, thresholds, pointers back (Section N, \\ref) and recap blocks are excluded."
     },
     {
      "id": "FW-D11",
@@ -2375,7 +2423,8 @@
      "impl": "floatPlacement",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "把图表放在讨论它的那一节、首次引用它的段落之后。"
+     "fix_zh": "把图表放在讨论它的那一节、首次引用它的段落之后。",
+     "fp_impl": "By construction: Figure 1 referenced from the introduction passes; placement is judged in source order."
     },
     {
      "id": "FW-D12",
@@ -2387,7 +2436,8 @@
      "impl": "floatBudget",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "正文只留支撑主张的图表,其余移到附录;每个正文图表都要在正文里被引用。"
+     "fix_zh": "正文只留支撑主张的图表,其余移到附录;每个正文图表都要在正文里被引用。",
+     "fp_impl": "By construction: algorithm boxes are excluded and a float with panels counts once. Also: a text that never cross-references floats (a converted post) is not checked for unreferenced floats, and a blog has no float budget."
     },
     {
      "id": "FW-D13",
@@ -2407,7 +2457,8 @@
      "impl": "discussionExperiments",
      "scope": "document",
      "problem_zh": "讨论节里出现新的实验或结果({detail})。",
-     "fix_zh": "新实验移到结果节或附录,讨论只解释已有结果。"
+     "fix_zh": "新实验移到结果节或附录,讨论只解释已有结果。",
+     "fp_impl": "Partial: a sentence pointing to a results section passes; back-of-envelope estimates need a reader."
     },
     {
      "id": "FW-D15",
@@ -2419,7 +2470,8 @@
      "impl": "sectionLeads",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "每个带小节的章节开头用一到三句说清本节要证明什么。"
+     "fix_zh": "每个带小节的章节开头用一到三句说清本节要证明什么。",
+     "fp_impl": "Implemented: Related Work leads are not length-checked; reading guides are not counted in the lead."
     },
     {
      "id": "FW-D16",
@@ -2431,7 +2483,8 @@
      "impl": "promisedTerms",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "结果小节标题沿用引言许诺的术语,并按同样顺序排列。"
+     "fix_zh": "结果小节标题沿用引言许诺的术语,并按同样顺序排列。",
+     "fp_impl": "Partial: promises longer than four words are skipped; full-sentence promises need the model."
     },
     {
      "id": "FW-D17",
@@ -2443,7 +2496,8 @@
      "impl": "limitationsShare",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "技术报告单列局限节,写出威胁和未证明的部分,而不是复述结果数字。"
+     "fix_zh": "技术报告单列局限节,写出威胁和未证明的部分,而不是复述结果数字。",
+     "fp_impl": "By construction: runs only for the benchmark-report profile."
     },
     {
      "id": "FW-D18",
@@ -2478,7 +2532,8 @@
       }
      ],
      "problem_zh": "结果或讨论按项目经历的时间顺序讲,而不是按论证顺序。",
-     "fix_zh": "按主结果、稳健性、机制、局限的顺序组织;设计理由并入方法。"
+     "fix_zh": "按主结果、稳健性、机制、局限的顺序组织;设计理由并入方法。",
+     "fp_impl": "Partial: needs two matches per section; design rationales that state tested facts need a reader."
     },
     {
      "id": "FW-D20",
@@ -2490,7 +2545,8 @@
      "impl": "contributionList",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "引言末尾用二到四条贡献,每条是主张加证据加章节指向。"
+     "fix_zh": "引言末尾用二到四条贡献,每条是主张加证据加章节指向。",
+     "fp_impl": "By construction: only list-form contributions are checked."
     },
     {
      "id": "FW-D21",
@@ -2502,10 +2558,11 @@
      "impl": "captionTakeaway",
      "scope": "document",
      "problem_zh": "图表标题的第一句没有说出结论:「{detail}」。",
-     "fix_zh": "图题第一句写结论,再说明怎么读图。"
+     "fix_zh": "图题第一句写结论,再说明怎么读图。",
+     "fp_impl": "Implemented: reference tables and method diagrams (overview, pipeline, loop, forking, diagram) are skipped; a bold label passes; a reading guide after the figure counts as caption; finite verbs include third-person -s verbs (fades, matters)."
     }
    ],
-   "diagnose_prompt": "You review the STRUCTURE of an ML paper passage or full LaTeX main text at the framework level only: what each section is for, what belongs where, ordering, proportions, headings, float placement, and whether each subject and number has one home. Do not comment on paragraph construction, sentence flow or word choice; those belong to other levels (paragraph, narration, wording), and the central claim itself belongs to the story level. If a problem crosses levels, report only its structural side and name the other level in problem_zh. First identify the paper type (benchmark/system technical report, model technical report, or conference paper) and the role of each section (abstract, intro, method, setup, results, discussion, limitations, related, conclusion, appendix). Then check, in this order: (1) FW-1 method sections contain no concrete settings (model names, harnesses, run counts, budgets, numeric thresholds, dates) except counts that define the mechanism; (2) FW-2 every setting and role assignment sits in one setup section or its role table, and EX3 experiment-specific deviations open their own subsection; (3) FW-3 results subsections report findings, with at most a one-sentence definition of an analysis-only measure; (4) FW-4 the appendix holds reference material, not results the main claim depends on; FW-10 discussion holds no new experiments; (5) N5, FW-15, FW-16 each subject, design rationale and number is discussed in one place; (6) FW-5, FW-17, IN13, FW-11 section shares and total length against the profile of the paper type (benchmark report: method 24-37%, results 19-34%, limitations 5.5-9.4%, related 5-10%, 23K-31K prose chars; conference award papers: results 25-50%, method+setup+results 52-81%, intro 8-21%); (7) FW-6, IN11, IN10 section order, related-work placement and roadmap paragraphs; (8) FW-7, EX1, FW-9 heading grammar and whether results headings use the terms the introduction promised; EX2, N6, EX16 results order and space versus importance; (9) FW-12 section leads; FW-13, FW-14, IN14, FG1 float placement, float budget, Figure 1 and caption first sentences. Return only a JSON array, no prose and no code fence: [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"...\", \"fix_zh\": \"...\"}]. \"quote\" is an exact span copied from the input (LaTeX included, at most 30 words) that locates the problem; for a whole-section problem quote the heading. \"rule_id\" is one id from the framework rules (FW-1..FW-17, N5, N6, IN10, IN11, IN13, IN14, EX1, EX2, EX3, EX16, EX17, EX20, FG1). \"problem_zh\" is one Chinese sentence saying what is misplaced or mis-sized and where it should be; \"fix_zh\" is one concrete Chinese sentence saying which text moves to which section, which heading changes to what, or which duplicate is cut to a pointer. Report at most 12 findings, most structural first (misplaced settings and duplicated subjects before headings and floats). Never propose new results, numbers or claims. Do not use tools.",
+   "diagnose_prompt": "You review the STRUCTURE of an ML paper passage or full LaTeX main text at the framework level only: what each section is for, what belongs where, ordering, proportions, headings, float placement, and whether each subject and number has one home. Do not comment on paragraph construction, sentence flow or word choice; those belong to other levels (paragraph, narration, wording), and the central claim itself belongs to the story level. If a problem crosses levels, report only its structural side and name the other level in problem_zh. First identify the paper type (benchmark/system technical report, model technical report, or conference paper) and the role of each section (abstract, intro, method, setup, results, discussion, limitations, related, conclusion, appendix). Then check, in this order: (1) FW-1 method sections contain no concrete settings (model names, harnesses, run counts, budgets, numeric thresholds, dates) except counts that define the mechanism; (2) FW-2 every setting and role assignment sits in one setup section or its role table, and EX3 experiment-specific deviations open their own subsection; (3) FW-3 results subsections report findings, with at most a one-sentence definition of an analysis-only measure; (4) FW-4 the appendix holds reference material, not results the main claim depends on; FW-10 discussion holds no new experiments; (5) N5, FW-15, FW-16 each subject, design rationale and number is discussed in one place; (6) FW-5, FW-17, IN13, FW-11 section shares and total length against the profile of the paper type (benchmark report: method 24-37%, results 19-34%, limitations 5.5-9.4%, related 5-10%, 23K-31K prose chars; conference award papers: results 25-50%, method+setup+results 52-81%, intro 8-21%); (7) FW-6, IN11, IN10 section order, related-work placement and roadmap paragraphs; (8) FW-7, EX1, FW-9 heading grammar and whether results headings use the terms the introduction promised; EX2, N6, EX16 results order and space versus importance; (9) FW-12 section leads; FW-13, FW-14, IN14, FG1 float placement, float budget, Figure 1 and caption first sentences. Return only a JSON array, no prose and no code fence: [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"...\", \"fix_zh\": \"...\"}]. \"quote\" is an exact span copied from the input (LaTeX included, at most 30 words) that locates the problem; for a whole-section problem quote the heading. \"rule_id\" is one id from the framework rules (FW-1..FW-17, N5, N6, IN10, IN11, IN13, IN14, EX1, EX2, EX3, EX16, EX17, EX20, FG1). \"problem_zh\" is one Chinese sentence saying what is misplaced or mis-sized and where it should be; \"fix_zh\" is one concrete Chinese sentence saying which text moves to which section, which heading changes to what, or which duplicate is cut to a pointer. Report at most 12 findings, most structural first (misplaced settings and duplicated subjects before headings and floats). Never propose new results, numbers or claims. Do not use tools.\n\nAlso report a missing premise at the structural level (FW-2): a setting that a headline result depends on (sampling temperature, decoding parameters, model subset, cost-model assumptions) that is used in a results section but never stated in the setup, or stated in the setup but contradicted or narrowed later. And report a conclusion that is folded into another section (FW-10, ST-5) or missing.",
    "rewrite_prompt": "Rewrite the given LaTeX passage to fix framework-level problems only: move concrete settings out of method text into the setup (replace them in the method with role names or symbols defined there), move procedures out of results into the setup or a stated deviation at the head of the subsection, cut a repeated subject or number to a one-sentence pointer to its home section, rename headings to the grammar of the paper type (plain noun phrases in technical reports; one grammar per level) and to the terms the introduction promised, move floats next to their first reference, and move reference material to the appendix with a pointer. Do not edit sentences for style, paragraph construction or word choice beyond what a move requires. Keep every fact, number, number macro, \\cite key, \\label and \\ref/\\cref target exactly; a moved sentence keeps its wording, and a sentence cut to a pointer must point to the section that keeps the full statement. Never add results, claims, numbers or citations, and never strengthen a claim. Return only one JSON object, no prose and no code fence: {\"latex\": \"<the rewritten passage>\", \"moved\": [{\"text\": \"<exact sentence or block>\", \"from\": \"<section>\", \"to\": \"<section or appendix>\", \"rule_id\": \"...\"}], \"why_zh\": \"<two to four Chinese sentences naming each change and its rule id>\"}. If a fix needs text outside the passage (for example the setup section), list the sentence in \"moved\" with its destination and leave a pointer in the passage. Do not use tools.",
    "section_profiles": {
     "method": "Main text = from \\begin{abstract} to the first of \\appendix, \\bibliography, \\end{document}, with \\input files inlined and comments removed. Removed before counting: float environments (figure, table, algorithm, wrapfigure, wraptable, lstlisting, tabular, tcolorbox and starred forms), display math (equation, align, gather, multline, \\[..\\], $$..$$), and the arguments of \\cite, \\ref, \\cref, \\label, \\footnote, \\caption, \\url, \\includegraphics. Inline math counts as one character; formatting commands are unwrapped; remaining control words are dropped; whitespace is collapsed. Shares are of the sum over top-level sections after dropping author lists, contributions, acknowledgements and impact/ethics statements. Sections were mapped to roles by hand where titles are artifact names (e.g. \"Terminal-Bench\" = method). Measured from the arXiv LaTeX sources on 2026-12-02.",
@@ -3619,10 +3676,12 @@
       "skip": [
        "abstract"
       ],
-      "match": "^\\s*(?:\\\\[Cc]ref\\{(?:tab|fig|app|sec|alg)[^}]*\\}|(?:Table|Figure|Fig\\.|Section|Appendix)~?\\\\?(?:ref)?\\{?[\\w:.-]*\\}?)\\s+(?:gives|shows|lists|reports|presents|summari[sz]es|describes|follows|breaks\\s+down|plots|compares|depicts|illustrates|details|sets\\s+out|prices|splits)\\b"
+      "match": "^\\s*(?:\\\\[Cc]ref\\{(?:tab|fig|app|sec|alg)[^}]*\\}|(?:Table|Figure|Fig\\.|Section|Appendix)~?\\\\?(?:ref)?\\{?[\\w:.-]*\\}?)\\s+(?:gives|shows|lists|reports|presents|summari[sz]es|describes|follows|breaks\\s+down|plots|compares|depicts|illustrates|details|sets\\s+out|prices|splits)\\b",
+      "low_if": "\\bthat\\b[^.]*\\b(?:falls?|rises?|drops?|grows?|exceeds?|outperforms?|stays?|holds?|lowers?|raises?|beats?|trails?|matches?)\\b"
      },
      "problem_zh": "段落以指向图表的句子开头(「图 X 展示……」),没有先给论点。",
-     "fix_zh": "第一句写这段的发现,图表放在句末括号里。"
+     "fix_zh": "第一句写这段的发现,图表放在句末括号里。",
+     "fp_impl": "Implemented: low severity when the sentence goes on with 'that' + a finding verb."
     },
     {
      "id": "PGD-announce-opener",
@@ -3633,10 +3692,12 @@
      "false_positives": "Intro roadmap paragraph is owned by narration/framework (signposting); report once there, not here. 'In this report we introduce X' thesis sentences are deliberately not matched.",
      "run": {
       "unit": "first",
-      "match": "^\\s*(?:(?:this|the\\s+following|in\\s+this)\\s+(?:section|subsection|paragraph|part)\\b|(?:here|next|below|now),?\\s+we\\s+(?:describe|present|detail|report|give|discuss|turn)\\b|we\\s+(?:first\\s+|now\\s+|next\\s+)?(?:describe|present|detail|discuss|turn\\s+to)\\b|the\\s+remainder\\s+of\\s+this\\b)"
+      "match": "^\\s*(?:(?:this|the\\s+following|in\\s+this)\\s+(?:section|subsection|paragraph|part)\\b|(?:here|next|below|now),?\\s+we\\s+(?:describe|present|detail|report|give|discuss|turn)\\b|we\\s+(?:first\\s+|now\\s+|next\\s+)?(?:describe|present|detail|discuss|turn\\s+to)\\b|the\\s+remainder\\s+of\\s+this\\b)",
+      "unless": "\\b(?:remainder|rest)\\s+of\\s+(?:this|the)\\b|\\b(?:organi[sz]ed|structured)\\s+as\\s+follows\\b"
      },
      "problem_zh": "段落以预告句开头,只说接下来要讲什么。",
-     "fix_zh": "删掉预告,直接写这段的论点。"
+     "fix_zh": "删掉预告,直接写这段的论点。",
+     "fp_impl": "Implemented: the introduction roadmap is left to IN10."
     },
     {
      "id": "PGD-procedure-opener",
@@ -3648,7 +3709,8 @@
      "impl": "procedureOpener",
      "scope": "paragraph",
      "problem_zh": "结果段以操作过程开头,前两句都没有发现。",
-     "fix_zh": "第一句写发现,过程压成一个从句或移到实验设置。"
+     "fix_zh": "第一句写发现,过程压成一个从句或移到实验设置。",
+     "fp_impl": "By construction: passes when the second sentence carries a finding."
     },
     {
      "id": "PGD-subsection-opener",
@@ -3660,7 +3722,8 @@
      "impl": "subsectionOpener",
      "scope": "document",
      "problem_zh": "结果小节第一句是{detail},没有先说这节回答什么问题。",
-     "fix_zh": "小节第一句写它回答的问题以及答案对中心主张的意义。"
+     "fix_zh": "小节第一句写它回答的问题以及答案对中心主张的意义。",
+     "fp_impl": "Implemented: reference subsections (cost, roster, composition) are low."
     },
     {
      "id": "PGD-multi-finding",
@@ -3672,7 +3735,8 @@
      "impl": "multiFinding",
      "scope": "paragraph",
      "problem_zh": "一个结果段里塞了多项发现({detail})。",
-     "fix_zh": "一段只写一项发现,另一项需要证据的发现另起一段。"
+     "fix_zh": "一段只写一项发现,另一项需要证据的发现另起一段。",
+     "fp_impl": "Implemented: robustness sentences (in every / across all / holds for) do not count as another finding."
     },
     {
      "id": "PGD-multi-job",
@@ -3692,7 +3756,8 @@
      "impl": "repeatHeadline",
      "scope": "document",
      "problem_zh": "同一节里两段在开头重复同一个数字或论点({detail})。",
-     "fix_zh": "合并成一段,或让后一段只引用前一段的结论。"
+     "fix_zh": "合并成一段,或让后一段只引用前一段的结论。",
+     "fp_impl": "Implemented: the section-final paragraph may restate; the two openings must also share content (Jaccard >= 0.2); short decimals 0.0x do not count."
     },
     {
      "id": "PGD-order",
@@ -3717,10 +3782,11 @@
        "conclusion"
       ],
       "match": "\\b(?:still\\s+(?:running|untested|ongoing|pending|under\\s+way)|(?:has|have)\\s+not\\s+(?:yet\\s+)?(?:run|been\\s+run|tested|reported|trained|applied|evaluated)|do(?:es)?\\s+not\\s+(?:yet\\s+)?(?:show|establish|tell\\s+us|prove)|cannot\\s+(?:yet\\s+)?say|remains?\\s+(?:untested|unknown|open)|is\\s+(?:only\\s+)?a\\s+correlation|leave\\s+(?:this|it)\\s+(?:to|for)\\s+future\\s+work)\\b",
-      "unless": "\\bso\\s+we\\b|\\btherefore\\b|\\bwe\\s+(?:claim|conclude)\\s+only\\b"
+      "unless": "\\bso\\s+we\\b|\\btherefore\\b|\\bwe\\s+(?:claim|conclude)\\s+only\\b|,\\s*so\\b|;\\s*(?:so|hence|thus)\\b"
      },
      "problem_zh": "段落以局限或保留意见收尾,结论没有落地。",
-     "fix_zh": "把保留意见放在证据之后、结论之前,最后一句写这段的意义。"
+     "fix_zh": "把保留意见放在证据之后、结论之前,最后一句写这段的意义。",
+     "fp_impl": "Implemented: the Limitations section is outside the scan; a caveat that lands in a later clause (', so', '; hence') passes."
     },
     {
      "id": "PGD-example-paragraph",
@@ -3732,7 +3798,8 @@
      "impl": "exampleParagraph",
      "scope": "paragraph",
      "problem_zh": "例子段没有说明为什么选这个例子。",
-     "fix_zh": "在前两句说明例子是怎么选的(随机、典型、最坏情况),最后一句回到一般结论。"
+     "fix_zh": "在前两句说明例子是怎么选的(随机、典型、最坏情况),最后一句回到一般结论。",
+     "fp_impl": "Implemented: an example whose selection was explained earlier in the section passes."
     },
     {
      "id": "PGD-fig-walkthrough",
@@ -3743,10 +3810,13 @@
      "false_positives": "Pointing at an element to locate a claim ('the gap closes after step 20 (Figure 4, right)') is EX6 and passes.",
      "run": {
       "unit": "sentence",
-      "match": "\\b(?:each|every)\\s+(?:row|column|panel|line|bar|point|dot|marker)\\s+(?:is|shows|represents|corresponds|marks|gives|denotes)\\b|\\bthe\\s+(?:x|y)-axis\\b|\\b(?:left|right|top|bottom|middle)\\s+panel\\s+(?:shows|plots|gives)\\b|\\b(?:the\\s+)?(?:red|blue|grey|gray|green|orange|dashed|solid|dotted)\\s+(?:bar|line|mark|curve|region)\\s+(?:marks|shows|denotes|is)\\b|\\((?:grey|gray|blue|red|green|orange|dashed|solid|dotted)\\)"
+      "match": "\\b(?:each|every)\\s+(?:row|column|panel|line|bar|point|dot|marker)\\s+(?:is|shows|represents|corresponds|marks|gives|denotes)\\b|\\bthe\\s+(?:x|y)-axis\\b|\\b(?:left|right|top|bottom|middle)\\s+panel\\s+(?:shows|plots|gives)\\b|\\b(?:the\\s+)?(?:red|blue|grey|gray|green|orange|dashed|solid|dotted)\\s+(?:bar|line|mark|curve|region)\\s+(?:marks|shows|denotes|is)\\b|\\((?:grey|gray|blue|red|green|orange|dashed|solid|dotted)\\)",
+      "unless": "\\([^()]*\\b(?:Figure|Fig\\.|panel|Table)\\b[^()]*\\)",
+      "skip_recap": true
      },
      "problem_zh": "正文在讲怎么读图(行、列、颜色、坐标轴)。",
-     "fix_zh": "读图说明移到图题,正文只写图说明了什么。"
+     "fix_zh": "读图说明移到图题,正文只写图说明了什么。",
+     "fp_impl": "Implemented: an element pointed to in parentheses (Figure 4, right) passes; figure reading guides are captions, not paragraphs; recap blocks are skipped."
     },
     {
      "id": "PGD-inventory",
@@ -3758,7 +3828,8 @@
      "impl": "inventory",
      "scope": "paragraph",
      "problem_zh": "这段在罗列清单({detail}),是一张写成段落的表。",
-     "fix_zh": "把清单移到表格,段落只写规律和例外。"
+     "fix_zh": "把清单移到表格,段落只写规律和例外。",
+     "fp_impl": "Implemented: distinct values only, citations / labels / math excluded, and an inventory must also list four or more comma-separated items; recap blocks are low. Paragraphs inside tables are not paragraphs."
     },
     {
      "id": "PGD-generic-landing",
@@ -3779,10 +3850,14 @@
       "unit": "last",
       "on": "latex",
       "flags": "",
-      "match": "^\\s*(?:\\\\[Cc]ref\\{[^}]*\\}|(?:Table|Figure|Appendix|Section)~?\\\\?(?:ref)?\\{?[\\w:.-]*\\}?)[^.]{0,160}\\b(?:gives?|lists?|shows?|reports?|details?|states?|describes?|contains?)\\b|\\b(?:is|are)\\s+(?:given|listed|detailed|reported|described|provided)?\\s*in\\s+\\\\[Cc]ref\\{(?:app|tab|fig)[^}]*\\}\\.?\\s*$"
+      "match": "^\\s*(?:\\\\[Cc]ref\\{[^}]*\\}|(?:Table|Figure|Appendix|Section)~?\\\\?(?:ref)?\\{?[\\w:.-]*\\}?)[^.]{0,160}\\b(?:gives?|lists?|shows?|reports?|details?|states?|describes?|contains?)\\b|\\b(?:is|are)\\s+(?:given|listed|detailed|reported|described|provided)?\\s*in\\s+\\\\[Cc]ref\\{(?:app|tab|fig)[^}]*\\}\\.?\\s*$",
+      "skip": [
+       "setup"
+      ]
      },
      "problem_zh": "段落以「详见表 X / 附录 Y」收尾,最后一句不是论点。",
-     "fix_zh": "指向放进前文括号,最后一句写这段的结论。"
+     "fix_zh": "指向放进前文括号,最后一句写这段的结论。",
+     "fp_impl": "Implemented (slightly broader): setup paragraphs are skipped, not only the first per setup subsection."
     },
     {
      "id": "PGD-length",
@@ -3794,7 +3869,8 @@
      "impl": "paraLength",
      "scope": "paragraph",
      "problem_zh": "段落长度不合适({detail})。",
-     "fix_zh": "一段 60 到 180 词、三到八句:太短就并入相邻段,太长就按论点拆开。"
+     "fix_zh": "一段 60 到 180 词、三到八句:太短就并入相邻段,太长就按论点拆开。",
+     "fp_impl": "Implemented: abstract, lists, recap blocks, run-in items, two-sentence leads after a heading, section-closing paragraphs and data-availability lines are exempt; display math joins its paragraph."
     },
     {
      "id": "PGD-orphan",
@@ -3806,7 +3882,8 @@
      "impl": "orphan",
      "scope": "paragraph",
      "problem_zh": "单句成段。",
-     "fix_zh": "删掉(若只是预告)或并入相邻段落。"
+     "fix_zh": "删掉(若只是预告)或并入相邻段落。",
+     "fp_impl": "Implemented: run-in definitions, data-availability lines and sentences introducing an equation, a list or run-in paragraphs are exempt; a one-sentence lead after a heading is low."
     },
     {
      "id": "PGD-list-argument",
@@ -3818,7 +3895,8 @@
      "impl": "listArgument",
      "scope": "paragraph",
      "problem_zh": "{detail}",
-     "fix_zh": "推理写成段落,列表只放简短的并列项。"
+     "fix_zh": "推理写成段落,列表只放简短的并列项。",
+     "fp_impl": "Implemented: bullets with a section pointer pass; summary-box items need five sentences (or three with a causal connective)."
     },
     {
      "id": "PGD-runin",
@@ -3830,7 +3908,8 @@
      "impl": "runin",
      "scope": "paragraph",
      "problem_zh": "{detail}",
-     "fix_zh": "方法和设置的段首标题用名词点名,结果和讨论的段首标题写出发现,且不和首句重复。"
+     "fix_zh": "方法和设置的段首标题用名词点名,结果和讨论的段首标题写出发现,且不和首句重复。",
+     "fp_impl": "By construction: method/setup heads only get the overlap check. Also: blogs and FAQ questions are exempt from the noun-head check."
     },
     {
      "id": "PGD-connective-opener",
@@ -3842,10 +3921,11 @@
      "run": {
       "unit": "first",
       "flags": "",
-      "match": "^\\s*(?:Furthermore|Moreover|Additionally|In\\s+addition|Besides|Also|Further|Next|Then|Lastly|Similarly|Likewise|At\\s+the\\s+same\\s+time|On\\s+the\\s+other\\s+hand|Beyond\\s+this|Apart\\s+from\\s+this)\\b"
+      "match": "^\\s*(?:Furthermore|Moreover|Additionally|In\\s+addition|Besides|Also|Further(?=,)|Next(?=,)|Then(?=,)|Lastly|Similarly|Likewise|At\\s+the\\s+same\\s+time|On\\s+the\\s+other\\s+hand|Beyond\\s+this|Apart\\s+from\\s+this)\\b"
      },
      "problem_zh": "段落以装饰性连接词开头,没有靠内容承接上一段。",
-     "fix_zh": "用上一段的最后一个概念或这一段回答的问题来承接。"
+     "fix_zh": "用上一段的最后一个概念或这一段回答的问题来承接。",
+     "fp_impl": "Implemented: 'Further', 'Next' and 'Then' count only as 'Further,' etc. (Further down is not a connective). The enumerated-sequence exemption for First/Finally needs a reader."
     },
     {
      "id": "PGD-bridge-gap",
@@ -3857,7 +3937,9 @@
      "impl": "bridgeGap",
      "scope": "paragraph",
      "problem_zh": "这一段和上一段之间没有承接(没有共同词,也没有指代或逻辑连接)。",
-     "fix_zh": "让首句接住上一段末句的概念,或点明这段回答的新问题。"
+     "fix_zh": "让首句接住上一段末句的概念,或点明这段回答的新问题。",
+     "confidence": 0.3,
+     "fp_impl": "Implemented (reworked): a paragraph after a heading, run-in head, float, display math or recap block is exempt; math symbols count as shared content; anaphors anywhere in the first sentence link; at most one per section; confidence 0.3 (a review flag)."
     },
     {
      "id": "PGD-swap",
@@ -3893,10 +3975,11 @@
      "impl": "relatedContrast",
      "scope": "paragraph",
      "problem_zh": "相关工作段的最后两句没有说明本文与之有何不同。",
-     "fix_zh": "段末用一句写出本文和这组工作的区别。"
+     "fix_zh": "段末用一句写出本文和这组工作的区别。",
+     "fp_impl": "Implemented: a positioning paragraph passes when the next paragraph's close carries the contrast."
     }
    ],
-   "diagnose_prompt": "You diagnose ONE level of an ML paper's prose: the paragraph. You receive a LaTeX passage (one or more paragraphs, split at blank lines) and, when available, the paper's central claim and the section each paragraph belongs to. Judge only paragraph-level structure:\n- First sentence (PA1, PG-1, EX4): is it the paragraph's claim? Fail pointer openers (\"Table 2 lists ...\"), section announcements, bare procedures, and subsection openers that do not state the question and its bearing on the central claim.\n- Unity (EX5, PG-2, PG-15): one finding per results paragraph; one job per paragraph (motivate, define, mechanism, settings, finding, interpret, prior work, limit); the same point or headline number not split across paragraphs.\n- Body (PG-4, EX6, PG-5, EX15, PG-16, PG-12): order claim -> evidence -> qualification -> implication; evidence points to a specific panel, row or column in parentheses; caveats sit before the landing, not at the end; example paragraphs say why this example and what it shows; figure-reading instructions belong in captions; inventories of models, versions, budgets or per-model numbers belong in tables.\n- Last sentence (IN7, PG-3): states the specific payoff; never ends on a pointer, an appendix forward, an incidental detail or a generic closer.\n- Shape (PG-6, PG-7, PG-10, PG-11): about 60-180 words and 3-8 sentences; no orphan one-sentence paragraphs; lists only for short parallel items; run-in heads name a component (method, setup) or state the finding (results, discussion) and are not repeated by the next sentence.\n- Between paragraphs (PG-8, PG-9): each paragraph picks up the previous one's last idea or open question, not a \"Moreover/In addition/At the same time\" opener; adjacent paragraphs cannot be swapped without loss.\n- Role templates (PG-13, PG-14): limitation paragraphs give limit, affected claim, mitigation or resolving step; related-work paragraphs end on how this work differs.\nDo not report sentence-level flow, AI narrative skeletons, word choice, hedges or number formatting; those belong to the narration and wording levels. Do not report section placement problems except as a one-line note in fix_zh. Do not invent problems: if a paragraph passes, say nothing about it. Exempt Experimental Setup paragraphs from IN7 (they have no payoff to state) and the Limitations section from PG-5.\nReturn only a JSON array, no prose, no code fence. Each element: {\"quote\": \"<exact span from the passage, at most 25 words, ideally the offending first or last sentence>\", \"rule_id\": \"<one id from PA1, PG-1..PG-16, EX4, EX5, EX6, EX15, IN7>\", \"problem_zh\": \"<one or two Chinese sentences: what is wrong at paragraph level>\", \"fix_zh\": \"<one or two Chinese sentences: the concrete restructuring, e.g. which sentence to move first, where to split, what to merge, what the landing should say, using only facts already in the passage>\"}. Order findings by severity (high first), at most 12. Return [] if the passage passes.",
+   "diagnose_prompt": "You diagnose ONE level of an ML paper's prose: the paragraph. You receive a LaTeX passage (one or more paragraphs, split at blank lines) and, when available, the paper's central claim and the section each paragraph belongs to. Judge only paragraph-level structure:\n- First sentence (PA1, PG-1, EX4): is it the paragraph's claim? Fail pointer openers (\"Table 2 lists ...\"), section announcements, bare procedures, and subsection openers that do not state the question and its bearing on the central claim.\n- Unity (EX5, PG-2, PG-15): one finding per results paragraph; one job per paragraph (motivate, define, mechanism, settings, finding, interpret, prior work, limit); the same point or headline number not split across paragraphs.\n- Body (PG-4, EX6, PG-5, EX15, PG-16, PG-12): order claim -> evidence -> qualification -> implication; evidence points to a specific panel, row or column in parentheses; caveats sit before the landing, not at the end; example paragraphs say why this example and what it shows; figure-reading instructions belong in captions; inventories of models, versions, budgets or per-model numbers belong in tables.\n- Last sentence (IN7, PG-3): states the specific payoff; never ends on a pointer, an appendix forward, an incidental detail or a generic closer.\n- Shape (PG-6, PG-7, PG-10, PG-11): about 60-180 words and 3-8 sentences; no orphan one-sentence paragraphs; lists only for short parallel items; run-in heads name a component (method, setup) or state the finding (results, discussion) and are not repeated by the next sentence.\n- Between paragraphs (PG-8, PG-9): each paragraph picks up the previous one's last idea or open question, not a \"Moreover/In addition/At the same time\" opener; adjacent paragraphs cannot be swapped without loss.\n- Role templates (PG-13, PG-14): limitation paragraphs give limit, affected claim, mitigation or resolving step; related-work paragraphs end on how this work differs.\nDo not report sentence-level flow, AI narrative skeletons, word choice, hedges or number formatting; those belong to the narration and wording levels. Do not report section placement problems except as a one-line note in fix_zh. Do not invent problems: if a paragraph passes, say nothing about it. Exempt Experimental Setup paragraphs from IN7 (they have no payoff to state) and the Limitations section from PG-5.\nReturn only a JSON array, no prose, no code fence. Each element: {\"quote\": \"<exact span from the passage, at most 25 words, ideally the offending first or last sentence>\", \"rule_id\": \"<one id from PA1, PG-1..PG-16, EX4, EX5, EX6, EX15, IN7>\", \"problem_zh\": \"<one or two Chinese sentences: what is wrong at paragraph level>\", \"fix_zh\": \"<one or two Chinese sentences: the concrete restructuring, e.g. which sentence to move first, where to split, what to merge, what the landing should say, using only facts already in the passage>\"}. Order findings by severity (high first), at most 12. Return [] if the passage passes.\n\nInside each paragraph also check the evidence step: a claim sentence that is stronger than the evidence the paragraph gives (a universal from a few cases, an unmeasured quantity, a running analysis presented as a result), and a premise the paragraph's claim depends on that the paragraph never states. Report them under PG-4 (order claim -> evidence -> qualification) with the exact claim quoted.",
    "rewrite_prompt": "You restructure ONE level of an ML paper's LaTeX: paragraphs. Fix only paragraph-level problems (first sentence, unity, internal order, last sentence, length, transitions between paragraphs) as defined by rules PA1, PG-1..PG-16, EX4, EX5, EX6, EX15 and IN7. Allowed operations: move a sentence to the front or end of its paragraph; turn a pointer opener into a claim with the pointer in parentheses; split a paragraph that carries two findings or two jobs; merge an orphan or repeated paragraph into its neighbour and delete the repetition; reorder paragraphs inside the passage so each follows from the previous one; replace a paragraph-initial additive connective with a phrase that picks up the previous paragraph's last idea; write a landing sentence that states the implication using only facts and claims already present in the passage or the supplied central claim.\nFidelity overrides structure. Keep every fact, number, number macro (such as \\MeanGainAll), \\cite key, \\label, \\ref/\\cref target, \\paragraph head, figure/table/equation environment and comment line exactly as written; every one that appears in the input appears in the output the same number of times, except a repeated headline number deleted under PG-15, which you must list. Never add a result, number, citation or claim; never strengthen a claim or drop a hedge. Do not move content to tables, captions or appendices yourself: when PG-12 or PG-16 calls for that, leave the content in place and list it. Do not rewrite sentences internally beyond what a move needs (a connective, a pronoun replaced by its noun, a pointer moved into parentheses); sentence flow and word choice belong to the narration and wording levels. Keep sentence case, British or American spelling as found, and blank lines between paragraphs.\nReturn only one JSON object, no prose and no code fence: {\"latex\": \"<the full replacement passage>\", \"changes_zh\": [{\"rule_id\": \"...\", \"what\": \"<one Chinese sentence describing the move>\"}], \"left_for_other_levels_zh\": [\"<content that should move to a table, caption, appendix or another section, or sentence-level issues you saw but did not touch>\"]}."
   },
   {
@@ -4863,7 +4946,8 @@
      "impl": "methodInstances",
      "scope": "paragraph",
      "problem_zh": "方法里写的是部署细节({detail}),不是机制。",
-     "fix_zh": "方法句写角色、规则和判据;哪个模型、什么框架、多少预算移到实验设置。"
+     "fix_zh": "方法句写角色、规则和判据;哪个模型、什么框架、多少预算移到实验设置。",
+     "fp_impl": "Implemented: sentences with a citation (comparisons with prior systems) and the paper's own artifact are skipped; captions are not paragraphs."
     },
     {
      "id": "NR-2.D1",
@@ -4875,7 +4959,9 @@
      "impl": "instanceShare",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "实验设置绑定角色后,后文用角色名指代,只在排名或模型特有的失败里点名具体模型。"
+     "fix_zh": "实验设置绑定角色后,后文用角色名指代,只在排名或模型特有的失败里点名具体模型。",
+     "confidence": 0.5,
+     "fp_impl": "Implemented: leaderboard, per-model, failure, cutoff, family and comparison subsections are exempt; it only nominates a section for NR-2.D2, so findings are low (confidence 0.5)."
     },
     {
      "id": "NR-2.D2",
@@ -4895,7 +4981,8 @@
      "impl": "setupDensity",
      "scope": "paragraph",
      "problem_zh": "一句里堆了太多设置({detail})。",
-     "fix_zh": "一句只绑定一个角色或一项资源,其余放进表格。"
+     "fix_zh": "一句只绑定一个角色或一项资源,其余放进表格。",
+     "fp_impl": "By construction: a table reference passes the five-names check; citation keys are stripped; a version string counts once."
     },
     {
      "id": "NR-4.D1",
@@ -4907,7 +4994,8 @@
      "impl": "resultsProcedure",
      "scope": "paragraph",
      "problem_zh": "结果段里的句子在讲操作过程,主语是「我们 / 流水线」。",
-     "fix_zh": "让测得的量或一组智能体作主语,动词报告发生了什么。"
+     "fix_zh": "让测得的量或一组智能体作主语,动词报告发生了什么。",
+     "fp_impl": "Implemented: one procedural reminder per subsection passes."
     },
     {
      "id": "NR-5.D1",
@@ -4919,10 +5007,12 @@
      "run": {
       "unit": "sentence",
       "skip_title": "usage|release|availability|reproduc",
-      "match": "\\b(?:out of the box|seamless(?:ly)?|plug-and-play|easy to use|with a single command|simply run|just run|users? can|you can|you should)\\b"
+      "match": "\\b(?:out of the box|seamless(?:ly)?|plug-and-play|easy to use|with a single command|simply run|just run|users? can|you can|you should)\\b",
+      "unless": "\\bat\\s+scale\\b[^.]*\\d"
      },
      "problem_zh": "这是产品说明的口吻,不是研究报告。",
-     "fix_zh": "改成陈述做了什么、发现了什么。"
+     "fix_zh": "改成陈述做了什么、发现了什么。",
+     "fp_impl": "Implemented: quoted names are skipped (quotation exemption); usage sections by title; 'at scale' with a number passes."
     },
     {
      "id": "NR-5.D2",
@@ -4940,10 +5030,14 @@
       "group": "section",
       "min": 2,
       "match": "\\b(?:must|shall|should)\\b",
-      "unless": "only if|if and only if|we consider|is admitted|criterion|criteria|requires? that|defined|\""
+      "unless": "only if|if and only if|we consider|is admitted|criterion|criteria|requires? that|defined|\"",
+      "skip": [
+       "limitations"
+      ]
      },
      "problem_zh": "方法或结果节里多次出现 must/shall/should,读起来像规范文档。",
-     "fix_zh": "除判据定义外,改成陈述句:系统做什么、结果是什么。"
+     "fix_zh": "除判据定义外,改成陈述句:系统做什么、结果是什么。",
+     "fp_impl": "Implemented: criteria (unless), quoted prompt text (quotation exemption) and the Limitations section are skipped."
     },
     {
      "id": "NR-6.D1",
@@ -4955,7 +5049,8 @@
      "impl": "exampleFirst",
      "scope": "paragraph",
      "problem_zh": "段落先给实例,没有先给一般性的陈述。",
-     "fix_zh": "第一句先说这类现象是什么、为什么发生,再给一个实例。"
+     "fix_zh": "第一句先说这类现象是什么、为什么发生,再给一个实例。",
+     "fp_impl": "By construction: example blocks with an Example run-in head are skipped; captions are not paragraphs."
     },
     {
      "id": "NR-7.D1",
@@ -4967,7 +5062,8 @@
      "impl": "altitudeMix",
      "scope": "paragraph",
      "problem_zh": "一段里机制句和实现细节句混在一起({detail})。",
-     "fix_zh": "一段只停在一个抽象层:机制归方法,实现细节归设置或附录。"
+     "fix_zh": "一段只停在一个抽象层:机制归方法,实现细节归设置或附录。",
+     "fp_impl": "By construction: setup paragraphs are not scanned. Also: worked examples are skipped."
     },
     {
      "id": "PA2.D1",
@@ -4980,14 +5076,13 @@
     {
      "id": "PA2.D2",
      "rule_id": "PA2",
-     "kind": "metric",
+     "kind": "model",
      "spec": "topic_link_rate = fraction of sentences (excluding paragraph-first) whose first five tokens share a content lemma or a pronoun/demonstrative referent with the previous sentence.",
      "threshold": "topic_link_rate < 0.3 in a paragraph of >= 4 sentences flags for PA2.D1.",
      "false_positives": "Lists of parallel findings (PA8), which link by structure rather than by repeated words.",
-     "impl": "topicLink",
-     "scope": "paragraph",
      "problem_zh": "句与句之间很少承接(句首几乎不接住前一句的信息,{detail})。",
-     "fix_zh": "句首放读者已知的信息,句尾放新信息。"
+     "fix_zh": "句首放读者已知的信息,句尾放新信息。",
+     "fp_impl": "Moved to model-confirmed: on real text the code prefilter (topic-link rate) had about zero precision because linking by pronouns, names and parallel structure is invisible to it; PA2.D1 (model) judges known-new order."
     },
     {
      "id": "PA3.D1",
@@ -5008,7 +5103,8 @@
      "impl": "sentenceJoins",
      "scope": "paragraph",
      "problem_zh": "这句话太长或串了太多从句({detail})。",
-     "fix_zh": "一句一个意思,拆成两到三句。"
+     "fix_zh": "一句一个意思,拆成两到三句。",
+     "fp_impl": "Implemented: a range is one word; sentences that enumerate five or more names, and semicolons between verbless list items, are lists, not clause chains."
     },
     {
      "id": "PA4.D1",
@@ -5022,10 +5118,12 @@
       "deai": [
        "restatement-marker"
       ],
-      "match": "\\b(?:as (?:mentioned|noted|discussed|stated) (?:above|earlier|before|previously)|given above)\\b"
+      "match": "\\b(?:as (?:mentioned|noted|discussed|stated) (?:above|earlier|before|previously)|given above)\\b",
+      "unless_latex": "\\b(?:Section|Sec\\.|Appendix)\\b|\\\\[cC]?ref\\{"
      },
      "problem_zh": "这句在复述前文。",
-     "fix_zh": "删掉复述,需要时用一个交叉引用代替。"
+     "fix_zh": "删掉复述,需要时用一个交叉引用代替。",
+     "fp_impl": "Implemented: 'As noted in Section N' with a pointer passes."
     },
     {
      "id": "PA4.D2",
@@ -5037,7 +5135,8 @@
      "impl": "restate",
      "scope": "paragraph",
      "problem_zh": "这句和上一句说的几乎是同一件事(实词重合 {detail})。",
-     "fix_zh": "删掉重复的一句,或让它补充新信息。"
+     "fix_zh": "删掉重复的一句,或让它补充新信息。",
+     "fp_impl": "Implemented: parallel sentences whose numbers differ (the varying slot carries a new value) pass."
     },
     {
      "id": "PA8.D1",
@@ -5059,10 +5158,12 @@
       "deai": [
        "false-agency"
       ],
-      "match": "\\b(?:results?|data|findings|evidence|numbers)\\s+(?:on\\s+[\\w-]+\\s+)?(?:show|reveal|tell)s?\\s+(?:us\\s+)?(?:how|why|what)\\b|\\b(?:the\\s+)?(?:model|agent|pipeline|algorithm|method|framework|loop|benchmark)\\s+(?:wants|tries to|aims to|seeks to|believes|knows|decides to)\\b"
+      "match": "\\b(?:results?|data|findings|evidence|numbers)\\s+(?:on\\s+[\\w-]+\\s+)?(?:show|reveal|tell)s?\\s+(?:us\\s+)?(?:how|why|what)\\b|\\b(?:the\\s+)?(?:model|agent|pipeline|algorithm|method|framework|loop|benchmark)\\s+(?:wants|tries to|aims to|seeks to|believes|knows|decides to)\\b",
+      "unless": "\\bagent\\s+decides\\s+to\\s+(?:stop|submit|exit|finish|give\\s+up)\\b"
      },
      "problem_zh": "把数据、结果或算法写成了有意图的行动者。",
-     "fix_zh": "写明是谁做了什么:我们发现、智能体重试、评审拒绝。"
+     "fix_zh": "写明是谁做了什么:我们发现、智能体重试、评审拒绝。",
+     "fp_impl": "Implemented: an agent deciding to stop or submit (an action in a trajectory) passes."
     },
     {
      "id": "PA13.D1",
@@ -5074,7 +5175,8 @@
      "impl": "sameOpeners",
      "scope": "paragraph",
      "problem_zh": "连续三句以上用同一个词开头(「{detail}」)。",
-     "fix_zh": "把话题放到句首,变换开头。"
+     "fix_zh": "把话题放到句首,变换开头。",
+     "fp_impl": "By construction: lists are skipped. Also: an article is not the opening word (The judge / The panel open differently)."
     },
     {
      "id": "EX7.D1",
@@ -5086,7 +5188,8 @@
      "impl": "numberDensity",
      "scope": "paragraph",
      "problem_zh": "数字太密({detail}),正文在复述表格。",
-     "fix_zh": "正文只写方向和一两个关键数字,其余留在表里。"
+     "fix_zh": "正文只写方向和一两个关键数字,其余留在表里。",
+     "fp_impl": "Implemented (reworked): only result numbers count (citations, labels, setup counts and formula content excluded); runs only in results, discussion, abstract and introduction, not on recap blocks or captions; a pattern-plus-exception sentence is not counted."
     },
     {
      "id": "NR-8.D1",
@@ -5098,7 +5201,8 @@
      "impl": "numberRepeatSection",
      "scope": "document",
      "problem_zh": "同一个数字 {detail} 在同一节里出现了不止一次。",
-     "fix_zh": "数字只出现一次并在同一处解释它的含义,其余地方用文字指代。"
+     "fix_zh": "数字只出现一次并在同一处解释它的含义,其余地方用文字指代。",
+     "fp_impl": "Implemented (reworked): a range repeats whole; a value repeats only in a sentence about the same quantity (three shared content words); confidence levels, comparison references, Limitations sentences, recap blocks and small setup counts are excluded."
     },
     {
      "id": "NR-8.D2",
@@ -5121,6 +5225,7 @@
        "results",
        "discussion",
        "abstract",
+       "summary",
        "intro"
       ],
       "match": "\\b(?:improv(?:es|ed|ement)|increas(?:es|ed)|decreas(?:es|ed)|gain(?:s|ed)?|outperform\\w*|higher|lower|better|worse|fewer)\\b",
@@ -5128,7 +5233,8 @@
       "unless": "\\b(?:than|over|from\\b.{1,80}?\\bto|vs\\.?|versus|against|relative to|compared (?:to|with)|instead of|baseline)\\b|\\bas\\b[^.;]{1,80}\\bas\\b"
      },
      "problem_zh": "带数字的比较没有写明参照(比什么、从多少到多少)。",
-     "fix_zh": "写出度量名、参照对象和单位。"
+     "fix_zh": "写出度量名、参照对象和单位。",
+     "fp_impl": "Partial: 'more than N' is not matched; a comparator in the previous sentence's subject needs the model."
     },
     {
      "id": "EX6.D1",
@@ -5143,10 +5249,11 @@
        "ph-table-shows"
       ],
       "match": "^(?:Results|Details|Numbers) (?:are|is) (?:shown|given|reported|listed) in",
-      "unless": "\\b(?:row|column|panel|cell|left|right|top|bottom)\\b"
+      "unless": "\\b(?:row|column|panel|cell|left|right|top|bottom)\\b|\\bAppendix\\b"
      },
      "problem_zh": "「表 X 显示了结果」:表格成了主语,没有指出看哪一行哪一列。",
-     "fix_zh": "让发现作主语,在句末括号里指到具体的行、列或子图。"
+     "fix_zh": "让发现作主语,在句末括号里指到具体的行、列或子图。",
+     "fp_impl": "Implemented: appendix pointer sentences pass."
     },
     {
      "id": "NR-9.D1",
@@ -5158,7 +5265,8 @@
      "impl": "rollCall",
      "scope": "paragraph",
      "problem_zh": "逐个点名模型和分数({detail}),没有先说共同规律。",
-     "fix_zh": "先写共同规律,再点名一两个重要的例外。"
+     "fix_zh": "先写共同规律,再点名一两个重要的例外。",
+     "fp_impl": "By construction: a pattern sentence without instance names exempts the paragraph."
     },
     {
      "id": "NR-10.D1",
@@ -5179,7 +5287,9 @@
       ]
      },
      "problem_zh": "「不是 X 而是 Y」式的对比,而 X 并不是读者真会想到的另一种解释。",
-     "fix_zh": "直接陈述 Y;只有 X 是真实的竞争解释时才保留对比。"
+     "fix_zh": "直接陈述 Y;只有 X 是真实的竞争解释时才保留对比。",
+     "severity": "low",
+     "fp_impl": "Not implementable in code (whether X is a rival the paper tests): low severity; NR-10.D2 (model) decides."
     },
     {
      "id": "NR-10.D2",
@@ -5207,10 +5317,12 @@
        "key-insight-is",
        "this-matters-because"
       ],
-      "match": "\\b(?:does|do|did)\\s+not\\s+solve\\s+(?:the|this)\\s+problem\\s*:"
+      "match": "\\b(?:does|do|did)\\s+not\\s+solve\\s+(?:the|this)\\s+problem\\s*:",
+      "unless": ":\\s*(?:\\(1\\)|\\(i\\)|\\(a\\)|first\\b)|:[^.]*,[^.]*,[^.]*\\band\\b"
      },
      "problem_zh": "先铺垫再揭晓的写法(冒号揭晓、设问自答)。",
-     "fix_zh": "把发现直接写成普通句子的谓语。"
+     "fix_zh": "把发现直接写成普通句子的谓语。",
+     "fp_impl": "Partial: a colon introducing a numbered or comma list passes; a research question in the introduction is left to the model."
     },
     {
      "id": "NR-12.D1",
@@ -5227,11 +5339,13 @@
        "first-second-finally",
        "in-this-paper-we"
       ],
-      "match": "^(?:This|The following|The next|In this)\\s+(?:section|subsection|paragraph|part|appendix)\\b[^.]*\\b(?:gives|presents|describes|provides|details|discusses|reports|lists)\\b|^(?:\\w+\\s+){0,2}(?:two|three|four|five|several)\\s+(?:design\\s+)?(?:choices|steps|reasons|factors|lessons|recommendations|things)\\s+(?:keep|make|explain|drive|follow|came|emerge)\\b|\\bthe remainder of this (?:paper|report) is (?:structured|organi[sz]ed)\\b",
-      "unless": "\\d|\\bonly\\b|\\bexcept\\b|\\bexclud"
+      "match": "^(?:This|The following|The next|In this)\\s+(?:section|subsection|paragraph|part|appendix)\\b[^.]*\\b(?:gives|presents|describes|provides|details|discusses|reports|lists)\\b|^(?:\\w+\\s+){0,2}(?:two|three|four|five|several)\\s+(?:design\\s+)?(?:choices|steps|reasons|factors|lessons|recommendations|things)\\s+(?:keep|make|explain|drive|follow|came|emerge)\\b",
+      "unless": "\\d|\\bonly\\b|\\bexcept\\b|\\bexclud",
+      "skip_roadmap": true
      },
      "problem_zh": "路标句:只预告这一节或这一段会讲什么,没有内容。",
-     "fix_zh": "删掉,或直接换成内容本身。"
+     "fix_zh": "删掉,或直接换成内容本身。",
+     "fp_impl": "Implemented: sentences stating a restriction (a number, only, except) pass; the introduction roadmap is left to IN10."
     },
     {
      "id": "NR-13.D1",
@@ -5257,7 +5371,9 @@
       }
      ],
      "problem_zh": "段尾总结句或句尾分词尾巴,只是复述。",
-     "fix_zh": "删掉;如果它确实给出新的因果或一般性主张,就把主张写明。"
+     "fix_zh": "删掉;如果它确实给出新的因果或一般性主张,就把主张写明。",
+     "severity": "low",
+     "fp_impl": "Not implementable in code (whether the closer adds a causal claim): low severity; the model decides."
     },
     {
      "id": "NR-14.D1",
@@ -5269,7 +5385,8 @@
      "impl": "additiveOpeners",
      "scope": "paragraph",
      "problem_zh": "{detail}",
-     "fix_zh": "句首连接词只用来表达真实的逻辑关系(因果、转折、让步、结果)。"
+     "fix_zh": "句首连接词只用来表达真实的逻辑关系(因果、转折、让步、结果)。",
+     "fp_impl": "By construction: However, Thus and In contrast are not in the list."
     },
     {
      "id": "NR-15.D1",
@@ -5281,7 +5398,8 @@
      "impl": "reNarrate",
      "scope": "document",
      "problem_zh": "这句话在另一节里几乎原样讲过(「{detail}」)。",
-     "fix_zh": "第二次提到时用名称加交叉引用,不要换个说法再讲一遍。"
+     "fix_zh": "第二次提到时用名称加交叉引用,不要换个说法再讲一遍。",
+     "fp_impl": "By construction: captions are not paragraphs; theorems are rare in prose."
     },
     {
      "id": "NR-16.D1",
@@ -5293,7 +5411,8 @@
      "impl": "tense",
      "scope": "paragraph",
      "problem_zh": "{detail}",
-     "fix_zh": "机制用现在时(方法每次运行都这样做),本研究做过的事用过去时。"
+     "fix_zh": "机制用现在时(方法每次运行都这样做),本研究做过的事用过去时。",
+     "fp_impl": "Implemented: design decisions told with 'we found / observed' are left out of the method tense count."
     },
     {
      "id": "NR-17.D1",
@@ -5313,10 +5432,11 @@
      "impl": "pointerMissing",
      "scope": "paragraph",
      "problem_zh": "带数字的结果句没有指向支撑它的图表。",
-     "fix_zh": "在句末括号里指到具体的表、行或子图。"
+     "fix_zh": "在句末括号里指到具体的表、行或子图。",
+     "fp_impl": "By construction: a pointer earlier in the paragraph counts; only results paragraphs are checked. Also: a text that never cross-references is skipped, and panel (a) counts as a pointer."
     }
    ],
-   "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.",
+   "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlso report, under NR-17 or EX8, any sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled quantity named as a measured one), and any caveat that sits far from the claim it limits; quote the claim and say which condition or caveat must move next to it.",
    "rewrite_prompt": "Rewrite the passage to fix NARRATION-level problems only: sentence order, linkage, register and altitude. Keep every fact, number, LaTeX macro, \\cite, \\cref, \\ref and \\label exactly as written; do not add claims, results, hedges or examples that are not in the source; do not change section structure or terminology.\n\nApply in this order:\n1. Altitude: in Method, replace instance names and settings with the role they play and move the settings into a parenthetical note marked \"(Setup: ...)\" so the author can relocate them; never delete a setting. In Results, turn procedure sentences into the finding they condition, keeping at most one short reminder of the condition.\n2. Register: remove specification and product voice; keep \"must\" only in criteria.\n3. Order: put known information first and the new point last; bring the verb next to its subject; split sentences with more than two clause joins; put the general statement before its example; give parallel findings identical syntax.\n4. Numbers: keep at most two numbers per sentence in prose, preferring the difference over the two endpoints, and add the comparator if it is stated elsewhere in the passage; where a number repeats one already given in the passage, replace the repeat with a reference to the finding. Never drop a number from the passage entirely: if you remove it from a sentence, list it in a final line \"Moved to table: ...\".\n5. Skeletons: rewrite \"not X but Y\" as the positive claim unless X is a rival hypothesis named in the passage; replace staged reveals, signposting sentences, summary closers, participle tails and restatements with direct statements or delete them; replace additive connectors with the real relation or nothing; keep caveats next to the claim they limit.\n\nReturn only the rewritten LaTeX passage (plus the optional \"Moved to table:\" line)."
   },
   {
@@ -6291,13 +6411,82 @@
      "id": "WD-19-a",
      "rule_id": "WD-19",
      "kind": "structural",
-     "spec": "1) Glossary: collect candidate terms from (a) \\emph{...} or \\textit{...} inside a sentence matching /\\b(we (call|term|refer to|denote|define)|is called|called|known as)\\b/i, (b) \\paragraph{...} titles in Method, (c) noun phrases of 1-3 words that occur >= 5 times in the main text after toPlain and are not in a stoplist. 2) For each term, candidate synonyms are noun phrases from the same synonym class in a small table (e.g. {signal, indicator, cue, marker, score}; {agent, solver, model, system}; {task, problem, instance, item}; {run, trial, attempt, episode}; {variant, revision, rewrite, edited version}; {review, inspection, check}) that occur in the same section with the same modifiers. 3) Emit a finding when two or more names for one object each occur >= 2 times and no sentence declares one as short for the other.",
+     "spec": "1) Glossary: collect candidate terms from (a) \\emph{...} or \\textit{...} inside a sentence matching /\\b(we (call|term|refer to|denote|define)|is called|called|known as)\\b/i, (b) \\paragraph{...} titles in Method, (c) noun phrases of 1-3 words that occur >= 5 times in the main text after toPlain and are not in a stoplist. 2) For each term, candidate synonyms are noun phrases from the same synonym class in a small table (e.g. {signal, indicator, cue, marker, score}; {agent, solver, model, system}; {task, problem, instance, item}; {run, trial, attempt, episode}; {variant, revision, rewrite, edited version}; {review, inspection, check}) that occur in the same section with the same modifiers. 3) Emit a finding when two or more names for one object each occur >= 2 times and no sentence declares one as short for the other. Synonym classes live in config.classes ({names, except}); add a field's own classes there.",
      "threshold": "any object with >= 2 names each used >= 2 times",
      "false_positives": "Names that differ on purpose (a 'configuration' is a model plus a decoder, a 'model' is not); hypernyms used once to introduce a list; quoted text; Related Work describing other papers' terminology.",
      "impl": "synonyms",
      "scope": "document",
      "problem_zh": "同一个对象用了几种叫法:{detail}。",
-     "fix_zh": "选定一个名字,全文统一;确需简称时在第一次出现时声明。"
+     "fix_zh": "选定一个名字,全文统一;确需简称时在第一次出现时声明。",
+     "config": {
+      "classes": [
+       {
+        "names": [
+         "no-op",
+         "null patch",
+         "empty patch",
+         "unmodified repository",
+         "unchanged repository",
+         "untouched repository"
+        ]
+       },
+       {
+        "names": [
+         "run",
+         "trial",
+         "episode"
+        ]
+       },
+       {
+        "names": [
+         "annotator",
+         "rater",
+         "labeler"
+        ]
+       },
+       {
+        "names": [
+         "judge",
+         "grader"
+        ]
+       },
+       {
+        "names": [
+         "signal",
+         "indicator"
+        ]
+       },
+       {
+        "names": [
+         "frozen encoder",
+         "baseline encoder"
+        ]
+       },
+       {
+        "names": [
+         "lead",
+         "horizon",
+         "lookahead"
+        ],
+        "except": "\\b(?:leads?|led)\\s+(?:to|in|on|by|the|a|an|all|every|each)\\b|\\bleading\\b|\\bin\\s+the\\s+lead\\b"
+       }
+      ]
+     },
+     "fp_impl": "Implemented: Related Work and quoted text are left out; synonym classes are configurable, with an except pattern for terms of art (run vs rollout removed). Names that differ on purpose need a reader."
+    },
+    {
+     "id": "WD-19-d",
+     "rule_id": "WD-19",
+     "kind": "structural",
+     "spec": "Defined names: a sentence 'we call (each|the|a) X a/the Y' (Y may be in \\emph). After the definition, count the general word X and the defined name Y in the main text; report when both occur at least three times.",
+     "threshold": "X >= 3 and Y >= 3 after the definition.",
+     "false_positives": "X used for a broader class on purpose (all classifiers, of which probes are one kind); the code reports at low severity and the model decides.",
+     "impl": "definedTermDrift",
+     "scope": "document",
+     "confidence": 0.7,
+     "problem_zh": "一物多名:{detail}。",
+     "fix_zh": "定义之后只用定义的名字;确实要指更大的类时,第一次就说明两者的关系。",
+     "fp_impl": "New: a defined name and the general word it replaces, low severity."
     },
     {
      "id": "WD-19-b",
@@ -6326,7 +6515,8 @@
      "impl": "nameForms",
      "scope": "document",
      "problem_zh": "同一个名字有几种写法:{detail}。",
-     "fix_zh": "统一拼写、大小写、连字符和空格。"
+     "fix_zh": "统一拼写、大小写、连字符和空格。",
+     "fp_impl": "By construction: \\texttt, Title Case headings and case-only differences are skipped. Also: a hyphenated modifier and its open form (stage-3 / Stage 3) are one form."
     },
     {
      "id": "WD-2-a",
@@ -6338,7 +6528,21 @@
      "impl": "metricNames",
      "scope": "document",
      "problem_zh": "同一类度量用了几个名字:{detail}。",
-     "fix_zh": "在定义处声明一个名字,全文只用它。"
+     "fix_zh": "在定义处声明一个名字,全文只用它。",
+     "fp_impl": "Partial: different quantities with different names need a reader."
+    },
+    {
+     "id": "WD-2-b",
+     "rule_id": "WD-2",
+     "kind": "structural",
+     "spec": "Count units: a number (>= 10) followed by a population noun (prompts, sequences, trajectories, samples, examples, items, tasks, instances, problems, questions, episodes, conversations, documents, traces, requests), with at most one word between. Report a number that appears with two different nouns.",
+     "threshold": "The same number with two unit nouns.",
+     "false_positives": "Two different populations that happen to have the same size (500 prompts and an unrelated 500 tasks); the finding names both so the author can tell.",
+     "impl": "unitDrift",
+     "scope": "document",
+     "problem_zh": "{detail}:读者没法判断是不是同一批数据。",
+     "fix_zh": "同一批数据全文用一个单位名词;确实是两批数据就写明各是什么。",
+     "fp_impl": "New: the same count with two population nouns."
     },
     {
      "id": "WD-3-a",
@@ -6350,7 +6554,8 @@
      "impl": "definitions",
      "scope": "document",
      "problem_zh": "术语「{detail}」被定义了不止一次。",
-     "fix_zh": "只在第一次出现时定义一次。"
+     "fix_zh": "只在第一次出现时定义一次。",
+     "fp_impl": "Implemented: re-glossing more than about 500 words after the definition passes; the abstract and summary box are separate units."
     },
     {
      "id": "WD-4-a",
@@ -6362,7 +6567,53 @@
      "impl": "acronyms",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "缩写在正文第一次出现时展开一次,之后只用缩写。"
+     "fix_zh": "缩写在正文第一次出现时展开一次,之后只用缩写。",
+     "config": {
+      "whitelist": [
+       "MLP",
+       "SSD",
+       "HBM",
+       "RL",
+       "MoE",
+       "KV",
+       "LRU",
+       "LFU",
+       "CXL",
+       "PCIe",
+       "NVMe",
+       "KB",
+       "MB",
+       "GB",
+       "TB",
+       "DPO",
+       "PPO",
+       "GRPO",
+       "RLHF",
+       "SFT",
+       "LoRA",
+       "CoT",
+       "RAG",
+       "BLEU",
+       "ROUGE",
+       "F1",
+       "AUC",
+       "ROC",
+       "MSE",
+       "SGD",
+       "FLOP",
+       "FLOPS",
+       "TFLOPS",
+       "BF16",
+       "FP16",
+       "FP32",
+       "FP8",
+       "INT8",
+       "INT4",
+       "OOD",
+       "SOTA"
+      ]
+     },
+     "fp_impl": "Implemented: a configurable field whitelist (config.whitelist), hardware and model numbers (H100), units after numbers (25 GB/s) and \\texttt are skipped; a lower-case long form counts as a definition and is reported only for not being Title Case."
     },
     {
      "id": "PA11-a",
@@ -6374,7 +6625,53 @@
      "impl": "acronymBudget",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "少造缩写:用不到三次的直接写全称。"
+     "fix_zh": "少造缩写:用不到三次的直接写全称。",
+     "config": {
+      "whitelist": [
+       "MLP",
+       "SSD",
+       "HBM",
+       "RL",
+       "MoE",
+       "KV",
+       "LRU",
+       "LFU",
+       "CXL",
+       "PCIe",
+       "NVMe",
+       "KB",
+       "MB",
+       "GB",
+       "TB",
+       "DPO",
+       "PPO",
+       "GRPO",
+       "RLHF",
+       "SFT",
+       "LoRA",
+       "CoT",
+       "RAG",
+       "BLEU",
+       "ROUGE",
+       "F1",
+       "AUC",
+       "ROC",
+       "MSE",
+       "SGD",
+       "FLOP",
+       "FLOPS",
+       "TFLOPS",
+       "BF16",
+       "FP16",
+       "FP32",
+       "FP8",
+       "INT8",
+       "INT4",
+       "OOD",
+       "SOTA"
+      ]
+     },
+     "fp_impl": "Implemented: the whitelist (config.whitelist) and official names of cited tools (a citation right after the definition) are not coined acronyms."
     },
     {
      "id": "PA10-a",
@@ -6388,7 +6685,8 @@
       "match": "\\b(?:utiliz(?:e|es|ed|ing|ation)|utilis(?:e|es|ed|ing|ation)|leverag(?:e|es|ed|ing)|facilitat(?:e|es|ed|ing)|commenc(?:e|es|ed|ing)|ascertain(?:s|ed|ing)?|endeavou?r(?:s|ed)?|methodolog(?:y|ies)|functionalit(?:y|ies)|necessitat(?:e|es|ed|ing)|subsequently|prior to)\\b"
      },
      "problem_zh": "用了夸大的长词。",
-     "fix_zh": "换成短而常用的词:use、help、start、check、method、then、before。"
+     "fix_zh": "换成短而常用的词:use、help、start、check、method、then、before。",
+     "fp_impl": "Partial: quoted titles are skipped (quotation exemption); terms of art need a reader."
     },
     {
      "id": "PA10-b",
@@ -6400,7 +6698,9 @@
      "impl": "wordLength",
      "scope": "paragraph",
      "problem_zh": "这段平均词长 {detail},用词偏长。",
-     "fix_zh": "能用短词就用短词(提示,不单独判错)。"
+     "fix_zh": "能用短词就用短词(提示,不单独判错)。",
+     "confidence": 0.5,
+     "fp_impl": "Implemented: capitalised names and hyphenated names with digits are left out of the mean; a hint only (confidence 0.5)."
     },
     {
      "id": "PA5-a",
@@ -6412,10 +6712,11 @@
      "run": {
       "unit": "sentence",
       "match": "\\b(?:very|extremely|truly|really|quite|fairly|essentially|basically|literally|incredibly|remarkably|tremendously|exceedingly|vastly|hugely|impressive|unprecedented|groundbreaking)\\b",
-      "unless": "\\d|\\bthan\\b"
+      "unless": "\\d|\\bthan\\b|\\bfairly\\s+\\w+ed\\b"
      },
      "problem_zh": "强化词或空泛形容词没有提供可测量的信息。",
-     "fix_zh": "删掉,或换成数字和比较。"
+     "fix_zh": "删掉,或换成数字和比较。",
+     "fp_impl": "By construction: 'highly', 'novel', 'comprehensive', 'complex' and 'rich' are not in the list. 'fairly' before a participle (fairly stated) is manner, not intensity, and passes."
     },
     {
      "id": "WD-5-a",
@@ -6426,10 +6727,12 @@
      "false_positives": "'could' as past ability ('the agent could not install the package'); 'likely' inside a defined probability.",
      "run": {
       "unit": "sentence",
-      "match": "\\b(?:may|might|could|possibly|perhaps|potentially|likely|probably|presumably|arguably|somewhat|relatively|seem(?:s|ed)?\\s+to|appear(?:s|ed)?\\s+to|suggests?)\\b(?:\\W+\\w+){0,3}?\\W+(?:may|might|could|possibly|perhaps|potentially|likely|probably|presumably|arguably|somewhat|relatively|seem\\w*|appear\\w*|suggest\\w*)\\b"
+      "match": "\\b(?:may|might|could|possibly|perhaps|potentially|likely|probably|presumably|arguably|somewhat|relatively|seem(?:s|ed)?\\s+to|appear(?:s|ed)?\\s+to|suggests?)\\b(?:\\W+\\w+){0,3}?\\W+(?:may|might|could|possibly|perhaps|potentially|likely|probably|presumably|arguably|somewhat|relatively|seem\\w*|appear\\w*|suggest\\w*)\\b",
+      "unless": "\\bcould\\s+not\\b|\\bcouldn't\\b|\\blikelihood\\b"
      },
      "problem_zh": "限定词叠用,不确定性被说了两遍。",
-     "fix_zh": "只在真正不确定的地方用一个强度匹配的限定词。"
+     "fix_zh": "只在真正不确定的地方用一个强度匹配的限定词。",
+     "fp_impl": "Implemented: 'could not' (past ability) and 'likelihood' pass."
     },
     {
      "id": "WD-5-b",
@@ -6441,7 +6744,8 @@
      "impl": "hedgeRate",
      "scope": "document",
      "problem_zh": "{detail}",
-     "fix_zh": "限定词只用在不确定的地方,并说明不确定来自哪里。"
+     "fix_zh": "限定词只用在不确定的地方,并说明不确定来自哪里。",
+     "fp_impl": "By construction: Limitations is not scanned and sections under 150 words are skipped."
     },
     {
      "id": "WD-5-c",
@@ -6471,11 +6775,12 @@
       },
       {
        "unit": "sentence",
-       "match": "\\b(?:clearly|obviously|undoubtedly|conclusively|definitively)\\b"
+       "match": "\\b(?:clearly|obviously|undoubtedly|conclusively|definitively)\\s+(?:shows?|showed|shown|demonstrates?|demonstrated|proves?|proved|outperforms?|outperformed|establish\\w*|indicates?|beats?|surpass\\w*|improves?|dominates?|confirms?)\\b|\\bit\\s+is\\s+(?:clear|obvious|evident)\\s+that\\b"
       }
      ],
      "problem_zh": "加强语气的词超过了证据的强度。",
-     "fix_zh": "经验结果用 show、find;prove 只用于证明;删掉 clearly/obviously。"
+     "fix_zh": "经验结果用 show、find;prove 只用于证明;删掉 clearly/obviously。",
+     "fp_impl": "Implemented: 'clearly' and its kin count only before a verb of showing or winning (clearly above, outside its interval passes). 'never' as a design constraint and 'establish' as set up are not matched."
     },
     {
      "id": "EX9-a",
@@ -6487,10 +6792,12 @@
      "run": {
       "unit": "sentence",
       "match": "\\bsignifican(?:t|tly|ce)\\b",
-      "unless": "\\b(?:p\\s*[<=>]|p-value|test|tests|tested|bootstrap\\w*|permutation|Wilcoxon|McNemar|t-test|interval|intervals|CIs?|standard error)\\b"
+      "unless": "\\b(?:p\\s*[<=>]|p-value|test|tests|tested|bootstrap\\w*|permutation|Wilcoxon|McNemar|t-test|interval|intervals|CIs?|standard error)\\b|\\bsignificance\\s+test",
+      "skip_cited": true
      },
      "problem_zh": "用了 significant,但同一句没有给出统计检验或区间。",
-     "fix_zh": "写明检验和结果(例如「bootstrap 95% 区间不含 0」),否则换成 large、clear 或具体数字。"
+     "fix_zh": "写明检验和结果(例如「bootstrap 95% 区间不含 0」),否则换成 large、clear 或具体数字。",
+     "fp_impl": "Implemented: sentences with a citation (another paper's claim) and 'significance test' pass; quoted titles are skipped."
     },
     {
      "id": "WD-7-a",
@@ -6502,7 +6809,8 @@
      "impl": "vagueQuantity",
      "scope": "paragraph",
      "problem_zh": "用了模糊的量词「{detail}」,而手边就有具体数字。",
-     "fix_zh": "有数字就写数字(或数字宏)。"
+     "fix_zh": "有数字就写数字(或数字宏)。",
+     "fp_impl": "By construction: 'the most' and about/roughly/nearly are not in the list."
     },
     {
      "id": "PA7-a",
@@ -6520,11 +6828,12 @@
        "discussion"
       ],
       "match": "\\b(?:outperform\\w*|better|worse|stronger|weaker|cheaper)\\b",
-      "unless": "\\b(?:than|vs\\.?|versus|over|compared\\s+(?:to|with)|relative\\s+to|against|from\\s+[^.]{1,60}?\\s+to|baseline|is better|are better)\\b",
+      "unless": "\\b(?:than|vs\\.?|versus|over|compared\\s+(?:to|with)|relative\\s+to|against|from\\s+[^.]{1,60}?\\s+to|baseline|is better|are better)\\b|\\b(?:lower|higher)\\s+is\\s+better\\b",
       "unless_prev": "\\b(?:than|vs\\.?|versus|compared\\s+(?:to|with)|relative\\s+to|against|baseline)\\b"
      },
      "problem_zh": "比较级没有写明和什么比。",
-     "fix_zh": "写出比较对象,有测量时写出差距。"
+     "fix_zh": "写出比较对象,有测量时写出差距。",
+     "fp_impl": "Implemented: 'lower is better' passes. Ordinal labels and fixed phrases use words outside the list."
     },
     {
      "id": "WD-8-a",
@@ -6537,16 +6846,17 @@
       {
        "unit": "sentence",
        "match": "\\b(?:comparable(?:\\s+to)?|on\\s+par\\s+with|competitive\\s+with|similar(?:ly)?\\s+to|close\\s+to)\\b",
-       "unless": "\\bwithin\\b|\\d+(?:\\.\\d+)?\\s*(?:points?|pp|%)|\\binterval\\b"
+       "unless": "\\bwithin\\b|\\d+(?:\\.\\d+)?\\s*(?:points?|pp|%)|\\binterval\\b|\\d+(?:\\.\\d+)?\\s*(?:to|–|-)\\s*\\d|[+−]\\d|\\b(?:nothing|no|not|never|none)\\b[^.]{0,60}\\bclose\\s+to\\b|\\b(?:comes?|came|coming)\\s+close\\s+to\\b"
       },
       {
        "unit": "sentence",
        "match": "\\b(?:consistently|uniformly|across\\s+the\\s+board)\\b",
-       "unless": "\\b(?:all|every|each)\\s+(?:\\d+|two|three|four|five|six|seven|eight|nine|ten)\\b|\\b(?:all|every|each)\\s+\\w+\\s+(?:models|cells|benchmarks|tasks|seeds|datasets|settings)\\b"
+       "unless": "\\b(?:all|every|each)\\s+(?:\\d+|two|three|four|five|six|seven|eight|nine|ten)\\b|\\b(?:all|every|each)\\s+\\w+\\s+(?:models|cells|benchmarks|tasks|seeds|datasets|settings)\\b|\\bhow\\s+consistently\\b"
       }
      ],
      "problem_zh": "「相当」「一致地」这类词没有给出容差或范围。",
-     "fix_zh": "写明差距在多少以内,或「所有」具体指哪几项。"
+     "fix_zh": "写明差距在多少以内,或「所有」具体指哪几项。",
+     "fp_impl": "Implemented: negated 'close to' (nothing came close to), numeric ranges and signed differences pass; 'how consistently' passes. Definitional universals need a reader."
     },
     {
      "id": "PA6-a",
@@ -6557,10 +6867,13 @@
      "false_positives": "'reasoning' as an established task category (reasoning benchmarks); quotes of other papers. Results or data as actors ('the data tells us') belong to narration (false agency).",
      "run": {
       "unit": "sentence",
-      "match": "\\b(?:model|agent|LLM|system|network|policy|solver|judge)s?\\s+(?:\\w+\\s+){0,3}?(?:understands?|realiz(?:e|es)|knows?|believes?|wants?|intends?|thinks?|feels?|is\\s+aware)\\b|\\b(?:understanding|awareness|insight|intelligence|creativity|curiosity|aha)\\s+(?:score|metric|rate|index|moment|module)\\b"
+      "match": "\\b(?:model|agent|LLM|system|network|policy|solver|judge)s?\\s+(?:\\w+\\s+){0,3}?(?:understands?|realiz(?:e|es)|knows?|believes?|wants?|intends?|thinks?|feels?|is\\s+aware)\\b|\\b(?:understanding|awareness|insight|intelligence|creativity|curiosity|aha)\\s+(?:score|metric|rate|index|moment|module)\\b",
+      "unless": "\\bwe\\s+(?:call|denote|write|define|refer\\s+to)\\b",
+      "low_if": "\\bsystems?\\s+(?:\\w+\\s+){0,3}?(?:wants?|knows?)\\b"
      },
      "problem_zh": "给模型或构念用了暗示心智能力的词。",
-     "fix_zh": "换成可操作的描述,或紧接着给出操作性定义。"
+     "fix_zh": "换成可操作的描述,或紧接着给出操作性定义。",
+     "fp_impl": "Implemented: sentences with a definition verb (we call, denote) pass; a system that 'wants' or 'knows' is low."
     },
     {
      "id": "PA6-b",
@@ -6581,10 +6894,11 @@
       "unit": "sentence",
       "flags": "",
       "match": "^(?:This|That|These|Those|It|Such)\\s+(?:is|are|was|were|shows?|suggests?|means|indicates?|implies|demonstrates?|makes?|allows?|enables?|leads?|explains?|reflects?|holds?|fits?|has|have|can|could|may|might|will|would)\\b",
-      "unless": "^It\\s+(?:is|was)\\s+(?:not\\s+)?(?:clear|unclear|possible|impossible|likely|unlikely|known|unknown|important|necessary|true|easy|hard)\\s+(?:that|whether|to|how)|^That is\\b"
+      "unless": "^It\\s+(?:is|was)\\s+(?:not\\s+)?(?:clear|unclear|possible|impossible|likely|unlikely|known|unknown|important|necessary|true|easy|hard)\\s+(?:that|whether|to|how)|^That is\\b|^It\\s+(?:is|was)\\s+\\w+\\s+(?:to|that)\\b"
      },
      "problem_zh": "句子以光杆的 This/It 开头,读者不知道指什么。",
-     "fix_zh": "在指示词后加名词(this drop、these runs)。"
+     "fix_zh": "在指示词后加名词(this drop、these runs)。",
+     "fp_impl": "Implemented: extraposed it (It is hard to ...) and That is pass."
     },
     {
      "id": "WD-9-a",
@@ -6598,7 +6912,9 @@
       "match": "\\b(?:perform(?:s|ed|ing)?|conduct(?:s|ed|ing)?|carr(?:y|ies|ied)\\s+out|provid(?:e|es|ed|ing)|achiev(?:e|es|ed|ing)|obtain(?:s|ed|ing)?|undertak(?:e|es|en))\\s+(?:a|an|the)\\s+(?:\\w+\\s+)?\\w+(?:tion|ment|sis|ance|ence|ison)\\s+(?:of|in|on|for)\\b"
      },
      "problem_zh": "名词化:动作藏在名词里(perform an evaluation of)。",
-     "fix_zh": "还原成动词(evaluate)。"
+     "fix_zh": "还原成动词(evaluate)。",
+     "severity": "low",
+     "fp_impl": "Not implementable in code (established nouns such as make a contribution): low severity."
     },
     {
      "id": "WD-10-a",
@@ -6609,10 +6925,12 @@
      "false_positives": "'whether or not' when 'or not' carries meaning ('regardless of whether or not'); 'in terms of' in mathematics ('expressed in terms of x').",
      "run": {
       "unit": "sentence",
-      "match": "\\b(?:in order to|(?:due|owing) to the fact that|in terms of|with (?:respect|regard) to|the majority of|in the case of|in the event that|is able to|has the ability to|for the purpose of|prior to|subsequent to|in spite of the fact that|as a means of|whether or not|at this point in time|it is (?:worth noting|important to note|interesting to note) that|it should be (?:noted|emphasized|mentioned) that)\\b"
+      "match": "\\b(?:in order to|(?:due|owing) to the fact that|in terms of|with (?:respect|regard) to|the majority of|in the case of|in the event that|is able to|has the ability to|for the purpose of|prior to|subsequent to|in spite of the fact that|as a means of|whether or not|at this point in time|it is (?:worth noting|important to note|interesting to note) that|it should be (?:noted|emphasized|mentioned) that)\\b",
+      "unless": "\\bregardless\\s+of\\s+whether\\s+or\\s+not\\b|\\bin\\s+terms\\s+of\\s+(?:X\\b|[a-z]\\b)|\\b(?:the\\s+)?majority\\s+of\\s+(?:\\w+\\s+){0,2}votes?\\b"
      },
      "problem_zh": "冗长的短语。",
-     "fix_zh": "换成短的说法:to、because、for、most、if、can、before、after。"
+     "fix_zh": "换成短的说法:to、because、for、most、if、can、before、after。",
+     "fp_impl": "Implemented: 'regardless of whether or not', 'in terms of' a variable and 'the majority of votes' pass."
     },
     {
      "id": "WD-11-a",
@@ -6624,7 +6942,8 @@
      "impl": "spelling",
      "scope": "document",
      "problem_zh": "英式和美式拼写混用:{detail}。",
-     "fix_zh": "按投稿要求统一成一种拼写。"
+     "fix_zh": "按投稿要求统一成一种拼写。",
+     "fp_impl": "Implemented: 'analyses' (a plural noun in both varieties) no longer counts as British. Proper names are rare in the pairs; quoted text needs a reader."
     },
     {
      "id": "WD-12-a",
@@ -6639,7 +6958,8 @@
       "match": "\\b(?:Github|github|Pytorch|pytorch|Tensorflow|Huggingface|HuggingFace|Openai|OpenAi|Chatgpt|ChatGpt|Javascript|Typescript|LaTex|Arxiv|ArXiv|VLLM|Vllm)\\b|\\bDeepseek(?=[ -])|\\bSWE-Bench(?=\\s+Verified)|\\bMixture of Experts\\b"
      },
      "problem_zh": "专有名词没有按官方写法。",
-     "fix_zh": "按官方写法:GitHub、PyTorch、Hugging Face、OpenAI、DeepSeek、arXiv、vLLM。"
+     "fix_zh": "按官方写法:GitHub、PyTorch、Hugging Face、OpenAI、DeepSeek、arXiv、vLLM。",
+     "fp_impl": "Implemented: \\texttt code is removed before matching; quoted titles are skipped (quotation exemption)."
     },
     {
      "id": "WD-13-a",
@@ -6664,7 +6984,8 @@
       }
      ],
      "problem_zh": "百分比的变化没有说明是绝对差(点)还是相对变化,或用了「最多 X%」「X 倍」的说法。",
-     "fix_zh": "绝对差写「X 个点」,相对变化写明「相对 X% 的降幅」和基数。"
+     "fix_zh": "绝对差写「X 个点」,相对变化写明「相对 X% 的降幅」和基数。",
+     "fp_impl": "By construction: relative is in unless. Fractions used throughout need a reader."
     },
     {
      "id": "FG5-a",
@@ -6678,10 +6999,12 @@
       "deai": [
        "num-excess-decimals",
        "num-round-mismatch"
-      ]
+      ],
+      "unless": "\\b(?:seeds?|versions?|p\\s*[<=>]|p-values?|learning\\s+rates?|lr|epsilon|beta)\\b"
      },
      "problem_zh": "小数位多于真实精度,或同一个量的精度前后不一。",
-     "fix_zh": "用能反映真实精度的最少位数,同一个量全文同一精度。"
+     "fix_zh": "用能反映真实精度的最少位数,同一个量全文同一精度。",
+     "fp_impl": "Implemented: seeds, versions, p-values and learning rates pass."
     },
     {
      "id": "WD-14-a",
@@ -6692,10 +7015,12 @@
      "false_positives": "'kind of' meaning 'type of' (still better as 'type of'); 'massively parallel'; 'knob' as a defined hyperparameter name.",
      "run": {
       "unit": "sentence",
-      "match": "\\b(?:a\\s+ton\\s+of|tons\\s+of|a\\s+bunch\\s+of|pretty\\s+much|kind\\s+of|sort\\s+of|huge|massive|insane(?:ly)?|crazy|nail(?:s|ed)?|crush(?:es|ed)?|killer|magic(?:al)?|under\\s+the\\s+hood|sweet\\s+spot|bells\\s+and\\s+whistles|plug-and-play|turnkey|hands\\s+down|supercharg\\w+|turbocharg\\w+)\\b"
+      "match": "\\b(?:a\\s+ton\\s+of|tons\\s+of|a\\s+bunch\\s+of|pretty\\s+much|kind\\s+of|sort\\s+of|huge|massive|insane(?:ly)?|crazy|nail(?:s|ed)?|crush(?:es|ed)?|killer|magic(?:al)?|under\\s+the\\s+hood|sweet\\s+spot|bells\\s+and\\s+whistles|plug-and-play|turnkey|hands\\s+down|supercharg\\w+|turbocharg\\w+)\\b",
+      "unless": "\\bkind\\s+of\\s+(?:task|model|problem|error|data|question|failure|signal|input)s?\\b|\\bmassive(?:ly)?\\s+parallel\\b"
      },
      "problem_zh": "口语、推销或比喻用词,不是研究报告的语域。",
-     "fix_zh": "换成中性的学术用词。"
+     "fix_zh": "换成中性的学术用词。",
+     "fp_impl": "Implemented: 'kind of' + a noun class (still better as 'type of', but not colloquial) and 'massively parallel' pass."
     },
     {
      "id": "WD-15-a",
@@ -6707,7 +7032,8 @@
      "impl": "identifiers",
      "scope": "paragraph",
      "problem_zh": "正文出现代码标识符或内部代号({detail})。",
-     "fix_zh": "按功能描述组件,标识符留在代码、附录或表格里。"
+     "fix_zh": "按功能描述组件,标识符留在代码、附录或表格里。",
+     "fp_impl": "Implemented: math in \\( \\) and \\[ \\] is removed before the identifier check. Reproduction file names and defined label names need a reader."
     },
     {
      "id": "WD-16-a",
@@ -6730,7 +7056,8 @@
       }
      ],
      "problem_zh": "用了占位词(various aspects)或没有引用来源的「研究表明」。",
-     "fix_zh": "说出具体是什么,或给出引用。"
+     "fix_zh": "说出具体是什么,或给出引用。",
+     "fp_impl": "By construction: a placeholder followed by a colon list passes."
     },
     {
      "id": "WD-17-a",
@@ -6754,7 +7081,8 @@
       "match": "\\b(?:to\\s+this\\s+end|our\\s+contributions\\s+are\\s+(?:as\\s+follows|threefold|twofold|fourfold)|plays?\\s+an?\\s+(?:important|significant|central|critical|essential|key)\\s+role|has\\s+(?:received|attracted|drawn|gained)\\s+(?:much|considerable|growing|increasing|significant)\\s+attention|in\\s+recent\\s+years|it\\s+is\\s+well\\s+known\\s+that|needless\\s+to\\s+say|last\\s+but\\s+not\\s+least)\\b"
      },
      "problem_zh": "学术套话,任何论文都能写。",
-     "fix_zh": "删掉,或换成只属于这篇论文的具体内容。"
+     "fix_zh": "删掉,或换成只属于这篇论文的具体内容。",
+     "fp_impl": "By construction: headings are not scanned; quoted titles are skipped (quotation exemption)."
     },
     {
      "id": "WD-18-a",
@@ -6771,11 +7099,13 @@
       },
       {
        "unit": "sentence",
-       "match": "\\band/or\\b|(?<![\\w/.:@-])[A-Za-z]{2,}/[A-Za-z]{2,}(?![\\w/])"
+       "match": "\\band/or\\b|(?<![\\w/.:@-])[A-Za-z]{2,}/[A-Za-z]{2,}(?![\\w/])",
+       "unless": "\\b(?:input/output|read/write|encoder/decoder|train/test|pass/fail|true/false|yes/no|on/off|client/server|prefill/decode)\\b"
       }
      ],
      "problem_zh": "正文用了破折号或「A/B」式的斜杠。",
-     "fix_zh": "破折号换成逗号、冒号、括号或另起一句;斜杠写成 and 或 or。"
+     "fix_zh": "破折号换成逗号、冒号、括号或另起一句;斜杠写成 and 或 or。",
+     "fp_impl": "Implemented: fixed technical pairs (input/output, read/write, prefill/decode ...) pass; model names with a slash contain digits and are not matched."
     }
    ],
    "diagnose_prompt": "You review the WORDING of one passage from a LaTeX research paper: word and phrase choices only. Do not comment on the central claim, section structure, paragraph topic sentences, sentence order, transitions or narrative skeletons; other reviewers cover those.\n\nCheck these rules (ids in brackets):\n- [N5] One name per concept: the same object, metric or population is called by two different names.\n- [WD-1] One surface form per name: spelling, casing, hyphenation or spacing of a name varies (pre-training/pretraining).\n- [WD-2] One metric name: accuracy, pass rate, success rate or score alternate for one quantity; points and pp alternate for one unit; CI, interval and range alternate for one interval.\n- [WD-3] A term is used before it is defined, or is defined twice.\n- [WD-4] An acronym is used before its expansion, expanded twice, or followed later by its long form. [PA11] A coined acronym is used fewer than three times, or one paragraph coins more than two.\n- [PA10] Inflated or AI-era words where a plain word means the same (utilize, leverage, facilitate, serves as, methodology, delve, showcase, underscore).\n- [PA5] Intensifiers and evaluative adjectives with no measurable content (very, truly, remarkably, comprehensive, novel, impressive).\n- [WD-5] Stacked hedges, or a hedge on something the paper measured directly. [WD-6] Boosters stronger than the evidence (prove without a proof, clearly, always or never without scope, demonstrate the effectiveness).\n- [EX9] significant(ly) without a named test or interval in the sentence or in the cited caption.\n- [WD-7] Vague quantifiers (few, most, slightly, substantially, a few points, barely) where the passage or a cited table has the number.\n- [PA7] A comparative with no comparator. [WD-8] comparable, on par, consistently or across all without a margin or a named set.\n- [PA6] Names or verbs that claim mental states or abilities not shown (understanding, awareness, the model realizes or wants).\n- [PA9] A bare This, That, These or It as subject followed directly by a verb.\n- [WD-9] Nominalizations hiding the verb (perform an evaluation of). [WD-10] Wordy phrases (in order to, due to the fact that, prior to, it should be noted that).\n- [WD-11] Mixed British and US spelling. [WD-12] Names not in their official form.\n- [WD-13] Percent changes between percentages without 'points' or 'relative'; one quantity shown as both a fraction and a percent. [FG5] More decimals than the precision supports, or mixed precision for one quantity.\n- [WD-14] Chat, sales, colloquial or figurative words. [WD-15] Code identifiers, file names, flags or internal codenames in prose. [WD-16] Placeholder nouns (various aspects) or uncited attributions (studies show). [WD-17] Stock academic phrases (plays a crucial role, paves the way, to this end, the remainder of this paper is structured as follows). [WD-18] Em dashes in prose; word/word slashes.\n\nInputs may include a glossary of the paper's defined terms, the spelling variety used elsewhere in the paper, and automatic hits from a lexicon checker. Treat the hits as hints: confirm each in context and drop false positives. Number macros such as \\NumClips{} stand for numbers; citations, \\cref and labels are not prose.\n\nReturn JSON only: {\"findings\": [{\"quote\": exact span copied from the passage (LaTeX included, at most 30 words), \"rule_id\": one id above, \"problem_zh\": one Chinese sentence naming the problem, \"fix_zh\": one Chinese sentence giving the replacement wording or the exact change}]}. Report at most 15 findings, most damaging first: name and metric inconsistency, unsupported 'significant', vague quantities and boosters before single inflated words. Never suggest adding numbers, results or claims that the passage and its cited tables do not contain. If the wording is clean, return {\"findings\": []}.",

@@ -10,10 +10,10 @@ import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type C
 import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, levelDiagnoseRules, paperPrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
   type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
 import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
-import { buildDoc, type Doc } from './levels/doc.ts';
+import { buildDoc, detectGenre, resolveProfile, type Doc } from './levels/doc.ts';
 import { runLevels } from './levels/engine.ts';
 import { CheckupDialog, type LevelDiagnosis } from './levels/panel.tsx';
-import type { LevelId, ProfileId } from './levels/types.ts';
+import type { LevelId, ProfileChoice } from './levels/types.ts';
 import { DetectDialog, type Passage } from './detect/panel.tsx';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
@@ -96,7 +96,8 @@ export function FocusApp() {
   const [style, setStyle] = useState<StyleData | null>(null);
   // Writing levels: the level a diagnosis or rewrite targets, and the paper type for proportions.
   const [levelSel, setLevelSel] = useState<LevelId | ''>(() => (read('papilot:focus:level') || '') as LevelId | '');
-  const [profile, setProfile] = useState<ProfileId>(() => read('papilot:focus:profile') === 'award-paper' ? 'award-paper' : 'benchmark-report');
+  // The genre the writing check judges by: detected from the paper unless the author picked one.
+  const [profile, setProfile] = useState<ProfileChoice>(() => { const v = read('papilot:focus:profile'); return v === 'award-paper' || v === 'benchmark-report' || v === 'blog' ? v : 'auto'; });
   const stateRef = useRef(state); stateRef.current = state;
   const loadedFor = useRef('');
   const saveTimer = useRef<number>(0);
@@ -365,9 +366,11 @@ export function FocusApp() {
     const at = Date.now();
     saveDiagnosis(level, { status: 'running', agent: choice.agent, model: choice.model, at });
     try {
-      const report = runLevels(data.levels, data.deai, doc, profile), text = (role: string) => doc.paras.filter(p => p.role === role).map(p => p.src).join('\n\n');
+      const genre = resolveProfile(profile, doc);
+      const report = runLevels(data.levels, data.deai, doc, genre), text = (role: string) => doc.paras.filter(p => p.role === role).map(p => p.src).join('\n\n');
       const prompt = paperPrompt(lv, {
-        title: doc.title, abstract: text('abstract'), intro: text('intro'), conclusion: text('conclusion'),
+        title: doc.title, abstract: text('abstract') || text('summary'), intro: text('intro'), conclusion: text('conclusion'),
+        genre: `${genre} (${profile === 'auto' ? `detected: ${detectGenre(doc).signals.join('; ')}` : 'chosen by the author'})`,
         outline: doc.sections.map(s => `${s.title}\n${doc.paras.filter(p => p.sec === s.index).map(p => `  [${p.subsection || '-'}] ${p.sentences[0]?.latex.slice(0, 160) || ''}`).join('\n')}`).join('\n'),
         leads: doc.sections.filter(s => s.lead.trim()).map(s => `${s.title}: ${s.lead.trim().slice(0, 600)}`).join('\n'),
         shares: report.shares.map(s => `${s.title} (${s.role}): ${s.share}%${s.range ? `, profile ${s.range[0]}-${s.range[1]}%` : ''}`).join('\n') + `\nMain text ${report.total} characters; ${report.floats} floats.`,
