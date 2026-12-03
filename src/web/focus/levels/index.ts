@@ -37,7 +37,7 @@ import { checkPassageWith, type DeaiRules } from './engine.ts';
 export type { Finding, LevelId, Level, LevelRule, LevelsData, Detector, ProfileId, ProfileChoice } from './types.ts';
 export { LEVEL_IDS, PROFILES } from './types.ts';
 export { buildDoc, passageDoc, detectGenre, resolveProfile, type GenreGuess } from './doc.ts';
-export { runLevels, score, type Report, type LevelReport } from './engine.ts';
+export { runLevels, score, scoreWithModel, type Report, type LevelReport, type ModelItem } from './engine.ts';
 
 let loading: Promise<{ data: LevelsData; rules: DeaiRules }> | null = null;
 /** The level data and the de-AI rules the regex detectors reuse, loaded once. */

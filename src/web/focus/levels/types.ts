@@ -68,6 +68,8 @@ export interface Finding {
   level: LevelId; rule_id: string; detector: string; severity: Severity;
   quote: string; match?: string; paragraph?: string; section: string;
   problem_zh: string; fix_zh: string;
-  /** 0-1, from the detector: how much this finding weighs in the score. */
+  /** 0-1, from the detector: how much this finding weighs in the score. Below 0.6 it is a candidate for a reader and costs nothing. */
   confidence?: number;
+  /** The level score cannot exceed this while the finding stands (a missing required section). */
+  cap?: number;
 }

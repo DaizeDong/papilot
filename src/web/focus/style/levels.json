@@ -1085,10 +1085,10 @@
      "false_positives": "Context and gap sentences in the abstract are not claims; release and availability statements.",
      "impl": "claimTrace",
      "scope": "document",
-     "problem_zh": "这句主张在结果节里找不到对应的数字或段落(候选,需人工或模型确认)。",
+     "problem_zh": "这句主张里「{detail}」在结果节里找不到对应的数字或段落(候选,需人工或模型确认,不计分)。",
      "fix_zh": "确认它由哪条结果支撑,并在结果节里写出;找不到就删掉或降级。",
      "confidence": 0.5,
-     "fp_impl": "Implemented: gap and release sentences are not candidates. Candidate-only detector: confidence 0.5, low severity."
+     "fp_impl": "Implemented: gap and release sentences are not candidates. Candidate-only detector: confidence 0.5, low severity. Round 2: each clause is traced separately, by its key nouns (half of its content words in one results paragraph) or by an approximate number that overlaps a value in a results paragraph about the same thing: about half = 0.4 to 0.6, about a third, a quarter, about a dozen = 9 to 15, about/roughly/~ X = X +/- 20%, a stated value spans its rounding. Confidence 0.5: below 0.6 it costs no score."
     },
     {
      "id": "ST-D11",
@@ -1171,14 +1171,59 @@
      "id": "ST-D33",
      "rule_id": "ST-5",
      "kind": "structural",
-     "spec": "Section roles by title. Paper or report: an abstract (environment), an introduction and a conclusion section must exist. Blog or essay: a closing section (Conclusion, Takeaways, Wrapping Up) must exist; a TL;DR box at the top does not replace it.",
+     "spec": "Section roles by title. Paper or report: an abstract, an introduction and a conclusion section must exist; a recognised summary box (TL;DR, Key Takeaways) counts as the abstract in every genre. Blog or essay: a closing section (Conclusion, Takeaways, Wrapping Up) must exist; a TL;DR box at the top does not replace it.",
      "threshold": "Any required part missing.",
      "false_positives": "A conclusion folded into a section titled otherwise (e.g. the first paragraph of Limitations): the reader decides whether it does the job, but the missing section is still reported.",
      "impl": "requiredSections",
      "scope": "document",
-     "problem_zh": "{detail}。缺失不能当作通过:读者找不到回答缺口、点名读者和外推范围的那一节。",
-     "fix_zh": "在文末加一节结论(博客可以叫 Takeaways),用一两段回答开头的问题、说清对谁有用、适用到哪里为止。",
-     "fp_impl": "New: reports missing required parts by genre so absence is not read as a pass."
+     "problem_zh": "缺少必备的一节(每一项缺失各有自己的说明)。",
+     "fix_zh": "补上缺的那一节。",
+     "fp_impl": "Reports missing required parts by genre so absence is not read as a pass. Each missing part (abstract, introduction, conclusion) carries its own message and fix; a TL;DR or Key Takeaways box satisfies the abstract requirement. While a part is missing the level score is capped at 75, so a missing section costs at least as much as a high-severity cluster."
+    },
+    {
+     "id": "ST-D34",
+     "rule_id": "ST-4",
+     "kind": "structural",
+     "impl": "headlineNumbers",
+     "scope": "document",
+     "confidence": 0.8,
+     "severity": "medium",
+     "spec": "Numbers (percentages and decimals) in the title and in the first sentence of every figure or table caption, against the numbers of the abstract or summary box. A headline number traces when it is one of the summary values or range ends at the summary precision, or when the caption names its source (a model, an aggregate such as median or mean, a cross-reference, a parenthesis). Otherwise: a single value inside a summary range is reported (which member is it?), and a value found nowhere in the summary or the body is reported.",
+     "threshold": "Any headline number that does not trace.",
+     "false_positives": "A caption that names its source in words the pointer list does not know; a headline rounded differently from the summary.",
+     "problem_zh": "标题或图题里的数字和摘要对不上,也没有说明来源:{detail}。",
+     "fix_zh": "让标题里的数字和摘要用同一个口径(同一个数或同一个范围),或者在图题里写明它来自哪个模型或哪种汇总(中位数、平均)。",
+     "fp_impl": "New in round 2. Source pointers exempt: a model name, on/for/in/of + a capitalised name with a digit, median/mean/average/typical/best/worst/pooled/overall/each/every/per, \\ref, a parenthesis. Integers without a percent sign (32 Steps, Top 5) are labels and skipped."
+    },
+    {
+     "id": "ST-D35",
+     "rule_id": "ST-8",
+     "kind": "structural",
+     "impl": "mixedBases",
+     "scope": "document",
+     "confidence": 0.7,
+     "severity": "medium",
+     "spec": "A range in the abstract or summary box whose two ends come from different table rows or body sentences, in a text that declares a second sample base for part of its population: a sentence saying some numbers are not directly comparable, not on the same footing, or come from a smaller/different cohort or subset; or the same population counted with different sample sizes or unit nouns (500 prompts per model here, a 200-prompt subset or 200 sequences per model there). Skipped when the summary sentence itself names the base (cohort, per-prompt, subset, not directly comparable).",
+     "threshold": "Any such range.",
+     "false_positives": "A range whose ends happen to come from the same base although the text declares another base for different analyses; a range that the next summary sentence qualifies.",
+     "problem_zh": "摘要里的范围混了两种样本口径:{detail}。",
+     "fix_zh": "在摘要的这个范围旁边写明口径(例如「其中三个模型用 200 个提示的较小样本」),或者按口径拆成两个范围,只把可比的那一组放进标题数字。",
+     "fp_impl": "New in round 2. A range written whole in one place counts as neither end; values match at the summary precision (4.8 and 5.3 both read as 5). Ends found in the same table row or sentence are one base."
+    },
+    {
+     "id": "ST-D36",
+     "rule_id": "ST-7",
+     "kind": "structural",
+     "impl": "pendingSettled",
+     "scope": "document",
+     "confidence": 0.7,
+     "severity": "medium",
+     "spec": "Sentences, captions and reading guides that describe an analysis as still running, ongoing, in progress, pending or not yet finished. Topic: the pending sentence with its subsection title, run-in head and figure title. Any sentence elsewhere (outside the pending paragraph) that shares at least three content words with the topic, states a finding (a finding verb, barely, hardly, does not, transfers, works) and carries no hedge or scope qualifier (may, might, so far, preliminary, at the X level, X-level, if, whether) is reported; high severity in a summary box, abstract, FAQ answer or conclusion.",
+     "threshold": "Any settled restatement; at most three per paper.",
+     "false_positives": "A settled sentence about a finished part of the same analysis (the document-level result while the token-level one runs) that names its scope in words the hedge list does not know.",
+     "problem_zh": "这里把还在进行中的分析写成了定论:{detail}。",
+     "fix_zh": "在这句里写明结论目前只覆盖已经完成的那部分(例如「在请求级别上」「目前」),或者等分析跑完再下结论。",
+     "fp_impl": "New in round 2. Questions, sentences with a pending marker themselves and the pending paragraph are skipped."
     },
     {
      "id": "ST-D17",
@@ -1327,7 +1372,7 @@
      "fp_impl": "Implemented: a first sentence with a citation and a number (a measured trend) passes."
     }
    ],
-   "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.\n\nAlways check, and report when found, these two story problems that code cannot see:\n- Claim stronger than its evidence (N3, EX13, ST-4): a sentence in the title, abstract or summary box, contributions, conclusion or an FAQ answer that states more than the results support: a universal (\"no larger model could do better\") where only some variants were tried, a quantity named as a stronger one than was measured (end-to-end latency for a simulated cost), a finding still being run stated as settled, or a mechanism offered as an explanation of other work without a test. Quote the claim, name the result it outruns, and narrow it in fix_zh.\n- Missing premise (ST-8, IN5): a condition the headline result depends on (a sampling temperature or decoding setting, a model subset, a dataset, a cost model) that is stated only in the setup and not next to the claim or in the limitations. Name the condition and where the claim should carry it.\nIf the paper has no conclusion section, report that under ST-5: absence is a finding, not a pass.",
+   "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.\n\nAlways check, and report when found, these three story problems that code cannot see:\n- Claim stronger than its evidence (N3, EX13, ST-4): a sentence in the title, abstract or summary box, contributions, conclusion or an FAQ answer that states more than the results support: a universal (\"no larger model could do better\") where only some variants were tried, a quantity named as a stronger one than was measured (end-to-end latency or decode time for a simulated cost), a mechanism offered as an explanation of other work without a test, or a design recommendation for a setting that was never measured. Quote the claim, name the result it outruns, and narrow it in fix_zh.\n- Missing premise (ST-8, IN5): a condition the headline result depends on (a sampling temperature or decoding setting, a model subset or cohort, a dataset, a cost model) that is stated only in the setup and not next to the claim or in the limitations, including a summary range that pools results measured on different cohorts or sample sizes. Name the condition and where the claim should carry it.\n- Pending analysis stated as a conclusion (ST-7): an analysis the text calls still running, ongoing, partial or not yet finished in one place (a caption, a reading guide, an FAQ answer, Limitations) that another place (the summary box, an FAQ answer, the conclusion, a results sentence) states as settled without that qualifier. Quote the settled sentence and name where the text says the analysis is unfinished.\nIf the paper has no conclusion section, report that under ST-5: absence is a finding, not a pass.",
    "rewrite_prompt": "Rewrite the passage to fix STORY-level problems only: make the central claim the same in title, abstract, last intro paragraph and conclusion; order the arc context -> gap -> idea -> evidence -> implication; size every claim to its evidence and carry its scope (domain, datasets, models tested) in the claim sentence; move claims that rest on pending analyses out of the abstract, contributions and conclusion into the evidence paragraph or limitations; fold a secondary finding into the central claim as a consequence, or demote it; end the abstract on the answer and the conclusion on an implication addressed to a named reader.\n\nFidelity is absolute: keep every fact, number, number macro (such as \\MeanGainAll), \\cite key, \\label, \\ref and \\cref target exactly; never write a number that is not in the passage or its macros; add no claim, result, experiment or citation; never strengthen a claim (suggest < indicate < show < demonstrate < prove) and never drop a hedge that marks real uncertainty. You may weaken or narrow a claim, reorder sentences, merge or split sentences, and delete sentences that report activity without a claim.\n\nDo not polish wording, rhythm or paragraph structure beyond what the story fix needs; those belong to other levels. Use the author's terms, one name per concept. Return only the rewritten LaTeX, followed by a line '%% story-changes:' and one comment line per change naming the rule id."
   },
   {
@@ -2300,7 +2345,7 @@
      "scope": "document",
      "problem_zh": "实验设置节以外出现模型分工或具体设置({detail})。",
      "fix_zh": "把这句移到实验设置节(或其角色表),这里只用角色名指代。",
-     "fp_impl": "Implemented (reworked): a setting needs a configuring verb or phrase; result sentences that only report a named model's value, sentences about cited work, recap blocks, captions and the Limitations section are not settings."
+     "fp_impl": "Implemented (reworked): a setting needs a configuring verb or phrase; result sentences that only report a named model's value, sentences about cited work, recap blocks, captions and the Limitations section are not settings. Round 2: a sample size configured in place (we used a cohort of 300 sequences, we replayed on 4 nodes) counts as a setting, still only with a configuring verb."
     },
     {
      "id": "FW-D3",
@@ -3774,19 +3819,30 @@
      "spec": "Last sentence of a results, discussion or conclusion paragraph, case-insensitive: \\b(?:still\\s+(?:running|untested|ongoing|pending|under\\s+way)|(?:has|have)\\s+not\\s+(?:yet\\s+)?(?:run|been\\s+run|tested|reported|trained|applied|evaluated)|do(?:es)?\\s+not\\s+(?:yet\\s+)?(?:show|establish|tell\\s+us|prove)|cannot\\s+(?:yet\\s+)?say|remains?\\s+(?:untested|unknown|open)|is\\s+(?:only\\s+)?a\\s+correlation|leave\\s+(?:this|it)\\s+(?:to|for)\\s+future\\s+work)\\b",
      "threshold": "any match outside the Limitations section",
      "false_positives": "The Limitations section itself; a sentence that states the caveat and then the landing in a later clause ('... does not show X, so we claim only Y').",
-     "run": {
-      "unit": "last",
-      "sections": [
-       "results",
-       "discussion",
-       "conclusion"
-      ],
-      "match": "\\b(?:still\\s+(?:running|untested|ongoing|pending|under\\s+way)|(?:has|have)\\s+not\\s+(?:yet\\s+)?(?:run|been\\s+run|tested|reported|trained|applied|evaluated)|do(?:es)?\\s+not\\s+(?:yet\\s+)?(?:show|establish|tell\\s+us|prove)|cannot\\s+(?:yet\\s+)?say|remains?\\s+(?:untested|unknown|open)|is\\s+(?:only\\s+)?a\\s+correlation|leave\\s+(?:this|it)\\s+(?:to|for)\\s+future\\s+work)\\b",
-      "unless": "\\bso\\s+we\\b|\\btherefore\\b|\\bwe\\s+(?:claim|conclude)\\s+only\\b|,\\s*so\\b|;\\s*(?:so|hence|thus)\\b"
-     },
+     "run": [
+      {
+       "unit": "last",
+       "sections": [
+        "results",
+        "discussion",
+        "conclusion"
+       ],
+       "match": "\\b(?:still\\s+(?:running|untested|ongoing|pending|under\\s+way)|(?:has|have)\\s+not\\s+(?:yet\\s+)?(?:run|been\\s+run|tested|reported|trained|applied|evaluated)|do(?:es)?\\s+not\\s+(?:yet\\s+)?(?:show|establish|tell\\s+us|prove)|cannot\\s+(?:yet\\s+)?say|remains?\\s+(?:untested|unknown|open)|is\\s+(?:only\\s+)?a\\s+correlation|leave\\s+(?:this|it)\\s+(?:to|for)\\s+future\\s+work)\\b",
+       "unless": "\\bso\\s+we\\b|\\btherefore\\b|\\bwe\\s+(?:claim|conclude)\\s+only\\b|,\\s*so\\b|;\\s*(?:so|hence|thus)\\b"
+      },
+      {
+       "unit": "last",
+       "sections": [
+        "results",
+        "discussion",
+        "conclusion"
+       ],
+       "match": "\\b(?:compare|read|use|take)\\s+(?:them|these|it|this|those)\\b[^.;]{0,60}\\brather\\s+than\\b|\\b(?:was|were|is|are)\\s+not\\s+(?:yet\\s+)?measured\\b|\\b(?:were|was)\\s+not\\s+(?:run|tested|evaluated)\\b|\\bwhich\\s+have\\s+only\\b[^.]{0,40}\\bso\\s+far\\b"
+      }
+     ],
      "problem_zh": "段落以局限或保留意见收尾,结论没有落地。",
      "fix_zh": "把保留意见放在证据之后、结论之前,最后一句写这段的意义。",
-     "fp_impl": "Implemented: the Limitations section is outside the scan; a caveat that lands in a later clause (', so', '; hence') passes."
+     "fp_impl": "Implemented: the Limitations section is outside the scan; a caveat that lands in a later clause (', so', '; hence') passes. Round 2: also a last sentence that tells the reader how not to compare the numbers (compare them ... rather than ...) or says what was not measured; this second pattern has no \"so\" exemption, since its \"so\" introduces the caveat itself."
     },
     {
      "id": "PGD-example-paragraph",
@@ -3870,7 +3926,7 @@
      "scope": "paragraph",
      "problem_zh": "段落长度不合适({detail})。",
      "fix_zh": "一段 60 到 180 词、三到八句:太短就并入相邻段,太长就按论点拆开。",
-     "fp_impl": "Implemented: abstract, lists, recap blocks, run-in items, two-sentence leads after a heading, section-closing paragraphs and data-availability lines are exempt; display math joins its paragraph."
+     "fp_impl": "Implemented: abstract, lists, recap blocks, run-in items, two-sentence leads after a heading, section-closing paragraphs and data-availability lines are exempt; display math joins its paragraph. Round 2: display math that a colon introduces, or that sits inside an unfinished sentence, is merged with the text after it whatever its case, so text-formula-text counts as one paragraph."
     },
     {
      "id": "PGD-orphan",
@@ -5189,7 +5245,7 @@
      "scope": "paragraph",
      "problem_zh": "数字太密({detail}),正文在复述表格。",
      "fix_zh": "正文只写方向和一两个关键数字,其余留在表里。",
-     "fp_impl": "Implemented (reworked): only result numbers count (citations, labels, setup counts and formula content excluded); runs only in results, discussion, abstract and introduction, not on recap blocks or captions; a pattern-plus-exception sentence is not counted."
+     "fp_impl": "Implemented (reworked): only result numbers count (citations, labels, setup counts and formula content excluded); runs only in results, discussion, abstract and introduction, not on recap blocks or captions; a pattern-plus-exception sentence is not counted. Round 2: per sentence a range (a to b, a-b, a–b, from a to b, between a and b) counts as one quantity; a sentence with exactly three quantities and a comparator (against, than, versus, compared with, relative to) passes."
     },
     {
      "id": "NR-8.D1",
@@ -5230,11 +5286,11 @@
       ],
       "match": "\\b(?:improv(?:es|ed|ement)|increas(?:es|ed)|decreas(?:es|ed)|gain(?:s|ed)?|outperform\\w*|higher|lower|better|worse|fewer)\\b",
       "also": "\\d",
-      "unless": "\\b(?:than|over|from\\b.{1,80}?\\bto|vs\\.?|versus|against|relative to|compared (?:to|with)|instead of|baseline)\\b|\\bas\\b[^.;]{1,80}\\bas\\b"
+      "unless": "\\b(?:than|over|from\\b.{1,80}?\\bto|vs\\.?|versus|against|relative to|compared (?:to|with)|instead of|baseline)\\b|\\bas\\b[^.;]{1,80}\\bas\\b|\\b(?:where|while|whereas)\\b[^.;]{0,80}\\b(?:is|are|was|were|does|do|did)\\s+(?:better|worse|higher|lower|faster|slower)\\b|\\b\\d+\\s+(?:comparisons|pairs|cases|settings|runs)\\s+(?:where|in\\s+which)\\b|\\bgains?\\b[^.;]{0,60}\\band\\s+loses?\\b"
      },
      "problem_zh": "带数字的比较没有写明参照(比什么、从多少到多少)。",
      "fix_zh": "写出度量名、参照对象和单位。",
-     "fp_impl": "Partial: 'more than N' is not matched; a comparator in the previous sentence's subject needs the model."
+     "fp_impl": "Partial: 'more than N' is not matched; a comparator in the previous sentence's subject needs the model. Round 2: the comparator is searched in the whole sentence, including a where/while clause that names the better or worse alternative; a comparative inside an \"N comparisons where ...\" count and a gains-and-loses pair (a value and its opposite) pass."
     },
     {
      "id": "EX6.D1",
@@ -5436,7 +5492,7 @@
      "fp_impl": "By construction: a pointer earlier in the paragraph counts; only results paragraphs are checked. Also: a text that never cross-references is skipped, and panel (a) counts as a pointer."
     }
    ],
-   "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlso report, under NR-17 or EX8, any sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled quantity named as a measured one), and any caveat that sits far from the claim it limits; quote the claim and say which condition or caveat must move next to it.",
+   "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlways check, and report when found, these three problems even though they touch the claim:\n- A sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled or simulated quantity named as a measured one, a universal from a few cases): report under NR-17 or EX8, quote the claim and say which condition must move next to it.\n- A missing premise: a result sentence whose meaning depends on a setting stated only elsewhere (sampling temperature or decoding settings, the model subset or cohort the number comes from, a cost model): report under NR-17 and name the premise that must travel with the number.\n- A pending analysis stated as a conclusion: a sentence that states as settled what another sentence, caption or FAQ answer calls still running, partial or not yet finished: report under NR-17 and quote the settled sentence.\nAlso report any caveat that sits far from the claim it limits (NR-17).",
    "rewrite_prompt": "Rewrite the passage to fix NARRATION-level problems only: sentence order, linkage, register and altitude. Keep every fact, number, LaTeX macro, \\cite, \\cref, \\ref and \\label exactly as written; do not add claims, results, hedges or examples that are not in the source; do not change section structure or terminology.\n\nApply in this order:\n1. Altitude: in Method, replace instance names and settings with the role they play and move the settings into a parenthetical note marked \"(Setup: ...)\" so the author can relocate them; never delete a setting. In Results, turn procedure sentences into the finding they condition, keeping at most one short reminder of the condition.\n2. Register: remove specification and product voice; keep \"must\" only in criteria.\n3. Order: put known information first and the new point last; bring the verb next to its subject; split sentences with more than two clause joins; put the general statement before its example; give parallel findings identical syntax.\n4. Numbers: keep at most two numbers per sentence in prose, preferring the difference over the two endpoints, and add the comparator if it is stated elsewhere in the passage; where a number repeats one already given in the passage, replace the repeat with a reference to the finding. Never drop a number from the passage entirely: if you remove it from a sentence, list it in a final line \"Moved to table: ...\".\n5. Skeletons: rewrite \"not X but Y\" as the positive claim unless X is a rival hypothesis named in the passage; replace staged reveals, signposting sentences, summary closers, participle tails and restatements with direct statements or delete them; replace additive connectors with the real relation or nothing; keep caveats next to the claim they limit.\n\nReturn only the rewritten LaTeX passage (plus the optional \"Moved to table:\" line)."
   },
   {
@@ -6613,7 +6669,7 @@
        "SOTA"
       ]
      },
-     "fp_impl": "Implemented: a configurable field whitelist (config.whitelist), hardware and model numbers (H100), units after numbers (25 GB/s) and \\texttt are skipped; a lower-case long form counts as a definition and is reported only for not being Title Case."
+     "fp_impl": "Implemented: a configurable field whitelist (config.whitelist), hardware and model numbers (H100), units after numbers (25 GB/s) and \\texttt are skipped; a lower-case long form counts as a definition and is reported only for not being Title Case. Round 2: an all-capitals acronym after a word that cannot spell it (a planning (RL) step) is reported as a wrong expansion."
     },
     {
      "id": "PA11-a",
@@ -6828,12 +6884,13 @@
        "discussion"
       ],
       "match": "\\b(?:outperform\\w*|better|worse|stronger|weaker|cheaper)\\b",
-      "unless": "\\b(?:than|vs\\.?|versus|over|compared\\s+(?:to|with)|relative\\s+to|against|from\\s+[^.]{1,60}?\\s+to|baseline|is better|are better)\\b|\\b(?:lower|higher)\\s+is\\s+better\\b",
-      "unless_prev": "\\b(?:than|vs\\.?|versus|compared\\s+(?:to|with)|relative\\s+to|against|baseline)\\b"
+      "unless": "\\b(?:than|vs\\.?|versus|over|compared\\s+(?:to|with)|relative\\s+to|against|from\\s+[^.]{1,60}?\\s+to|baseline|is better|are better)\\b|\\b(?:lower|higher)\\s+is\\s+better\\b|\\b(?:when|if|once|as|whenever)\\b[^.;]{0,80}\\b(?:gets?|becomes?|grows?|turns?)\\s+(?:cheaper|better|worse|stronger|weaker)\\b",
+      "unless_prev": "\\b(?:than|vs\\.?|versus|compared\\s+(?:to|with)|relative\\s+to|against|baseline)\\b",
+      "skip_cited": true
      },
      "problem_zh": "比较级没有写明和什么比。",
      "fix_zh": "写出比较对象,有测量时写出差距。",
-     "fp_impl": "Implemented: 'lower is better' passes. Ordinal labels and fixed phrases use words outside the list."
+     "fp_impl": "Implemented: 'lower is better' passes. Ordinal labels and fixed phrases use words outside the list. Round 2: 'gets/becomes + comparative' inside a when/if/once/as clause passes (the comparator is the case where the condition does not hold), and a sentence that carries a citation describes cited work and passes."
     },
     {
      "id": "WD-8-a",
@@ -6852,11 +6909,16 @@
        "unit": "sentence",
        "match": "\\b(?:consistently|uniformly|across\\s+the\\s+board)\\b",
        "unless": "\\b(?:all|every|each)\\s+(?:\\d+|two|three|four|five|six|seven|eight|nine|ten)\\b|\\b(?:all|every|each)\\s+\\w+\\s+(?:models|cells|benchmarks|tasks|seeds|datasets|settings)\\b|\\bhow\\s+consistently\\b"
+      },
+      {
+       "unit": "sentence",
+       "match": "\\b(?:nearly|almost|virtually|essentially|practically)\\s+(?:indistinguishable|identical|the\\s+same)\\b|\\bindistinguishable\\b",
+       "unless": "\\bwithin\\b|\\d+(?:\\.\\d+)?\\s*(?:points?|pp|%)|\\binterval\\b|\\d+(?:\\.\\d+)?\\s*(?:to|–|-)\\s*\\d|[+−±]\\s*\\d|\\bby\\s+(?:at\\s+most\\s+)?(?:about\\s+)?\\d"
       }
      ],
      "problem_zh": "「相当」「一致地」这类词没有给出容差或范围。",
      "fix_zh": "写明差距在多少以内,或「所有」具体指哪几项。",
-     "fp_impl": "Implemented: negated 'close to' (nothing came close to), numeric ranges and signed differences pass; 'how consistently' passes. Definitional universals need a reader."
+     "fp_impl": "Implemented: negated 'close to' (nothing came close to), numeric ranges and signed differences pass; 'how consistently' passes. Definitional universals need a reader. Round 2: nearly/virtually indistinguishable, identical or the same also need a margin in the sentence."
     },
     {
      "id": "PA6-a",

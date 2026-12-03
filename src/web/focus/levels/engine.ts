@@ -35,6 +35,9 @@ const noArgs = (latex: string) => latex.replace(/\\(?:cite[a-z]*|[cC]ref|ref|eqr
 /** A sentence carries a citation (it describes cited work). */
 const cited = (latex: string) => /\\(?:no)?cite[a-zA-Z]*\b|\{\[\}\s*\d|\[\d+(?:,\s*\d+)*\]/.test(latex);
 const NUM = String.raw`(?<![\w.\\{-])(?!(?:19|20)\d\d\b)\d+(?:[.,]\d+)?(?![\w-])`;
+// The ends of a hyphenated range ("0.42-0.57"): the first end may be followed by a hyphen before a digit, the second may follow one.
+const NUM_OPEN = String.raw`(?<![\w.\\{-])(?!(?:19|20)\d\d\b)\d+(?:[.,]\d+)?(?!\w|-(?!\d))`;
+const NUM_END = String.raw`(?!(?:19|20)\d\d\b)\d+(?:[.,]\d+)?(?![\w-])`;
 const UNIT = String.raw`(?:\s*(?:\\%|%|points?\b|pp\b|×|\\times))?`;
 // Numbers that label rather than report: Section 5, layer 4, Figure 2, N = 16, a model version (Llama 3, Model-X 2.5).
 const LABEL_BEFORE = /(?:\b(?:Sections?|Secs?\.|Figures?|Figs?\.|Tables?|Tabs?\.|Appendix|Eqs?\.|Equations?|Chapters?|[Ll]ayers?|[Ll]ines?|Steps?|Rounds?|[Tt]iers?|[Ll]evels?|[Vv]ersions?|v|top-?|pass@)\s*~?|\b[A-Za-z]\s*=\s*|\b(?:[A-Z][A-Za-z]*[A-Z0-9-][\w-]*|Terminus|Llama|Gemini|Claude|Qwen|Mistral|Phi|Gemma|Kimi|GLM|Python|CUDA|Ubuntu)\s+)$/;
@@ -50,7 +53,7 @@ export function numberSpans(latex: string, doc: Doc): NumberSpan[] {
   t = t.replace(/\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$/g, ' ')
     .replace(/\\\(([\s\S]*?)\\\)|\$([^$]*)\$/g, (_, a, b) => { const m = /(?:=|\\approx|\\sim)\s*(\d*\.\d+)\s*$/.exec(a ?? b ?? ''); return m ? ` ${m[1]} ` : ' X '; })
     .replace(/\bbetween\s+(\S+)\s+and\s+(?=\d)/g, '$1 to ');
-  const re = new RegExp(`(${NUM})(${UNIT})(?:\\s*(?:to|--|–|—)\\s*(${NUM})(${UNIT}))?`, 'g');
+  const re = new RegExp(`(${NUM_OPEN})(${UNIT})(?:(?:\\s*(?:to|--|–|—)\\s*|-)(${NUM_END})(${UNIT}))?`, 'g');
   for (const m of t.matchAll(re)) {
     if (LABEL_BEFORE.test(t.slice(Math.max(0, m.index! - 24), m.index!))) continue;
     const clean = (x?: string) => (x || '').replace(/\\/g, '').replace(/\s+/g, '');
@@ -67,6 +70,36 @@ export function numberSpans(latex: string, doc: Doc): NumberSpan[] {
 export function numberTokens(latex: string, doc: Doc, results = false, ranges = false): string[] {
   return numberSpans(latex, doc).filter(x => !results || x.result).flatMap(x => ranges ? [x.token] : x.values);
 }
+/** A quantity as an interval, percentages as fractions: a stated value spans its rounding (0.55 is 0.545 to 0.555), a range
+ *  its two ends, an approximate value (about, roughly, ~) 20% either side, and a vague quantifier its usual span
+ *  (about half 0.4 to 0.6, about a dozen 9 to 15). */
+export interface Quantity { lo: number; hi: number; approx: boolean; text: string; ends: number[]; range: boolean; half: number }
+const VAGUE: [RegExp, number, number][] = [
+  [/\b(?:about|roughly|around|nearly|almost|approximately|over|under|just\s+over|just\s+under)?\s*(?:a\s+|one\s+)?half\b/gi, 0.4, 0.6],
+  [/\b(?:about|roughly|around|nearly|almost)?\s*(?:a|one)\s+third\b/gi, 0.25, 0.42], [/\btwo[\s-]thirds\b/gi, 0.58, 0.75],
+  [/\b(?:about|roughly|around|nearly|almost)?\s*(?:a|one)\s+quarter\b/gi, 0.18, 0.32], [/\bthree[\s-]quarters\b/gi, 0.68, 0.82],
+  [/\b(?:about|roughly|around|nearly|almost)?\s*(?:a|one)\s+tenth\b/gi, 0.07, 0.13], [/\b(?:about|roughly|around|nearly|almost)?\s*a\s+dozen\b/gi, 9, 15],
+];
+export function quantities(plain: string): Quantity[] {
+  const out: Quantity[] = [];
+  for (const [r, lo, hi] of VAGUE) for (const m of plain.matchAll(r)) out.push({ lo, hi, approx: true, text: m[0].trim(), ends: [lo, hi], range: true, half: 0 });
+  const val = (x: string, pct: boolean) => Number(x.replace(/,/g, '')) / (pct ? 100 : 1);
+  for (const m of plain.matchAll(/(~\s*|\b(?:about|roughly|around|approximately|nearly|almost|some)\s+)?(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*(%|\s*percent\b)?(?:\s*(?:to|-|–|—)\s*(\d[\d,]*(?:\.\d+)?)\s*(%|\s*percent\b)?)?(?![\w.]*\d)/gi)) {
+    const pct = Boolean(m[3] || m[5]), approx = Boolean(m[1]);
+    if (!m[4] && !pct && /^(?:19|20)\d\d$/.test(m[2])) continue;
+    const a = val(m[2], pct), b = m[4] ? val(m[4], pct) : a;
+    if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+    // Half of the last stated digit: 0.55 spans 0.545 to 0.555; 12% spans 11.5% to 12.5%.
+    const half = 0.5 * 10 ** -((m[2].split('.')[1] || '').length) / (pct ? 100 : 1);
+    const lo = Math.min(a, b), hi = Math.max(a, b), slack = approx ? 0.2 * hi : 0;
+    out.push({ lo: lo - half - slack, hi: hi + half + slack, approx, text: m[0].trim(), ends: [lo, hi], range: Boolean(m[4]), half });
+  }
+  return out;
+}
+/** A stated value read at another's precision: 4.8 and 5.3 both round to "5"; 0.30 is "30%". */
+const roundsTo = (x: number, q: Quantity, end: number) => Math.abs(x - end) <= q.half + 1e-9;
+const overlaps = (a: Quantity, b: Quantity) => a.lo <= b.hi + 1e-9 && b.lo <= a.hi + 1e-9;
+
 /** Greek letters and calligraphic symbols in a sentence's math, as content words: math shared between sentences is shared content. */
 const symbols = (latex: string) => new Set([...latex.matchAll(/\\(alpha|beta|gamma|delta|epsilon|kappa|lambda|mu|nu|pi|rho|sigma|tau|phi|chi|psi|omega|theta|eta|mathcal\{[A-Z]\})/g)].map(m => 'sym:' + m[1]));
 /** A recap block: TL;DR, Key Takeaways, or an FAQ answer. Repetition is its job. */
@@ -98,10 +131,11 @@ const POINTER_BACK = /\((?:see\s+)?(?:Section|Sec\.|Figure|Fig\.|Table|Appendix)
 const sentencesOf = (doc: Doc, roles?: Role[]) => doc.paras.filter(p => !roles || roles.includes(p.role)).flatMap(p => p.sentences.map((s, i) => ({ p, s, i })));
 const sectionTitle = (doc: Doc, p: Para | null, fallback = '全文') => p ? p.section + (p.subsection ? ' / ' + p.subsection : '') : fallback;
 
-function emit(c: Ctx, p: Para | null, quote: string, detail = '', opts: { severity?: Severity; match?: string; section?: string; confidence?: number } = {}) {
+function emit(c: Ctx, p: Para | null, quote: string, detail = '', opts: { severity?: Severity; match?: string; section?: string; confidence?: number; problem?: string; fix?: string; cap?: number } = {}) {
   const fill = (s?: string) => (s || '').replace('{detail}', detail);
   c.out.push({ level: c.level.id, rule_id: c.rule.id, detector: c.det.id, severity: opts.severity || c.det.severity || c.rule.severity, quote: short(quote), match: opts.match,
-    paragraph: p?.key, section: opts.section || sectionTitle(c.doc, p), problem_zh: fill(c.det.problem_zh) || detail, fix_zh: fill(c.det.fix_zh), confidence: opts.confidence ?? c.det.confidence ?? 1 });
+    paragraph: p?.key, section: opts.section || sectionTitle(c.doc, p), problem_zh: opts.problem ?? (fill(c.det.problem_zh) || detail), fix_zh: opts.fix ?? fill(c.det.fix_zh), confidence: opts.confidence ?? c.det.confidence ?? 1,
+    ...(opts.cap !== undefined ? { cap: opts.cap } : {}) });
 }
 /** Spans inside quotation marks: quoted titles, prompts and prior claims are not the author's wording. */
 const quoted = (text: string) => [...text.matchAll(/“[^”]*”|``[\s\S]*?''|"[^"\n]{2,200}"/g)].map(m => [m.index!, m.index! + m[0].length] as [number, number]);
@@ -261,17 +295,27 @@ const IMPLS: Record<string, Impl> = {
   claimTrace(c) {
     const results = c.doc.paras.filter(p => p.role === 'results');
     if (!results.length) return;
-    const resLatex = results.map(p => p.body).join('\n'), resSets = results.map(p => content(p.plain));
-    // Context and gap sentences and release statements are not claims.
+    const resLatex = results.map(p => p.body).join('\n'), res = results.map(p => ({ set: content(p.plain), nums: quantities(p.plain) }));
+    // Context and gap sentences and release statements are not claims. A summary box states its claims in rounded words
+    // (about half, about a dozen): each clause is traced by its key nouns, or by an approximate number that overlaps a value
+    // in a results paragraph about the same thing.
     const cands = absParas(c.doc).concat(c.doc.paras.filter(p => p.role === 'conclusion')).flatMap(p => p.sentences.map(s => ({ p, s })))
-      .filter(x => /\b(?:show|shows|find|finds|lower|raise|stay|stays|keep|keeps|agree|cost|costs|drop|drops|fall|falls|outperform\w*)\b/i.test(x.s.plain) || numberTokens(x.s.latex, c.doc).some(t => t.startsWith('\\')))
-      .filter(x => !/\b(?:however|remains?\s+(?:open|unclear|unknown)|lack|we\s+(?:release|open-source)|is\s+available|are\s+available)\b/i.test(x.s.plain));
+      .filter(x => /\b(?:show|shows|find|finds|lower|raise|stay|stays|keep|keeps|agree|cost|costs|drop|drops|fall|falls|outperform\w*|recovers?|captures?|saves?)\b/i.test(x.s.plain) || numberTokens(x.s.latex, c.doc).some(t => t.startsWith('\\')) || quantities(x.s.plain).some(q => q.approx))
+      .filter(x => !/\b(?:however|remains?\s+(?:open|unclear|unknown)|lack|we\s+(?:release|open-source)|is\s+available|are\s+available)\b/i.test(x.s.plain))
+      // A recommendation to readers (we urge, maintainers can, builders should) is an implication, not a result to trace.
+      .filter(x => !/\bwe\s+(?:also\s+)?(?:urge|recommend|suggest|encourage)\b|\b(?:should|must)\b|\b(?:maintainers|practitioners|developers|builders|researchers|users|readers|designers)\s+(?:\w+\s+)?(?:can|could|should|may|need)\b/i.test(x.s.plain));
     for (const { p, s } of cands) {
       const macros = numberTokens(s.latex, c.doc).filter(t => t.startsWith('\\'));
       if (macros.some(m => resLatex.includes(m))) continue;
-      const set = content(s.plain);
-      if (resSets.some(r => jaccard(set, r) >= 0.25 || shared(set, r) >= Math.max(4, set.size * 0.6))) continue;
-      emit(c, p, s.latex, '', { severity: 'low' });
+      const whole = content(s.plain);
+      if (res.some(r => jaccard(whole, r.set) >= 0.25 || shared(whole, r.set) >= Math.max(4, whole.size * 0.6))) continue;
+      const clauses = s.plain.split(/;\s+|,\s+(?:and|but|while|whereas)\s+/).reduce<string[]>((acc, x) => { if (acc.length && content(x).size < 4) acc[acc.length - 1] += ' ' + x; else acc.push(x); return acc; }, []);
+      const open = clauses.filter(cl => {
+        const set = content(cl), qs = quantities(cl);
+        if (res.some(r => shared(set, r.set) >= Math.max(3, Math.ceil(set.size * 0.5)))) return false;
+        return !res.some(r => shared(set, r.set) >= 2 && qs.some(q => r.nums.some(n => overlaps(q, n))));
+      });
+      if (open.length) emit(c, p, s.latex, short(open[0], 120), { severity: 'low' });
     }
   },
   spine(c) {
@@ -301,11 +345,107 @@ const IMPLS: Record<string, Impl> = {
     // Absence is a finding, not a pass: the parts a reader of this genre expects. A paper or report needs an abstract, an
     // introduction and a conclusion; a blog needs a closing section that answers its question (a summary box at the top
     // does not replace it).
-    const roles = new Set(c.doc.sections.map(s => s.role));
-    const need: [Role[], string][] = c.blog ? [[['conclusion'], '结论节(Conclusion、Takeaways 或 Wrapping Up)']]
-      : [[['abstract'], '摘要(abstract 环境)'], [['intro'], '引言节'], [['conclusion'], '结论节']];
-    for (const [rs, name] of need) if (!rs.some(r => roles.has(r)))
-      emit(c, null, `(没有${name})`, `缺少${name}。最后一节是「${c.doc.sections[c.doc.sections.length - 1]?.title || ''}」`, { section: '全文', severity: 'high' });
+    // A recognised summary box (TL;DR, Key Takeaways) does the abstract's job in any genre. Each missing part carries its own
+    // message, and while one is missing the level score is capped at 75: a missing part costs at least a high-severity cluster.
+    const roles = new Set<Role>(c.doc.sections.map(s => s.role));
+    if (c.doc.paras.some(p => p.role === 'summary')) roles.add('abstract');
+    const last = c.doc.sections[c.doc.sections.length - 1]?.title || '';
+    const parts: { role: Role; name: string; problem: string; fix: string }[] = [
+      { role: 'abstract', name: '摘要', problem: '缺少摘要:正文前既没有 abstract 环境,也没有 TL;DR 或 Key Takeaways 摘要框。缺失不能当作通过:读者读到正文之前不知道主张和证据。', fix: '在正文前加一段摘要(博客可以是 TL;DR 摘要框),写出问题、缺口、主张和一两个关键数字。' },
+      { role: 'intro', name: '引言节', problem: '缺少引言节:正文没有一节交代问题、缺口和本文的回答。缺失不能当作通过。', fix: '在摘要之后加引言,按「领域、缺口、本文做了什么、发现了什么」写三到五段。' },
+      { role: 'conclusion', name: '结论节', problem: `缺少结论节(Conclusion、Takeaways 或 Wrapping Up),最后一节是「${last}」。缺失不能当作通过:读者找不到回答缺口、点名读者和外推范围的那一节。`, fix: '在文末加一节结论(博客可以叫 Takeaways),用一两段回答开头的问题、说清对谁有用、适用到哪里为止;已经写在别的节里的结论段落挪过去。' },
+    ];
+    const need = c.blog ? parts.filter(x => x.role === 'conclusion') : parts;
+    for (const x of need) if (!roles.has(x.role))
+      emit(c, null, `(没有${x.name})`, '', { section: '全文', severity: 'high', problem: x.problem, fix: x.fix, cap: 75 });
+  },
+  mixedBases(c) {
+    // A summary range that spans two sample bases. The text declares a second base for part of its population (a sentence
+    // saying some results are not directly comparable or sit on a different cohort, or the same population counted in
+    // different units: 500 prompts here, 200 sequences there); a range in the abstract or summary box whose two ends come
+    // from different table rows or sentences then mixes them unless the summary names the base.
+    const body = c.doc.paras.filter(p => p.role !== 'summary' && p.role !== 'abstract');
+    const NONCOMP = /\bnot\s+(?:directly\s+|strictly\s+)?comparable\b|\bcannot\s+be\s+compared\s+directly\b|\bnot\s+(?:be\s+)?compared\s+directly\b|\b(?:not|rather\s+than)\s+on\s+(?:exactly\s+)?the\s+same\s+footing\b|\b(?:smaller|larger|different|separate)\s+(?:[\d,]+-\w+\s+)?(?:cohort|sample|subset|prompt\s+set|split)\b/i;
+    const marker = body.flatMap(p => p.sentences).find(s => NONCOMP.test(s.plain));
+    const UNITS = 'prompts?|sequences?|trajectories|trajectory|samples?|examples?|tasks?|instances?|problems?|questions?|episodes?|conversations?|documents?|requests?';
+    const bases = new Map<string, Set<string>>();
+    for (const s of body.flatMap(p => p.sentences)) if (/\b(?:each|every|per)\s+(?:of\s+the\s+)?(?:\w+\s+){0,3}?(?:models?|checkpoints?|systems?|agents?)\b|\bcohort\b/i.test(s.plain))
+      for (const m of s.plain.matchAll(new RegExp(String.raw`\b(\d[\d,]{1,})(?:-|\s+)(?:[a-z]+\s+)?(${UNITS})\b`, 'gi'))) { const u = m[2].toLowerCase().replace(/ies$/, 'y').replace(/s$/, ''); bases.set(u, (bases.get(u) || new Set()).add(m[1].replace(/,/g, ''))); }
+    const units = new Set(bases.keys()), twoBases = [...bases.values()].some(v => v.size >= 2) || units.size >= 2;
+    if (!marker && !twoBases) return;
+    // Where each value appears: body sentences and table rows; a range written whole counts as neither end.
+    const spots: { id: string; vals: number[] }[] = [];
+    const points = (t: string) => quantities(t).filter(q => !q.range && !q.approx).map(q => q.ends[0]);
+    body.forEach((p, k) => p.sentences.forEach((s, i) => spots.push({ id: `${k}s${i}`, vals: points(s.plain) })));
+    // Tables are not prose paragraphs: their rows come from the sections' source.
+    c.doc.sections.forEach((sec, k) => { for (const m of sec.text.matchAll(/\\begin\{(longtable|tabular\*?|tabularx)\}([\s\S]*?)\\end\{\1\}/g))
+      m[2].split(/\\\\/).forEach((row, r) => spots.push({ id: `t${k}.${m.index}.${r}`, vals: /&/.test(row) ? points(toPlain(row.replace(/&/g, ' ; '), c.doc.macros)) : [] })); });
+    // The summary item a sentence belongs to (a Key Takeaways bullet), for the population it speaks about.
+    // In a running paragraph (an abstract) the population is named in the sentence itself.
+    const itemOf = (p: Para, latex: string) => { const head = latex.replace(/^\s*\\item\b\s*/, '').slice(0, 40); return p.list ? items(p).find(it => it.includes(head)) || latex : latex; };
+    const POPULATION = /\b(?:all|every|each|across)\s+(?:the\s+)?(?:\w+\s+){0,3}?(?:models?|checkpoints?|systems?|agents?|tasks?|datasets?|families)\b|\b(?:\d+|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty)\s+(?:\w+\s+){0,3}?(?:models?|checkpoints?|systems?|agents?|families)\b/i;
+    for (const x of absSents(c.doc)) {
+      if (/\b(?:cohort|per[- ](?:prompt|sequence|request)|subset|not\s+directly\s+comparable|on\s+(?:the\s+)?same\s+(?:prompts|footing|cohort))\b/i.test(x.s.plain)) continue;
+      // Only a range stated over a population (nine models, every model) can pool two bases.
+      if (!POPULATION.test(toPlain(itemOf(x.p, x.s.latex), c.doc.macros))) continue;
+      const mixed = quantities(x.s.plain).filter(q => q.range && !q.approx).filter(q => {
+        const at = q.ends.map(e => new Set(spots.filter(s => s.vals.some(v => roundsTo(v, q, e))).map(s => s.id)));
+        return at[0].size > 0 && at[1].size > 0 && ![...at[0]].some(id => at[1].has(id));
+      }).map(q => ({ token: q.text }));
+      if (!mixed.length) continue;
+      const why = marker ? `正文说「${short(marker.plain, 110)}」` : `正文里同一批对象有不同的样本口径(${[...bases.entries()].map(([u, v]) => [...v].map(n => `${n} ${u}`).join('、')).join(';')})`;
+      emit(c, x.p, x.s.latex, `${mixed.map(m => m.token).join('、')} 的两端来自不同的行或句子,${why}`);
+    }
+  },
+  headlineNumbers(c) {
+    // A number in the title or a figure's title sentence is a headline. It should be one of the summary's numbers, or carry
+    // its source (which model, which aggregate); a single value that sits inside a summary range without saying which member
+    // it is, or a value found nowhere in the text, does not trace.
+    const summary = absSents(c.doc).flatMap(x => quantities(x.s.plain));
+    if (!summary.length) return;
+    const prose = c.doc.paras.filter(p => p.role !== 'summary' && p.role !== 'abstract').flatMap(p => quantities(p.plain));
+    const POINTER = new RegExp(String.raw`\b(?:on|for|in|of)\s+(?:the\s+)?[A-Z][\w.-]*\d|\b(?:median|mean|average|typical|best|worst|pooled|overall|each|every|per)\b|\\[cC]?ref\{|\(|${MODEL}`);
+    const heads = [{ text: c.doc.title, where: '标题' }, ...c.doc.floats.map(f => ({ text: toPlain(f.caption, c.doc.macros).split(/(?<=[.!?])\s+/)[0] || '', where: c.doc.sections[f.section]?.title || '图表' }))];
+    for (const h of heads) {
+      if (!h.text || POINTER.test(h.text)) continue;
+      const bad: string[] = [];
+      for (const q of quantities(h.text).filter(q => !q.approx && !q.range && /%|\./.test(q.text))) {
+        const v = q.ends[0];
+        // One of the summary's own numbers (a value or a range end, at the summary's precision) traces.
+        if (summary.some(s => !s.approx && s.ends.some(e => roundsTo(v, s, e) && roundsTo(e, q, v)))) continue;
+        const inside = summary.find(s => s.range && !s.approx && v > s.ends[0] && v < s.ends[1]);
+        if (inside) bad.push(`${q.text} 落在摘要的范围「${inside.text}」里,没说是哪一个`);
+        else if (!prose.some(p => !p.approx && p.ends.some(e => roundsTo(v, p, e)))) bad.push(`${q.text} 在摘要和正文里都找不到`);
+      }
+      if (bad.length) emit(c, null, h.text, bad.join(';'), { section: h.where });
+    }
+  },
+  pendingSettled(c) {
+    // An analysis described as still running in one place (a caption, a reading guide, an FAQ answer) and stated as a settled
+    // conclusion elsewhere. The topic is the pending sentence with its subsection, run-in head and figure title; a sentence
+    // elsewhere that shares at least three of its content words, makes a finding and carries no hedge or scope qualifier
+    // (may, so far, at the document level) is reported.
+    const PENDING = /\b(?:still\s+(?:running|underway|in\s+progress|being\s+(?:run|computed|evaluated|collected))|(?:is|are)\s+(?:ongoing|in\s+progress|pending|underway)|not\s+yet\s+(?:finished|complete[d]?|run|available|done|in)|ha(?:ve|s)\s+not\s+(?:yet\s+)?finished|will\s+(?:be\s+)?(?:report(?:ed)?|update[d]?|add(?:ed)?)\s+(?:in|when|once)|results?\s+(?:are\s+)?pending|work\s+in\s+progress)\b/i;
+    const HEDGE = /\b(?:may|might|could|so\s+far|prelim\w*|tentative\w*|we\s+expect|expected|appears?\s+to|seems?\s+to|for\s+now|not\s+yet|pending|until|(?:at|on)\s+the\s+[\w-]+\s+level|[\w-]+-level|if\b|whether)\b/i;
+    // Words most paragraphs use (the paper's own domain: model, expert, benchmark) say nothing about which analysis is meant.
+    const df = new Map<string, number>(); for (const p of c.doc.paras) for (const w of content(p.plain)) df.set(w, (df.get(w) || 0) + 1);
+    const common = (w: string) => (df.get(w) || 0) > 0.2 * c.doc.paras.length;
+    const GENERIC = new Set(['still', 'running', 'run', 'suite', 'check', 'result', 'number', 'value', 'higher', 'lower', 'elsewhere', 'post', 'paper', 'report', 'every', 'step']);
+    const topicOf = (plain: string, extra: string) => new Set([...content(plain + ' ' + extra)].filter(w => !GENERIC.has(w) && !common(w)));
+    const pend: { topic: Set<string>; text: string; para?: string }[] = [];
+    for (const p of c.doc.paras) for (const s of p.sentences) if (PENDING.test(s.plain)) pend.push({ topic: topicOf(s.plain, `${p.subsection} ${p.runin}`), text: s.plain, para: p.key });
+    for (const f of c.doc.floats) for (const t of [f.caption, f.note || '']) { const plain = toPlain(t, c.doc.macros); for (const s of plain.split(/(?<=[.!?;])\s+/)) if (PENDING.test(s)) pend.push({ topic: topicOf(s, `${toPlain(f.caption, c.doc.macros).split(/(?<=[.!?])\s+/)[0]} ${f.subsection}`), text: s }); }
+    if (!pend.length) return;
+    let n = 0;
+    const seen = new Set<string>();
+    for (const p of c.doc.paras) for (const s of p.sentences) {
+      if (n >= 3 || PENDING.test(s.plain) || HEDGE.test(s.plain) || /\?\s*$/.test(s.plain) || /\b(?:should|must|need\s+to|we\s+(?:urge|ask|recommend))\b/i.test(s.plain) ||!(new RegExp(FINDING, 'i').test(s.plain) || /\b(?:barely|hardly|does\s+not|do\s+not|did\s+not|no\s+longer|never|always|works?|transfers?|changes?)\b/i.test(s.plain))) continue;
+      const set = content(s.plain);
+      const hit = pend.find(x => x.para !== p.key && shared(set, x.topic) >= 3);
+      if (!hit || seen.has(s.plain)) continue;
+      seen.add(s.plain); n++;
+      emit(c, p, s.latex, `另一处说「${short(hit.text, 100)}」`, { severity: isRecap(p) || p.role === 'summary' || p.role === 'abstract' || p.role === 'conclusion' ? 'high' : 'medium' });
+    }
   },
   conclusionClose(c) {
     const ps = c.doc.paras.filter(p => p.role === 'conclusion'); if (!ps.length) return;
@@ -382,7 +522,9 @@ const IMPLS: Record<string, Impl> = {
       if (cited(s.latex) || /\b(?:its|their)\s+(?:model|setup|study|paper)\b|\bthey\s+(?:use|ran|train)/i.test(s.plain)) return;
       const model = new RegExp(`(?:${MODEL}|${HARNESS})`).exec(t);
       const role = model && new RegExp(ROLE_VERB, 'i').test(t.slice(Math.max(0, model.index - 80), model.index + model[0].length + 80));
-      const setting = new RegExp(`${RUNS}|${LIMIT}`, 'i').test(t) && new RegExp(CONFIG, 'i').test(s.plain);
+      // A sample size configured in place (we used a cohort of 300 sequences, we replayed on 4 nodes) is a setting too.
+      const SAMPLE = String.raw`\b\d[\d,]*\s+(?:[a-z-]+\s+){0,2}?(?:sequences|prompts|trajectories|forks|fork\s+points|branches|ranks|GPUs|nodes)\b|\bcohort\s+of\s+\d`;
+      const setting = new RegExp(`${RUNS}|${LIMIT}|${SAMPLE}`, 'i').test(t) && new RegExp(CONFIG, 'i').test(s.plain);
       if (!role && !setting) return;
       const isLead = c.doc.paras.filter(q => q.group === p.group)[0] === p && i < 2;
       if (isLead && /^(?:This analysis|Here we|For this (?:analysis|experiment|comparison))|instead of|unlike the default/i.test(s.plain)) return;
@@ -814,12 +956,17 @@ const IMPLS: Record<string, Impl> = {
     // Per sentence only result numbers count; for the paragraph, data sizes and other counts (500 examples) count too.
     const EXCEPTION = /\b(?:on|in|for)\s+(?:every|each)\s+\w+[^.;:]*,\s*(?:while|except|but|whereas)\b|\bon\s+\w+\s+of\s+the\s+\w+\b[^.]*(?:[;,]\s*(?:but\s+|while\s+)?[A-Z]|\bexcept\b)|\bexcept\b/;
     for (const p of c.doc.paras.filter(q => ['results', 'discussion', 'abstract', 'intro'].includes(q.role) && !isRecap(q))) {
-      // Two ranges and nothing else are two claims, one range each.
-      const per = p.sentences.map(s => { if (EXCEPTION.test(s.plain)) return 0; const xs = numberSpans(s.latex, c.doc).filter(x => x.result); return xs.length <= 2 && xs.every(x => x.range) ? xs.length : xs.flatMap(x => x.values).length; });
+      // Per sentence a range ("a to b", "a-b", "from a to b") is one quantity. Three quantities that are each set against a
+      // stated reference (against, than, versus) are a finding with its comparator, not a table read aloud.
+      const per = p.sentences.map(s => { if (EXCEPTION.test(s.plain)) return 0; const n = numberSpans(s.latex, c.doc).filter(x => x.result).length;
+        return n === 3 && /\b(?:against|than|versus|vs\.?|compared\s+(?:to|with)|relative\s+to)\b/i.test(s.plain) ? 0 : n; });
       const total = p.sentences.reduce((n, s) => n + (EXCEPTION.test(s.plain) ? 0 : numberSpans(s.latex, c.doc).filter(x => x.result || Number(x.values[0].replace(/,/g, '')) >= 10).flatMap(x => x.values).length), 0);
       const raw = p.sentences.map(s => numberTokens(s.latex, c.doc, true).length);
-      const worst = total > 6 ? raw.indexOf(Math.max(...raw)) : per.indexOf(Math.max(...per));
-      if (total > 6) emit(c, p, p.sentences[worst]?.latex || '', `本段 ${total} 个数字`);
+      // A paragraph of four or more result quantities that runs to six values (ranges as two) reads a table aloud even when
+      // no single sentence is dense: a roll call of one value and one range per model.
+      const quantities4 = (p.role === 'results' || p.role === 'discussion') && per.reduce((n, k) => n + k, 0) >= 4 && total >= 6 && p.sentences.filter((_, i) => per[i] > 0).length >= 2;
+      const worst = total > 6 || quantities4 ? raw.indexOf(Math.max(...raw)) : per.indexOf(Math.max(...per));
+      if (total > 6 || quantities4) emit(c, p, p.sentences[worst]?.latex || '', `本段 ${total} 个数字`);
       else if (per[worst] > 2) emit(c, p, p.sentences[worst].latex, `一句 ${per[worst]} 个数字`);
     }
   },
@@ -1015,7 +1162,14 @@ const IMPLS: Record<string, Impl> = {
       for (const x of order) for (const m of x.s.plain.matchAll(/([A-Za-z][A-Za-z-]+(?:\s+(?:of|for|and|the|in|on|to|[A-Za-z][A-Za-z-]+)){0,6})\s+\(([A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*)s?\)/g)) {
         // The long form must spell the acronym: its words' initials end with the acronym's letters.
         const initials = m[1].split(/[\s-]+/).filter(w => !/^(?:of|for|and|the|in|on|to)$/i.test(w)).map(w => w[0].toUpperCase()).join('');
-        if (!initials.endsWith(m[2].replace(/[^A-Z]/g, '').slice(-Math.min(initials.length, m[2].replace(/[^A-Z]/g, '').length)))) continue;
+        if (!initials.endsWith(m[2].replace(/[^A-Z]/g, '').slice(-Math.min(initials.length, m[2].replace(/[^A-Z]/g, '').length)))) {
+          // An all-capitals acronym after a word that cannot spell it ("a planning (RL) step"): the expansion is wrong.
+          const letters = m[2].replace(/[^A-Z]/g, ''), word = m[1].split(/\s+/).pop() || '';
+          if (u === 1 && m[2] === letters && letters.length >= 2 && letters.length <= 4 && /^[a-z]/i.test(word) && word[0].toUpperCase() !== letters[letters.length - 1]) {
+            report(x.p, `${word} (${m[2]})`, `缩写 ${m[2]} 前面的词「${word}」拼不出这个缩写:括号前应是它的全称,或者去掉括号里的缩写。`);
+          }
+          continue;
+        }
         if (defs.has(m[2])) { if (u === 1) report(x.p, x.s.latex, `缩写 ${m[2]} 在正文里定义了两次。`); } else defs.set(m[2], x.i);
         // The long form: words from the end until their initials cover the acronym.
         const need = m[2].replace(/[^A-Z]/g, '').length, ws = m[1].split(/\s+/);
@@ -1134,10 +1288,23 @@ function runLevel(data: LevelsData, level: Level, doc: Doc, profile: ProfileId, 
  *  rule broken in earnest costs a few points. */
 export function score(findings: Finding[], words: number) {
   const perRule = new Map<string, number>();
-  for (const f of findings) perRule.set(f.rule_id, (perRule.get(f.rule_id) || 0) + WEIGHT[f.severity] * (f.confidence ?? 1));
+  // A candidate below confidence 0.6 waits for a reader (or the model diagnosis) and costs nothing.
+  for (const f of findings) if ((f.confidence ?? 1) >= 0.6) perRule.set(f.rule_id, (perRule.get(f.rule_id) || 0) + WEIGHT[f.severity] * (f.confidence ?? 1));
   let penalty = 0;
   for (const w of perRule.values()) penalty += Math.min(6, w);
-  return Math.round(100 * Math.exp(-penalty / (30 + 10 * Math.max(1, words / 1500))));
+  const cap = Math.min(100, ...findings.map(f => f.cap ?? 100));
+  return Math.min(cap, Math.round(100 * Math.exp(-penalty / (30 + 10 * Math.max(1, words / 1500)))));
+}
+
+/** One finding of a model diagnosis, as the panel keeps it. */
+export interface ModelItem { quote: string; rule_id: string; problem_zh?: string; fix_zh?: string }
+/** The level score with a model diagnosis folded in: each model finding costs its rule's severity at full confidence, unless a
+ *  code finding of the same rule already marks the same text. The code-only score stays what the detectors alone can see. */
+export function scoreWithModel(findings: Finding[], items: ModelItem[], level: Level, words: number) {
+  const key = (q: string) => q.replace(/\\[A-Za-z]+\*?|[{}$\\]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40);
+  const extra: Finding[] = items.filter(it => it.rule_id && !findings.some(f => f.rule_id === it.rule_id && key(f.quote).length > 8 && (key(f.quote).includes(key(it.quote).slice(0, 25)) || key(it.quote).includes(key(f.quote).slice(0, 25)))))
+    .map(it => ({ level: level.id, rule_id: it.rule_id, detector: 'model', severity: level.rules.find(r => r.id === it.rule_id)?.severity || 'medium', quote: it.quote, section: '', problem_zh: it.problem_zh || '', fix_zh: it.fix_zh || '', confidence: 1 }));
+  return score([...findings, ...extra], words);
 }
 
 export function runLevels(data: LevelsData, rules: DeaiRules, doc: Doc, profile: ProfileId): Report {

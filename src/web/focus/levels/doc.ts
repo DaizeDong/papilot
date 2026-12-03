@@ -204,19 +204,35 @@ export function buildDoc(main: string, files: Map<string, string>, rawMacros: Re
   const where = (src: string, from: number) => { const head = src.split('\n').find(l => l.trim() && !/^\s*%/.test(l))?.trim().slice(0, 60) || ''; return head ? text.indexOf(head, from) : -1; };
   const labels = [...text.matchAll(/\\(?:textbf|section\*|subsection\*|paragraph\*?)\{([^{}]{2,40})\}/g)].filter(m => SUMMARY_LABEL.test(m[1])).map(m => ({ name: m[1].replace(/[:.]\s*$/, '').trim(), pos: m.index!, end: m.index! + m[0].length }));
   const raw = documentParagraphs(main, files, rawMacros);
-  const merged: (Paragraph & { pos: number; math?: boolean })[] = [];
+  const merged: (Paragraph & { pos: number; math?: boolean; afterMath?: boolean })[] = [];
   let at = 0;
   for (let i = 0; i < raw.length; i++) {
     const p = raw[i], pos = where(p.src, at);
     if (pos >= 0) at = pos;
     const prev = merged[merged.length - 1];
     const same = prev && prev.section === p.section && prev.subsection === p.subsection;
+    // Display math the paragraph reader leaves out (it is not prose): found in the source between two paragraphs. Text that a
+    // colon introduces or an unfinished sentence leads into the formula, and text after it in lower case, is one paragraph
+    // with it; otherwise the paragraph after the formula starts fresh after math.
+    const gap = same && prev.pos >= 0 && pos > prev.pos ? text.slice(prev.pos + prev.src.trim().length, pos) : '';
+    if (same && /\\\[|\$\$|\\begin\{(?:equation|align|gather|multline)\*?\}/.test(gap) && !/\\(?:sub)*section\*?\{|\\begin\{(?:figure|table)/.test(gap) && !DISPLAY_ONLY.test(p.src)) {
+      const before = prev.src.replace(/\s+$/, ''), introduced = /:$/.test(before) || !/[.!?][)\]'"”’}]*$/.test(before);
+      if (!RUNIN.test(p.src) && !/^\s*\\(?:begin|item)\b/.test(p.src) && (introduced || /^\s*[a-z]/.test(p.src))) {
+        prev.src += '\n\n' + gap.trim() + '\n\n' + p.src; prev.math = true; continue;
+      }
+      merged.push({ ...p, pos, afterMath: true });
+      continue;
+    }
     if (DISPLAY_ONLY.test(p.src)) {
       if (!same) continue;
+      // The text after the formula continues the paragraph when it starts in lower case ("which gives ..."), or when the text
+      // before the formula introduces it with a colon or stops mid-sentence: then the formula is part of a sentence and what
+      // follows, capitalised or not, finishes the same point. A run-in head, list or environment after it starts fresh.
+      const before = prev.src.replace(/\s+$/, ''), introduced = !prev.math && (/:$/.test(before) || !/[.!?][)\]'"”’}]*$/.test(before));
       prev.src += '\n\n' + p.src; prev.math = true;
-      // The text after the formula continues the sentence when it starts in lower case ("which gives ...").
       const next = raw[i + 1];
-      if (next && next.section === p.section && next.subsection === p.subsection && /^\s*[a-z]/.test(next.src)) { prev.src += '\n\n' + next.src; i++; }
+      if (next && next.section === p.section && next.subsection === p.subsection && !DISPLAY_ONLY.test(next.src) && !RUNIN.test(next.src) && !/^\s*\\(?:begin|item|section|subsection)\b/.test(next.src)
+        && (/^\s*[a-z]/.test(next.src) || introduced)) { prev.src += '\n\n' + next.src; i++; }
       continue;
     }
     // A bibliography read in through \input is not prose.
@@ -246,7 +262,7 @@ export function buildDoc(main: string, files: Map<string, string>, rawMacros: Re
     if (role === 'summary' || (para.runin.trim().endsWith('?') && FAQ.test(`${p.section} ${p.subsection}`))) para.recap = true;
     if (p.pos >= 0 && k > 0) {
       const between = (x: number) => x > prevPos && x < p.pos;
-      para.after = headings.some(h => between(h.pos)) ? 'heading' : floats.some(f => between(f.pos)) ? 'float' : merged[k - 1].math && /\\\]\s*[.,;]?\s*$|\$\$\s*[.,;]?\s*$/.test(merged[k - 1].src) ? 'math' : undefined;
+      para.after = headings.some(h => between(h.pos)) ? 'heading' : floats.some(f => between(f.pos)) ? 'float' : p.afterMath || (merged[k - 1].math && /\\\]\s*[.,;]?\s*$|\$\$\s*[.,;]?\s*$/.test(merged[k - 1].src)) ? 'math' : undefined;
     } else if (k === 0) para.after = 'heading';
     return para;
   });
