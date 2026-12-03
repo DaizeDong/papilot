@@ -93,7 +93,7 @@ export const localProviders: Provider[] = [
     note: 'Licensed under SAIPL v1.0 (copyleft for network use); fine for personal local use.' }),
   localProvider('local-fakespot', 'Fakespot RoBERTa AI Text Detection v1 (local)', 'fakespot', { docs: 'https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1' }),
   localProvider('fingerprint', 'Model fingerprint (local classifier)', 'fingerprint', {
-    env: ['PAPILOT_FINGERPRINT_MODEL', 'PAPILOT_DETECT_PYTHON'],
+    env: ['PAPILOT_FINGERPRINT_MODEL'],
     note: 'A scikit-learn joblib pipeline whose classes are model names, one of them "human"; P(AI) = 1 - P(human).',
   }),
 ];

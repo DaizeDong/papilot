@@ -17,7 +17,7 @@ The focus view (the default page; `/?classic=1` opens the classic view) has an *
 | Fakespot RoBERTa AI Detection v1 (Apache-2.0) | Local | Python sidecar | Runs here |
 | Model fingerprint | Local | `PAPILOT_FINGERPRINT_MODEL` | scikit-learn joblib pipeline |
 
-"Verified" means the adapter reads only fields that the vendor's public API reference documents. That reference was checked on 2026-12-02. No adapter has been run against a live key here. Copyleaks scores sections rather than sentences, and Pangram scores windows. The hub maps both onto sentences by character overlap.
+"Verified" means the adapter reads only fields that the vendor's public API reference documents. That reference was checked on 2026-12-02. No adapter has been run against a live key here. Copyleaks scores sections rather than sentences, and Pangram scores windows. The hub maps both onto sentences by character overlap. Local detectors judge each sentence inside a window of its neighbours at least 60 words long, because detectors misjudge very short text.
 
 The aggregate's overall score is the mean of the providers' overall scores. Each sentence takes the highest score any provider gave it.
 

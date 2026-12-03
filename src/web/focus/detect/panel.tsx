@@ -62,7 +62,7 @@ export function DetectDialog({ open, onClose, api, projectId, passage, macros, c
         <span className="fx-dt-name">{p.name}</span>
         <span className="fx-dt-tag">{p.kind === 'api' ? 'API · 文本发给厂商' : '本地 · 不出本机'}</span>
         {!p.verified && <span className="fx-dt-tag fx-dt-warn" title={p.note}>接口未核实</span>}
-        <span className="fx-meta">{p.available ? '可用' : `未启用:设置 ${p.env.join(' + ')}`}{!p.available && p.reason && p.kind === 'local' ? `(${p.reason})` : ''}</span>
+        <span className="fx-meta">{p.available ? '可用' : `未启用:设置 ${p.env.join(' + ')}`}{!p.available && p.reason && p.kind === 'local' && !/^Set /.test(p.reason) ? `(${p.reason})` : ''}</span>
       </label>)}
     </section>
     <div className="fx-bar">
@@ -119,6 +119,7 @@ function EnhanceView({ e, onApply }: { e: Enhanced; onApply?: () => Promise<void
       {e.model && <span className="fx-meta">改写模型 {e.model}</span>}
       {e.spellcheck === 'heuristic' && <span className="fx-meta">没有词表,拼写只做了近似检查</span>}
     </div>
+    {!e.accepted && e.rounds.at(-1)?.reason && <p className="fx-why">最后一轮:{e.rounds.at(-1)!.reason!.replace(/^writer failed:/, '改写模型调用失败:').replace(/^no sentence scores at or above/, '没有句子达到阈值')}</p>}
     {e.accepted && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
     {e.accepted && onApply && <div className="fx-bar"><button type="button" className="fx-primary" disabled={applying} onClick={() => { setApplying(true); void onApply().finally(() => setApplying(false)); }}>写入稿子</button>
       <span className="fx-meta">只替换选中段落的原文;稿子在此期间改过就不写入。</span></div>}

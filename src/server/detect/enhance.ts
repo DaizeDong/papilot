@@ -126,7 +126,13 @@ export async function enhance(opts: EnhanceOptions): Promise<EnhanceResult> {
       model = reply.model || model;
       const parsed = parseJson<{ rewrites?: { id: number; latex: string }[] }>(reply.reply);
       rewrites = Array.isArray(parsed?.rewrites) ? parsed.rewrites : [];
-    } catch (error) { round.reason = `writer failed: ${(error as Error).message.slice(0, 300)}`; continue; }
+    } catch (error) {
+      const message = (error as Error).message;
+      round.reason = `writer failed: ${message.slice(0, 300)}`;
+      // A quota or rate limit will not clear within this request; later rounds would only repeat it.
+      if (/\b429\b|quota|usage limit|rate limit/i.test(message)) break;
+      continue;
+    }
 
     // Each sentence first passes fidelity and the guard on its own.
     const passing = new Map<number, string>();

@@ -169,9 +169,23 @@ def _chunks(sentences, count, limit=MAX_TOKENS - 16):
     return chunks
 
 
-def _windows(sentences):
-    """Each sentence with one neighbour on each side: a lone sentence is too short to judge."""
-    return [' '.join(sentences[max(0, i - 1):i + 2]) for i in range(len(sentences))]
+def _windows(sentences, min_words=60):
+    """Each sentence centred in a window of its neighbours, grown until it holds
+    at least min_words words: detectors misjudge short text (a lone sentence
+    reads as AI far too often), so a sentence is judged in context."""
+    out = []
+    for i in range(len(sentences)):
+        lo, hi = i, i + 1
+        size = len(sentences[i].split())
+        while size < min_words and (lo > 0 or hi < len(sentences)):
+            if lo > 0:
+                lo -= 1
+                size += len(sentences[lo].split())
+            if size < min_words and hi < len(sentences):
+                size += len(sentences[hi].split())
+                hi += 1
+        out.append(' '.join(sentences[lo:hi]))
+    return out
 
 
 def _split(text):
@@ -186,9 +200,7 @@ def score_transformer(key, text, sentences):
     chunk_p = predict([c for c, _ in chunks])
     total = sum(n for _, n in chunks) or 1
     overall = sum(p * n for p, (_, n) in zip(chunk_p, chunks)) / total
-    alone = predict(sentences)
-    window = predict(_windows(sentences))
-    per = [0.5 * a + 0.5 * w for a, w in zip(alone, window)]
+    per = predict(_windows(sentences))
     return {'overall': overall, 'sentences': [{'text': s, 'ai': p} for s, p in zip(sentences, per)], 'model': MODELS[key][0]}
 
 
