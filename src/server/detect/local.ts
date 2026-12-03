@@ -33,6 +33,8 @@ class Sidecar {
     if (!python || !fs.existsSync(SCRIPT)) throw new Error(python ? 'scripts/detect_local.py is missing.' : 'No Python interpreter found; set PAPILOT_DETECT_PYTHON.');
     const child = spawn(python, ['-u', SCRIPT], { cwd: ROOT, env: { ...process.env, PYTHONIOENCODING: 'utf-8', TOKENIZERS_PARALLELISM: 'false' }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     this.child = child;
+    // A write racing a kill (cancel) fails with EOF/EPIPE; the exit handler below already fails the pending jobs.
+    child.stdin.on('error', () => { /* handled on exit */ });
     readline.createInterface({ input: child.stdout }).on('line', line => {
       let msg: { id?: number; ok?: boolean; result?: unknown; error?: string };
       try { msg = JSON.parse(line); } catch { return; }
@@ -50,11 +52,19 @@ class Sidecar {
     return child;
   }
 
-  call<T>(op: string, payload: Record<string, unknown> = {}, timeoutMs = 15 * 60_000): Promise<T> {
+  call<T>(op: string, payload: Record<string, unknown> = {}, timeoutMs = 15 * 60_000, signal?: AbortSignal): Promise<T> {
+    signal?.throwIfAborted();
     const child = this.start(), id = this.next++;
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`local detector timed out (${op})`)); }, timeoutMs);
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
+      // The sidecar runs one job at a time and cannot interrupt a model mid-batch, so a cancelled job ends the
+      // process (its queued jobs fail with it) and the next call starts a fresh one; the probed model list is kept.
+      signal?.addEventListener('abort', () => {
+        if (!this.pending.has(id)) return;
+        this.pending.delete(id); clearTimeout(timer); reject(new Error('cancelled'));
+        this.child?.kill();
+      }, { once: true });
       child.stdin.write(JSON.stringify({ id, op, ...payload }) + '\n');
     });
   }
@@ -78,8 +88,8 @@ function localProvider(id: string, name: string, model: string, extra: Partial<P
     dataHandling: 'Runs on this machine; the passage never leaves it.',
     ...extra,
     available: () => Boolean(sidecar.info?.models.find(m => m.id === model)?.ok),
-    async score(text): Promise<DetectResult> {
-      const r = await sidecar.call<LocalReply>('score', { model, text, sentences: canonical(text).map(x => x.text) });
+    async score(text, opts): Promise<DetectResult> {
+      const r = await sidecar.call<LocalReply>('score', { model, text, sentences: canonical(text).map(x => x.text) }, undefined, opts?.signal);
       // A fingerprint classifier without a "human" class only attributes: overall is null.
       const attributionOnly = r.overall === null;
       return { overall: r.overall === null ? NaN : clamp01(r.overall), sentences: attributionOnly ? [] : r.sentences.map(s => ({ text: s.text, ai: clamp01(s.ai), ...(s.top ? { top: s.top } : {}) })), attribution: r.attribution, drivers: r.drivers, raw: { model: r.model, attributionOnly } };

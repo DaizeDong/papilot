@@ -10,7 +10,7 @@ import { toPlain, toReadable } from '../deai/plain.ts';
 export interface DeaiRules { entries: { id: string; pattern: string }[] }
 export interface LevelReport { id: LevelId; name_zh: string; score: number; findings: Finding[] }
 export interface Share { role: string; title: string; chars: number; share: number; range?: [number, number] }
-export interface StoryUnit { name: string; text: string; overlap?: number }
+export interface StoryUnit { name: string; text: string; overlap?: number; display?: string }
 export interface Report { levels: LevelReport[]; shares: Share[]; total: number; totalRange?: [number, number]; floats: number; floatRange?: [number, number]; story: StoryUnit[] }
 
 interface Ctx { doc: Doc; level: Level; det: Detector; rule: LevelRule; profile: ProfileId; blog: boolean; deai: Map<string, RegExp>; out: Finding[]; data: LevelsData }
@@ -244,9 +244,9 @@ export function storyUnits(doc: Doc): StoryUnit[] {
   const concl = doc.paras.filter(p => p.role === 'conclusion');
   const units: StoryUnit[] = [
     { name: '标题', text: doc.title },
-    { name: doc.paras.some(p => p.role === 'abstract') ? '摘要主张句' : '摘要框主张句', text: (claim.length ? claim : abs).map(s => s.plain).join(' ') },
-    { name: '引言末段', text: intro.length ? intro[intro.length - 1].plain : '' },
-    { name: '结论首两句', text: concl.length ? concl[0].sentences.slice(0, 2).map(s => s.plain).join(' ') : '' },
+    { name: doc.paras.some(p => p.role === 'abstract') ? '摘要主张句' : '摘要框主张句', text: (claim.length ? claim : abs).map(s => s.plain).join(' '), display: (claim.length ? claim : abs).map(s => toReadable(s.latex.replace(PANDOC_CITE, ' '), doc.macros)).join(' ') },
+    { name: '引言末段', text: intro.length ? intro[intro.length - 1].plain : '', display: intro.length ? toReadable(intro[intro.length - 1].body.replace(PANDOC_CITE, ' '), doc.macros) : '' },
+    { name: '结论首两句', text: concl.length ? concl[0].sentences.slice(0, 2).map(s => s.plain).join(' ') : '', display: concl.length ? concl[0].sentences.slice(0, 2).map(s => toReadable(s.latex.replace(PANDOC_CITE, ' '), doc.macros)).join(' ') : '' },
   ];
   const a = content(units[1].text);
   for (const u of units) if (u !== units[1] && u.text) u.overlap = Math.round(100 * jaccard(a, content(u.text))) / 100;

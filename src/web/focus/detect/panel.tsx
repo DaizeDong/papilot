@@ -43,7 +43,7 @@ function merge(parts: Detection[]): Detection {
 /** The enhancer's English round reasons, in the panel's language. */
 function zhReason(reason: string): string {
   const pick = /^no sentence reaches a combined signal of ([\d.]+)/.exec(reason);
-  if (pick) return `没有句子的综合信号达到 ${Math.round(Number(pick[1]) * 100)}%(检测器、指纹、风格检查和写作规则合起来算),所以这次不改写。表格里每句的「检测器最高分」只是单个检测器的分数,不是选句依据。`;
+  if (pick) return `没有句子的综合信号达到 ${Math.round(Number(pick[1]) * 100)}%(检测器、指纹、风格检查和写作规则合起来算),所以这次不改写。`;
   return reason
     .replace(/^writer failed:/, '改写模型调用失败:')
     .replace(/every rewrite failed fidelity or the anti-evasion guard/, '所有改写都没通过保真检查或反规避检查')

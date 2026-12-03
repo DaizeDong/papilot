@@ -96,7 +96,8 @@ export function FocusApp() {
   const [picked, setPicked] = useState<string[]>([]);
   const [dialog, setDialog] = useState<'' | 'settings' | 'compare' | 'check' | 'enhance' | 'coldread'>(''), [cmpId, setCmpId] = useState('');
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('model');
-  const [checkTab, setCheckTab] = useState<CheckTab>(() => read('papilot:focus:check-tab') === 'ai' ? 'ai' : 'writing');
+  // The checkup opens on the writing check every time: the AI tab's whole-paper scan keeps the CPU busy for minutes.
+  const [checkTab, setCheckTab] = useState<CheckTab>('writing');
   const settingsId = useId(), checkId = useId();
   const [style, setStyle] = useState<StyleData | null>(null);
   // Writing levels: the level a diagnosis or rewrite targets, and the paper type for proportions.
@@ -483,7 +484,7 @@ export function FocusApp() {
         {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" title="跳到下一段在改写或等你处理的段落" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}
-        <button type="button" disabled={!paras.length} title="全文写作体检(五个层级打分)和 AI 检测,在一个面板里切换" onClick={() => setDialog('check')}>体检全文</button>
+        <button type="button" disabled={!paras.length} title="全文写作体检(五个层级打分)和 AI 检测,在一个面板里切换" onClick={() => { setCheckTab('writing'); setDialog('check'); }}>体检全文</button>
         <button type="button" title="改写用的模型、论文主线、风格范文和改写版本" onClick={() => openSettings(state.brief ? 'model' : 'brief')}>打开设置</button>
         <Menu label="更多操作" title="不常用的操作" items={[
           { label: '打开本地论文文件夹', title: '选一个 LaTeX 文件夹,加入论文列表', onSelect: () => void addPaper() },
@@ -536,7 +537,7 @@ export function FocusApp() {
       </select></label>
     </SelectionBar>}
     <Modal open={dialog === 'check'} onClose={() => setDialog('')} title="全文体检" wide>
-      <TabList label="体检项目" idBase={checkId} value={checkTab} onChange={t => { setCheckTab(t); write('papilot:focus:check-tab', t); }} tabs={[
+      <TabList label="体检项目" idBase={checkId} value={checkTab} onChange={t => setCheckTab(t)} tabs={[
         { id: 'writing', label: '写作体检', title: '按故事、框架、段落、叙述、用词五层打分,列出问题和改法' },
         { id: 'ai', label: 'AI 检测', title: '用 AI 检测器估计每句像机器写的概率' }]}/>
       <div role="tabpanel" id={`${checkId}-panel`} aria-labelledby={`${checkId}-${checkTab}`} className="fx-tabpanel">

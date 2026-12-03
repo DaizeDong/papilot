@@ -2,6 +2,7 @@ import './levels.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { detectGenre, type Doc } from './doc.ts';
 import { toReadable } from '../deai/plain.ts';
+const squash = (t: string) => t.replace(/\s+/g, ' ').trim();
 import { runLevels, scoreWithModel, type DeaiRules, type Report } from './engine.ts';
 import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileChoice, type ProfileId, type Severity } from './types.ts';
 
@@ -25,6 +26,8 @@ export function CheckupPanel({ onClose, doc, data, rules, profile, onProfile, on
   diagnosers?: { id: string; label: string }[]; diagnoser?: string; onDiagnoser?: (id: string) => void;
 }) {
   const [tab, setTab] = useState<LevelId>(initialTab);
+  // The paper as written, whitespace folded, for telling whether a model finding still quotes the current text.
+  const source = useMemo(() => doc ? squash([doc.title, ...doc.paras.map(p => p.src), ...doc.floats.map(f => `${f.caption} ${f.note || ''}`)].join(' ')) : '', [doc]);
   const guess = useMemo(() => doc ? detectGenre(doc) : null, [doc]);
   const genre: ProfileId = profile === 'auto' ? guess?.profile || 'benchmark-report' : profile;
   const report = useMemo<Report | null>(() => doc && data && rules ? runLevels(data, rules, doc, genre) : null, [doc, data, rules, genre]);
@@ -62,7 +65,7 @@ export function CheckupPanel({ onClose, doc, data, rules, profile, onProfile, on
         {tab === 'story' && <StoryView report={report}/>}
         {tab === 'framework' && <FrameworkView report={report} profile={genre}/>}
         <p className="fx-meta">代码分 {lr.score}{withModel(tab) !== undefined ? ` · 含模型诊断 ${withModel(tab)}(模型诊断的发现按规则严重度计入)` : ' · 做过模型诊断后显示「含模型诊断」分'}{lr.findings.some(f => f.cap !== undefined) ? ` · 缺少必备章节,这一层封顶 ${Math.min(...lr.findings.map(f => f.cap ?? 100))}` : ''}</p>
-        <ModelBlock macros={doc?.macros || {}} level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName} diagnosers={diagnosers} diagnoser={diagnoser} onDiagnoser={onDiagnoser}/>
+        <ModelBlock source={source} macros={doc?.macros || {}} level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName} diagnosers={diagnosers} diagnoser={diagnoser} onDiagnoser={onDiagnoser}/>
         <Findings findings={lr.findings} rules={level.rules} onJump={key => { onClose(); onJump(key); }}/>
       </div>
     </>}
@@ -75,7 +78,7 @@ function StoryView({ report }: { report: Report }) {
     <p className="fx-meta">和摘要主张句的实词重合度,低于 0.15 会报 N1;只作提示,一致与否最终由模型诊断判断。</p>
     <dl className="fx-lv-units">{report.story.map(u => <div key={u.name}>
       <dt>{u.name}{u.overlap !== undefined && <span className="fx-meta"> · 重合 {u.overlap}</span>}</dt>
-      <dd>{u.text || <span className="fx-meta">(没找到)</span>}</dd>
+      <dd>{u.display || u.text || <span className="fx-meta">(没找到)</span>}</dd>
     </div>)}</dl>
   </section>;
 }
@@ -97,8 +100,9 @@ function FrameworkView({ report, profile }: { report: Report; profile: ProfileId
   </section>;
 }
 
-function ModelBlock({ macros, level, diagnosis, rules, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser }: { macros: Record<string, string>; level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string;
+function ModelBlock({ source, macros, level, diagnosis, rules, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser }: { source: string; macros: Record<string, string>; level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string;
   diagnosers?: { id: string; label: string }[]; diagnoser?: string; onDiagnoser?: (id: string) => void }) {
+  const stale = source && diagnosis?.items ? diagnosis.items.filter(f => !source.includes(squash(f.quote))).length : 0;
   // Every level can be diagnosed over the whole paper; the paragraph, narration and wording levels can also be diagnosed on a
   // selected passage from the bottom bar.
   return <section className="fx-lv-model">
@@ -109,8 +113,9 @@ function ModelBlock({ macros, level, diagnosis, rules, onDiagnose, agentName, di
     {level !== 'story' && level !== 'framework' && <p className="fx-meta fx-lv-hint">也可以只诊断一段:勾选段落,在底部选「{level === 'paragraph' ? '段落' : level === 'narration' ? '叙述' : '用词'}」层,再点「诊断问题」或「改写这几段」。</p>}
     {diagnosis?.note && <p className="fx-meta">实际用的模型:{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''}。{diagnosis.note}。</p>}
     {diagnosis?.status === 'failed' && <p className="fx-why fx-card-err">{diagnosis.error}</p>}
-    {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id);
-      return <li key={i}><q>{toReadable(f.quote, macros)}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
+    {stale > 0 && <p className="fx-meta fx-lv-stale">有 {stale} 条引文在当前稿里找不到:诊断之后原文可能改过,这些条目可能已过时,可以重新诊断。</p>}
+    {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id), gone = source && !source.includes(squash(f.quote));
+      return <li key={i} className={gone ? 'fx-lv-gone' : undefined}>{gone && <span className="fx-meta">[原文已改,可能过时] </span>}<q>{toReadable(f.quote, macros)}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
   </section>;
 }
 
