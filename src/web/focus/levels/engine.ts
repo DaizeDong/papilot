@@ -1298,12 +1298,14 @@ export function score(findings: Finding[], words: number) {
 
 /** One finding of a model diagnosis, as the panel keeps it. */
 export interface ModelItem { quote: string; rule_id: string; problem_zh?: string; fix_zh?: string }
-/** The level score with a model diagnosis folded in: each model finding costs its rule's severity at full confidence, unless a
+/** How much a model finding weighs in the 含模型诊断 score. */
+export const MODEL_CONFIDENCE = 0.6;
+/** The level score with a model diagnosis folded in: each model finding costs its rule's severity at confidence 0.6 (a model diagnosis has its own false positives: on a real blog about one in fifteen findings misread the text), unless a
  *  code finding of the same rule already marks the same text. The code-only score stays what the detectors alone can see. */
 export function scoreWithModel(findings: Finding[], items: ModelItem[], level: Level, words: number) {
   const key = (q: string) => q.replace(/\\[A-Za-z]+\*?|[{}$\\]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 40);
   const extra: Finding[] = items.filter(it => it.rule_id && !findings.some(f => f.rule_id === it.rule_id && key(f.quote).length > 8 && (key(f.quote).includes(key(it.quote).slice(0, 25)) || key(it.quote).includes(key(f.quote).slice(0, 25)))))
-    .map(it => ({ level: level.id, rule_id: it.rule_id, detector: 'model', severity: level.rules.find(r => r.id === it.rule_id)?.severity || 'medium', quote: it.quote, section: '', problem_zh: it.problem_zh || '', fix_zh: it.fix_zh || '', confidence: 1 }));
+    .map(it => ({ level: level.id, rule_id: it.rule_id, detector: 'model', severity: level.rules.find(r => r.id === it.rule_id)?.severity || 'medium', quote: it.quote, section: '', problem_zh: it.problem_zh || '', fix_zh: it.fix_zh || '', confidence: MODEL_CONFIDENCE }));
   return score([...findings, ...extra], words);
 }
 
