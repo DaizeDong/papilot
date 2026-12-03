@@ -423,6 +423,8 @@ const IMPLS: Record<string, Impl> = {
   },
   captionTakeaway(c) {
     for (const f of c.doc.floats) {
+      // A short bold label ("\textbf{The Loop.}") is the technical-report caption style; the label names the float and is exempt.
+      if (/^\s*\\textbf\{[^{}]{1,80}\}/.test(f.caption)) continue;
       const cap = toPlain(f.caption, c.doc.macros), head = cap.split(/(?<=[.!?])\s+/)[0] || '';
       if (!head || /\b(?:roster|configuration|prompt|hyperparameter|settings|list of|overview|example|composition)\b/i.test(head)) continue;
       if (!/\b(?:is|are|was|were|has|have|falls?|rises?|drops?|grows?|shows?|stays?|holds?|outperforms?|exceeds?|matches?|agrees?|differs?|increases?|decreases?|improves?|beats?|leads?|trails?|costs?|takes?|keeps?|needs?|fails?|passes?|lowers?|raises?)\b/i.test(head))

@@ -9,10 +9,16 @@ import { isAgentId } from '../shared.ts';
 import os from 'node:os';
 import { execCommand, findExecutable } from '../../bin/agent-paths.mjs';
 import { ROOT } from './paths.ts';
+import { detect, providerList } from './detect/index.ts';
+import { enhance } from './detect/enhance.ts';
 
 const run = promisify(execFile);
 const VALE_CONFIG = path.join(ROOT, 'src/server/deai-vale/.vale.ini');
 const MAX_STATE = 8 * 1024 * 1024;
+const DEFAULT_ENHANCE_MODEL = 'model-gateway/gemini-4-hydrogen';
+// The enhancer writes with the Gemini 4 series only (never 3.x).
+const gemini4 = (name: string | null | undefined) => Boolean(name && /gemini[-\s]?4/i.test(name) && !/gemini[-\s]?3/i.test(name));
+const ids = (value: unknown) => Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : undefined;
 
 /** The focus view's own record for a paper: paragraph summaries and the
  *  author's notes, keyed by a hash of the paragraph's source. It lives in the
@@ -96,5 +102,37 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
       const report = Object.fromEntries(Object.entries(JSON.parse(out || '{}') as Record<string, Alert[]>).map(([file, alerts]) => [path.basename(file), alerts]));
       return { available: true, alerts: files.map(file => (report[file] || []).map(a => ({ line: a.Line, span: a.Span, message: a.Message, severity: a.Severity, check: a.Check, match: a.Match }))) };
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  // The AI-text detector hub (src/server/detect): which providers can run here,
+  // a passage scored by the chosen ones, and the quality-preserving enhancer.
+  app.get('/api/focus/detect/providers', async () => ({ providers: await providerList() }));
+  app.post<{ Params: { id: string } }>('/api/focus/:id/detect', { bodyLimit: 4 * 1024 * 1024 }, async request => {
+    store.project(request.params.id);
+    const b = (request.body || {}) as { text?: unknown; providers?: unknown };
+    if (typeof b.text !== 'string' || !b.text.trim()) throw new Error('Nothing to score.');
+    if (b.text.length > 400_000) throw new Error('The passage is too long to score at once.');
+    return detect(b.text, ids(b.providers));
+  });
+  app.post<{ Params: { id: string } }>('/api/focus/:id/enhance', { bodyLimit: 4 * 1024 * 1024 }, async request => {
+    const projectId = request.params.id;
+    store.project(projectId);
+    const b = (request.body || {}) as { latex?: unknown; macros?: unknown; providers?: unknown; rounds?: unknown; maxSentences?: unknown; threshold?: unknown; context?: unknown; section?: unknown; agent?: unknown; model?: unknown };
+    if (typeof b.latex !== 'string' || !b.latex.trim()) throw new Error('Select a passage to enhance.');
+    const agent = isAgentId(b.agent) ? b.agent : 'papilot', model = typeof b.model === 'string' && b.model ? b.model : DEFAULT_ENHANCE_MODEL;
+    if (!gemini4(model)) throw new Error('The enhancer writes with a Gemini 4 model only (for example gemini-4-hydrogen).');
+    const macros = b.macros && typeof b.macros === 'object' ? Object.fromEntries(Object.entries(b.macros as Record<string, unknown>).filter(([, v]) => typeof v === 'string')) as Record<string, string> : undefined;
+    const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+    return enhance({
+      latex: b.latex, macros, providers: ids(b.providers), rounds: num(b.rounds), maxSentences: num(b.maxSentences), threshold: num(b.threshold),
+      context: typeof b.context === 'string' ? b.context.slice(0, 400_000) : undefined,
+      section: typeof b.section === 'string' ? b.section : undefined,
+      write: async (instructions, prompt) => {
+        const r = await workspace.quickReply({ instructions, prompt, what: 'enhance a passage in the focus view', projectId, choice: { agent, model, effort: null } });
+        // Papilot falls back to the agent's default model when the named one is missing; refuse that here.
+        if (!gemini4(r.model)) throw new Error(`The writer answered with ${r.model || 'an unknown model'}, not a Gemini 4 model; check that ${model} is listed for ${agent}.`);
+        return { reply: r.reply, model: r.model };
+      },
+    });
   });
 }

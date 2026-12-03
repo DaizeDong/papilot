@@ -1,0 +1,33 @@
+/* The AI-detector panel. Sentence colours reuse the AI-trace tones. */
+.fx-dt-providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 14px; }
+.fx-dt-prov { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.fx-dt-off { opacity: .7; }
+.fx-dt-name { font-weight: 500; }
+.fx-dt-tag { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
+.fx-dt-warn { background: var(--del); color: var(--del-ink); }
+.fx-dt-error { color: var(--del-ink); }
+.fx-dt-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.fx-dt-score { display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fx-dt-bars { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.fx-dt-bars li { display: grid; grid-template-columns: minmax(120px, 260px) minmax(80px, 1fr) 48px auto; gap: 8px; align-items: center; }
+.fx-dt-bar { height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+.fx-dt-bar > span { display: block; height: 100%; }
+.fx-dt-attr-bar { background: var(--accent); }
+.fx-dt-legend { display: flex; gap: 6px; font-size: 12px; margin: 6px 0; }
+.fx-dt-para { font-family: var(--f-paper); font-size: 15px; line-height: 1.7; margin: 8px 0; }
+.fx-dt-pid { color: var(--ink-3); font: 12px var(--f-ui); margin-right: 6px; }
+.fx-dt-s { border-radius: 3px; padding: 0 1px; }
+.fx-dt-t0 { background: color-mix(in srgb, var(--ai-0) 18%, transparent); }
+.fx-dt-t1 { background: color-mix(in srgb, var(--ai-1) 26%, transparent); }
+.fx-dt-t2 { background: color-mix(in srgb, var(--ai-2) 30%, transparent); }
+.fx-dt-t3 { background: color-mix(in srgb, var(--ai-3) 34%, transparent); }
+.fx-dt-bar > .fx-dt-t0 { background: var(--ai-0); } .fx-dt-bar > .fx-dt-t1 { background: var(--ai-1); }
+.fx-dt-bar > .fx-dt-t2 { background: var(--ai-2); } .fx-dt-bar > .fx-dt-t3 { background: var(--ai-3); }
+.fx-dt-enh { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
+.fx-dt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fx-dt-table th, .fx-dt-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fx-dt-round ul { margin: 4px 0 10px; padding-left: 18px; }
+.fx-dt-ok > span:first-child { color: var(--ok); }
+.fx-dt-bad > span:first-child { color: var(--del-ink); }
+.fx-dt-reasons { display: block; color: var(--ink-3); font-size: 12px; }
+@media (max-width: 640px) { .fx-dt-bars li { grid-template-columns: 1fr 1fr 44px; } .fx-dt-bars li > .fx-meta { display: none; } }
