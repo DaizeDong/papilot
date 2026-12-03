@@ -62,7 +62,7 @@ The response gives the passage before and after, with per-sentence scores, and e
 The goal is better prose that also reads less machine-like. Tricks that fool detectors are never the goal. `src/server/detect/guard.ts` rejects a rewritten sentence if it does any of the following:
 
 - **Characters:** adds a non-ASCII character the original did not have (homoglyphs included), or adds a zero-width, invisible or unusual space character.
-- **Spelling:** introduces a misspelled word. Words new to the passage are checked against a word list, and a new word one or two edits away from an original word counts as a typo.
+- **Spelling:** introduces a misspelled word. Words new to the passage are checked against a word list (pyspellchecker, plus common words from wordfreq). Without a word list, a new word of five or more letters that is one or two edits away from an original word counts as a typo.
 - **Terms:** changes or drops a fixed term (acronyms, names, terms with digits, inline math), introduces one the passage does not use, or swaps one of the passage's recurring terms for unfamiliar words.
 - **Synonyms:** only swaps a word or two for synonyms.
 - **Coherence:** keeps less than 30% of its own sentence's content words, reads like another sentence moved into its place, splits into more than two sentences, or returns to an earlier version of the sentence.

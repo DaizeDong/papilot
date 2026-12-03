@@ -91,10 +91,13 @@ export async function guard(before: string, after: string, ctx: GuardContext): P
     const parts = fresh.flatMap(w => w.split('-').filter(Boolean));
     const known = await ctx.known(parts);
     if (known) { const bad = parts.filter((_, i) => !known[i]); if (bad.length) reasons.push(`possible misspelling: ${bad.map(w => `"${w}"`).join(', ')}`); }
-    else heuristicSpelling = true;
-    // Also: a new word one or two edits from a word the original used, and not an inflection of it, reads as a typo.
-    const near = fresh.filter(w => [...old].some(o => o.length >= 4 && w !== o && editDistance(w, o) <= 2 && !w.startsWith(o.slice(0, -1)) && !o.startsWith(w.slice(0, -1))));
-    if (near.length) reasons.push(`possible typo (near an original word): ${near.map(w => `"${w}"`).join(', ')}`);
+    else {
+      // No word list: a new word of five or more letters one or two edits from an
+      // original word, and not an inflection of it, reads as a typo.
+      heuristicSpelling = true;
+      const near = fresh.filter(w => w.length >= 5 && [...old].some(o => o.length >= 5 && w !== o && editDistance(w, o) <= 2 && !w.startsWith(o.slice(0, -1)) && !o.startsWith(w.slice(0, -1))));
+      if (near.length) reasons.push(`possible typo (no word list; near an original word): ${near.map(w => `"${w}"`).join(', ')}`);
+    }
   }
 
   // Technical terms: fixed terms must survive and no new ones may appear.
