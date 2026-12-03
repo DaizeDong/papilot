@@ -1,6 +1,6 @@
 # AI-Text Detection and the Enhancer
 
-The focus view (the default page; `/?classic=1` opens the classic view) has an **AI 检测** panel. It scores the selected paragraphs, or the whole paper when nothing is selected, with every detector that can run on this machine. It colours each sentence by the aggregate score and can run the enhancer on the selection. Scores are revision aids, not authorship verdicts.
+The focus view (the default page; `/?classic=1` opens the classic view) has an **AI 检测** panel. It scores the selected paragraphs, or the whole paper when nothing is selected, with the detectors ticked in the panel. Local detectors start ticked. API detectors send the text to their vendor, so they start unticked and ask for confirmation the first time one is ticked. Each ticked detector runs as its own request: the panel shows which ones have finished and the time spent, and **取消** stops the rest. The local detectors share one sidecar process and run one after another, so a whole paper can take several minutes. The panel colours each sentence by the highest detector score and can run the enhancer on the selection. Detector input and finding quotes keep inline math as its symbols, so `$N$` reads as N. Scores are revision aids, not authorship verdicts.
 
 ## Providers
 
@@ -63,7 +63,7 @@ A candidate is accepted only if all of the following hold:
 - **Detector score:** the aggregate drops.
 - **Anti-evasion guard:** the rewrite passes every check in the policy below.
 
-The response gives the passage before and after, with per-sentence scores, and every round's candidates with the reason each was accepted or rejected.
+The response gives the passage before and after, and every round's candidates with the reason each was accepted or rejected. Each sentence carries `signal`, its combined signal (the measure that picks sentences), and `ai`, its highest single detector score. The panel shows both columns, with the combined signal first.
 
 ### Anti-Evasion Policy
 
