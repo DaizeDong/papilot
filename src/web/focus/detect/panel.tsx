@@ -1,0 +1,141 @@
+import './detect.css';
+import { useEffect, useMemo, useState } from 'react';
+import { wordDiff } from '../latex.ts';
+import { Modal } from '../style/panels.tsx';
+
+/* The focus view's AI-detector hub: every provider (available or not, and
+ * what enables it), the passage scored by the chosen ones with sentences
+ * coloured by the aggregate, model attribution when a provider gives it, and
+ * the enhancer's before/after. Scores are revision aids, not verdicts. */
+
+export interface ProviderStatus { id: string; name: string; kind: 'api' | 'local'; env: string[]; verified: boolean; dataHandling: string; docs?: string; note?: string; available: boolean; reason?: string }
+interface Outcome { id: string; name: string; kind: 'api' | 'local'; ok: boolean; error?: string; ms: number; result?: { overall: number; attribution?: { model: string; p: number }[] } }
+interface Detection { results: Outcome[]; aggregate: { overall: number | null; providers: number; sentences: { text: string; start: number; end: number; ai: number | null }[] } }
+interface Snapshot { latex: string; overall: number | null; deai: number; providers: { id: string; name: string; ok: boolean; overall?: number; error?: string }[]; sentences: { latex: string; plain: string; ai: number | null }[] }
+interface Round { round: number; picked: { index: number; ai: number }[]; candidates: { index: number; before: string; after: string; ok: boolean; reasons: string[] }[]; checks?: { fidelity: boolean; deai: [number, number]; newLevelViolations: number; detector: [number | null, number | null] }; accepted: boolean; applied?: number[]; reason?: string }
+export interface Enhanced { before: Snapshot; after: Snapshot; accepted: boolean; rounds: Round[]; model?: string; spellcheck: string }
+/** The passage the panel works on: plain text per paragraph for scoring, LaTeX for the enhancer. */
+export interface Passage { label: string; paragraphs: { index: number; plain: string }[]; latex?: string; file?: string; line?: number }
+
+type Api = <T>(route: string, body?: unknown) => Promise<T>;
+const pct = (x: number | null | undefined) => typeof x === 'number' && Number.isFinite(x) ? `${Math.round(x * 100)}%` : '—';
+const tone = (x: number | null | undefined) => typeof x !== 'number' ? 'none' : x < 0.3 ? '0' : x < 0.6 ? '1' : x < 0.8 ? '2' : '3';
+const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* convenience only */ } };
+
+export function DetectDialog({ open, onClose, api, projectId, passage, macros, context, models, onApply }: {
+  open: boolean; onClose: () => void; api: Api; projectId: string; passage: Passage; macros: Record<string, string>; context: string;
+  models: string[]; onApply: (original: string, latex: string) => Promise<void>;
+}) {
+  const [providers, setProviders] = useState<ProviderStatus[] | null>(null);
+  const [off, setOff] = useState<string[]>(() => { try { return JSON.parse(read('papilot:focus:detect-off') || '[]'); } catch { return []; } });
+  const [busy, setBusy] = useState(''), [error, setError] = useState('');
+  const [detection, setDetection] = useState<Detection | null>(null), [scored, setScored] = useState<Passage | null>(null);
+  const [enhanced, setEnhanced] = useState<Enhanced | null>(null);
+  const [model, setModel] = useState(() => read('papilot:focus:enhance-model') || '');
+  useEffect(() => { if (open) api<{ providers: ProviderStatus[] }>('/api/focus/detect/providers').then(r => setProviders(r.providers), e => setError((e as Error).message)); }, [open, api]);
+  const chosen = (providers || []).filter(p => p.available && !off.includes(p.id)).map(p => p.id);
+  const toggle = (id: string) => { const next = off.includes(id) ? off.filter(x => x !== id) : [...off, id]; setOff(next); write('papilot:focus:detect-off', JSON.stringify(next)); };
+  const gemini = models.filter(m => /gemini-4/i.test(m)), pickedModel = gemini.includes(model) ? model : gemini.find(m => /hydrogen/.test(m)) || gemini[0] || '';
+  const text = useMemo(() => passage.paragraphs.map(p => p.plain).join('\n\n'), [passage]);
+
+  const run = async () => {
+    setBusy('检测中…'); setError('');
+    try { setDetection(await api<Detection>(`/api/focus/${projectId}/detect`, { text, providers: chosen })); setScored(passage); }
+    catch (e) { setError('检测失败:' + (e as Error).message); }
+    setBusy('');
+  };
+  const enhance = async () => {
+    if (!passage.latex) return;
+    setBusy('增强中…(检测、改写、复核,可能要几分钟)'); setError(''); setEnhanced(null);
+    try { setEnhanced(await api<Enhanced>(`/api/focus/${projectId}/enhance`, { latex: passage.latex, macros, context, providers: chosen, rounds: 3, maxSentences: 3, agent: 'papilot', model: pickedModel })); }
+    catch (e) { setError('增强失败:' + (e as Error).message); }
+    setBusy('');
+  };
+
+  return <Modal open={open} onClose={onClose} title="AI 检测" wide>
+    <p className="fx-why">检测器给出的是「像机器写的」概率,只作修改参考,不是作者判定。API 检测器会把文本发给对应厂商;本地检测器在这台电脑上运行,文本不出本机。</p>
+    <section className="fx-dt-providers" aria-label="检测器">
+      {!providers && <span className="fx-meta">正在读取检测器…</span>}
+      {providers?.map(p => <label key={p.id} className={p.available ? 'fx-dt-prov' : 'fx-dt-prov fx-dt-off'} title={[p.dataHandling, p.note].filter(Boolean).join(' ')}>
+        <input type="checkbox" disabled={!p.available} checked={p.available && !off.includes(p.id)} onChange={() => toggle(p.id)}/>
+        <span className="fx-dt-name">{p.name}</span>
+        <span className="fx-dt-tag">{p.kind === 'api' ? 'API · 文本发给厂商' : '本地 · 不出本机'}</span>
+        {!p.verified && <span className="fx-dt-tag fx-dt-warn" title={p.note}>接口未核实</span>}
+        <span className="fx-meta">{p.available ? '可用' : `未启用:设置 ${p.env.join(' + ')}`}{!p.available && p.reason && p.kind === 'local' ? `(${p.reason})` : ''}</span>
+      </label>)}
+    </section>
+    <div className="fx-bar">
+      <span>范围:<b>{passage.label}</b>({passage.paragraphs.length} 段)</span>
+      <button type="button" className="fx-primary" disabled={Boolean(busy) || !chosen.length || !text.trim()} onClick={() => void run()}>检测</button>
+      <button type="button" disabled={Boolean(busy) || !chosen.length || !passage.latex} title={passage.latex ? '只改检测器标得最高的句子,改完逐项复核' : '先在正文里勾选相连的段落'} onClick={() => void enhance()}>增强</button>
+      {gemini.length > 0 && <select aria-label="增强用的模型" value={pickedModel} onChange={e => { setModel(e.target.value); write('papilot:focus:enhance-model', e.target.value); }}>
+        {gemini.map(m => <option key={m} value={m}>{m.replace(/^model-gateway\//, '')}</option>)}
+      </select>}
+      {!gemini.length && <span className="fx-meta">增强需要 Papilot Writer 连上 Gemini 4 模型</span>}
+      {busy && <span className="fx-meta"><span className="fx-spin" aria-hidden/>{busy}</span>}
+    </div>
+    {error && <p className="fx-dt-error" role="alert">{error}</p>}
+    {detection && scored && <Results detection={detection} passage={scored}/>}
+    {enhanced && <EnhanceView e={enhanced} onApply={passage.latex ? () => onApply(passage.latex!, enhanced.after.latex) : undefined}/>}
+  </Modal>;
+}
+
+function Results({ detection, passage }: { detection: Detection; passage: Passage }) {
+  const { aggregate } = detection;
+  // Sentences fall into paragraphs by their offsets in the joined text.
+  const ranges = useMemo(() => { let at = 0; return passage.paragraphs.map(p => { const r = [at, at + p.plain.length] as const; at += p.plain.length + 2; return r; }); }, [passage]);
+  const attribution = detection.results.filter(r => r.result?.attribution?.length);
+  return <section className="fx-dt-results" aria-label="检测结果">
+    <div className="fx-dt-summary">
+      <span className={`fx-dt-score fx-dt-t${tone(aggregate.overall)}`}>综合 {pct(aggregate.overall)}</span>
+      <span className="fx-meta">{aggregate.providers} 个检测器的平均;句子颜色取各检测器的最高分</span>
+    </div>
+    <ul className="fx-dt-bars">{detection.results.map(r => <li key={r.id}>
+      <span className="fx-dt-name">{r.name}</span>
+      {r.ok && r.result && Number.isFinite(r.result.overall) ? <><span className="fx-dt-bar"><span className={`fx-dt-t${tone(r.result.overall)}`} style={{ width: pct(r.result.overall) }}/></span><b>{pct(r.result.overall)}</b></>
+        : r.ok ? <span className="fx-meta">只做来源归因</span> : <span className="fx-dt-error">{r.error}</span>}
+      <span className="fx-meta">{(r.ms / 1000).toFixed(1)} 秒</span>
+    </li>)}</ul>
+    {attribution.map(r => <div key={r.id} className="fx-dt-attr"><b>{r.name}:可能的来源模型</b>
+      <ul className="fx-dt-bars">{r.result!.attribution!.slice(0, 6).map(a => <li key={a.model}><span className="fx-dt-name">{a.model}</span><span className="fx-dt-bar"><span className="fx-dt-attr-bar" style={{ width: pct(a.p) }}/></span><b>{pct(a.p)}</b></li>)}</ul>
+    </div>)}
+    <div className="fx-dt-legend"><span className="fx-dt-s fx-dt-t0">&lt;30%</span><span className="fx-dt-s fx-dt-t1">30–60%</span><span className="fx-dt-s fx-dt-t2">60–80%</span><span className="fx-dt-s fx-dt-t3">≥80%</span></div>
+    {passage.paragraphs.map((p, i) => <p key={p.index} className="fx-dt-para"><span className="fx-dt-pid">¶{p.index}</span>
+      {aggregate.sentences.filter(s => s.start >= ranges[i][0] && s.start < ranges[i][1]).map((s, k) =>
+        <span key={k} className={`fx-dt-s fx-dt-t${tone(s.ai)}`} title={`综合 ${pct(s.ai)}`}>{s.text} </span>)}
+    </p>)}
+  </section>;
+}
+
+function EnhanceView({ e, onApply }: { e: Enhanced; onApply?: () => Promise<void> }) {
+  const [applying, setApplying] = useState(false);
+  const diff = useMemo(() => wordDiff(e.before.latex, e.after.latex), [e]);
+  return <section className="fx-dt-enh" aria-label="增强结果">
+    <div className="fx-dt-summary">
+      <b>{e.accepted ? '增强完成' : '没有找到能通过全部复核的改写'}</b>
+      <span>检测综合 <span className={`fx-dt-score fx-dt-t${tone(e.before.overall)}`}>{pct(e.before.overall)}</span> → <span className={`fx-dt-score fx-dt-t${tone(e.after.overall)}`}>{pct(e.after.overall)}</span></span>
+      <span>AI 痕迹 {e.before.deai} → {e.after.deai}</span>
+      {e.model && <span className="fx-meta">改写模型 {e.model}</span>}
+      {e.spellcheck === 'heuristic' && <span className="fx-meta">没有词表,拼写只做了近似检查</span>}
+    </div>
+    {e.accepted && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
+    {e.accepted && onApply && <div className="fx-bar"><button type="button" className="fx-primary" disabled={applying} onClick={() => { setApplying(true); void onApply().finally(() => setApplying(false)); }}>写入稿子</button>
+      <span className="fx-meta">只替换选中段落的原文;稿子在此期间改过就不写入。</span></div>}
+    <table className="fx-dt-table"><thead><tr><th>句</th><th>原文得分</th><th>增强后</th><th>增强后的句子</th></tr></thead><tbody>
+      {e.after.sentences.map((s, i) => <tr key={i}><td>{i + 1}</td><td><span className={`fx-dt-s fx-dt-t${tone(e.before.sentences[i]?.ai)}`}>{pct(e.before.sentences[i]?.ai)}</span></td>
+        <td><span className={`fx-dt-s fx-dt-t${tone(s.ai)}`}>{pct(s.ai)}</span></td><td>{s.plain}</td></tr>)}
+    </tbody></table>
+    <details className="fx-dt-rounds"><summary>每一轮的候选与复核({e.rounds.length} 轮)</summary>
+      {e.rounds.map(r => <div key={r.round} className="fx-dt-round">
+        <b>第 {r.round} 轮:{r.accepted ? `采纳(第 ${(r.applied || []).map(i => i + 1).join('、')} 句)` : '未采纳'}</b>
+        {r.checks && <span className="fx-meta"> 保真 {r.checks.fidelity ? '通过' : '不通过'} · AI 痕迹 {r.checks.deai.join(' → ')} · 检测 {pct(r.checks.detector[0])} → {pct(r.checks.detector[1])} · 新增层级违规 {r.checks.newLevelViolations}</span>}
+        {r.reason && <p className="fx-why">{r.reason}</p>}
+        <ul>{r.candidates.map((c, k) => <li key={k} className={c.ok ? 'fx-dt-ok' : 'fx-dt-bad'}>
+          <span>第 {c.index + 1} 句 {c.ok ? '通过单句复核' : '被拒'}:</span> {c.after || '(无)'}
+          {c.reasons.length > 0 && <span className="fx-dt-reasons">{c.reasons.join(';')}</span>}
+        </li>)}</ul>
+      </div>)}
+    </details>
+  </section>;
+}

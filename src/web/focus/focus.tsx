@@ -10,6 +10,7 @@ import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type C
 import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
   type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
 import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
+import { DetectDialog, type Passage } from './detect/panel.tsx';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -84,7 +85,7 @@ export function FocusApp() {
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   // Style tools: paragraphs picked for rewriting, the open dialog, the comparison shown.
   const [picked, setPicked] = useState<string[]>([]);
-  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare'>(''), [cmpId, setCmpId] = useState('');
+  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare' | 'detect'>(''), [cmpId, setCmpId] = useState('');
   const [style, setStyle] = useState<StyleData | null>(null);
   const stateRef = useRef(state); stateRef.current = state;
   const loadedFor = useRef('');
@@ -342,20 +343,41 @@ export function FocusApp() {
     } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model } })); }
   };
   // Writes a version over the exact original span, refusing when that span changed meanwhile.
+  const writeSpan = async (file: string, line: number, original: string, latex: string) => {
+    const source = await api<{ text: string; revision: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(file)}`);
+    const text = source.text.replace(/\r\n/g, '\n'), lineAt = (i: number) => text.slice(0, i).split('\n').length;
+    let at = -1;
+    if (original.trim()) for (let i = text.indexOf(original); i >= 0; i = text.indexOf(original, i + 1)) if (at < 0 || Math.abs(lineAt(i) - line) < Math.abs(lineAt(at) - line)) at = i;
+    if (at < 0) { setBanner('这段原文在稿子里已经变了,为了不覆盖新的改动,没有写入。请重新勾选段落再生成。'); return false; }
+    await api(`/api/projects/${projectId}/manuscript/source`, { id: crypto.randomUUID(), file, revision: source.revision, text: text.slice(0, at) + latex + text.slice(at + original.length) });
+    return true;
+  };
   const applyVariant = async (c: Comparison, v: Variant) => {
     const f = compare(c.original, v.latex);
     if (risky(f) && !window.confirm(`保真核对发现${f.numbersAdded.length ? `新增数字(${f.numbersAdded.join('、')})` : ''}${f.numbersAdded.length && f.strengthUps.length ? '、' : ''}${f.strengthUps.length ? '结论被加强' : ''}。确定仍要写入稿子吗?`)) return;
     try {
-      const source = await api<{ text: string; revision: string }>(`/api/projects/${projectId}/manuscript/source?file=${encodeURIComponent(c.file)}`);
-      const text = source.text.replace(/\r\n/g, '\n'), lineAt = (i: number) => text.slice(0, i).split('\n').length;
-      let at = -1;
-      if (c.original.trim()) for (let i = text.indexOf(c.original); i >= 0; i = text.indexOf(c.original, i + 1)) if (at < 0 || Math.abs(lineAt(i) - c.line) < Math.abs(lineAt(at) - c.line)) at = i;
-      if (at < 0) { setBanner('这段原文在稿子里已经变了,为了不覆盖新的改动,没有写入。请重新勾选段落再生成。'); return; }
-      await api(`/api/projects/${projectId}/manuscript/source`, { id: crypto.randomUUID(), file: c.file, revision: source.revision, text: text.slice(0, at) + v.latex + text.slice(at + c.original.length) });
+      if (!await writeSpan(c.file, c.line, c.original, v.latex)) return;
       saveCmp(c.id, x => ({ ...x, applied: v.id }));
       setPicked([]);
       await loadPaper();
       say(`已用 ${v.label} 版替换原文,正在重新编译`);
+    } catch (error) { setBanner('写入稿子失败:' + (error as Error).message); }
+  };
+  // The AI-detector panel works on the selected paragraphs, or on the whole paper when none are selected.
+  const passage = useMemo<Passage>(() => {
+    if (!selected.length) return { label: '全文', paragraphs: paras.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })) };
+    const first = selected[0], last = selected[selected.length - 1];
+    const latex = locateSpan((files.get(first.file) || '').replace(/\r\n/g, '\n'), first, last) || undefined;
+    return { label: `¶${first.index}${last !== first ? `–¶${last.index}` : ''}`, paragraphs: selected.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })), latex, file: first.file, line: first.line };
+  }, [selected.map(p => p.key).join(), paras, macros, files]);
+  const paperText = useMemo(() => paras.map(p => toPlain(p.src, macros)).join('\n\n'), [paras, macros]);
+  const applyEnhanced = async (original: string, latex: string) => {
+    if (!passage.file || !passage.line) return;
+    try {
+      if (!await writeSpan(passage.file, passage.line, original, latex)) return;
+      setPicked([]); setDialog('');
+      await loadPaper();
+      say('增强后的段落已写入稿子,正在重新编译');
     } catch (error) { setBanner('写入稿子失败:' + (error as Error).message); }
   };
 
@@ -398,6 +420,7 @@ export function FocusApp() {
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}
         <button type="button" className="fx-chip" aria-pressed={deaiOn} onClick={() => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); }}>AI 痕迹</button>
+        <button type="button" className="fx-chip" onClick={() => setDialog('detect')}>AI 检测</button>
         <BaselinePicker commits={history.commits} first={history.first} dirty={history.dirty} value={baseRev} onChange={rev => { setBaseRev(rev); if (!rev) setOnlyChanged(false); }}/>
         <button type="button" className="fx-chip" aria-pressed={Boolean(state.brief)} title={state.brief || '还没写论文主线'} onClick={() => setDialog('brief')}>论文主线{state.brief ? '' : '(未写)'}</button>
         <button type="button" className="fx-chip" onClick={() => setDialog('exemplars')}>范文{state.anchors?.length ? ` · 钉了 ${state.anchors.length}` : ''}</button>
@@ -442,6 +465,7 @@ export function FocusApp() {
     </div>
     {selected.length > 0 && <SelectionBar first={selected[0].index} last={selected[selected.length - 1].index} count={selected.length}
       onVariants={() => void runVariants()} onDiagnose={() => void openComparison().then(c => c && diagnose(c))} onClear={() => setPicked([])}>
+      <button type="button" onClick={() => setDialog('detect')}>AI 检测 / 增强</button>
       <StrategyPop strategies={state.strategies || DEFAULT_STRATEGIES} onChange={next => persist({ ...stateRef.current, strategies: next })}
         connected={connected} agentName={id => AGENT_NAMES[id] || id} models={id => (runtimes[id]?.models || []).map(m => m.id)}/>
     </SelectionBar>}
@@ -451,6 +475,8 @@ export function FocusApp() {
     <CompareDialog open={dialog === 'compare'} onClose={() => setDialog('')} list={comparisons} current={current} setCurrent={setCmpId} macros={macros} labels={labels} data={style}
       agentName={id => AGENT_NAMES[id] || id} onApply={(c, v) => void applyVariant(c, v)} onFuse={(c, v, request) => void fuse(c, v, request)}
       onAgain={(c, v) => void again(c, v)} onDiagnose={c => void diagnose(c)}/>
+    <DetectDialog open={dialog === 'detect'} onClose={() => setDialog('')} api={api} projectId={projectId} passage={passage} macros={macros} context={paperText}
+      models={(runtimes.papilot?.models || []).map(m => m.id)} onApply={applyEnhanced}/>
     {toast && <div className="fx-toast" role="status">{toast}</div>}
   </div>;
 }
