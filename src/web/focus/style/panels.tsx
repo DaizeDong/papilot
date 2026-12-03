@@ -4,7 +4,9 @@ import { renderLatex } from '../latex.ts';
 import { toPlain, words } from '../deai/plain.ts';
 import { compare } from '../deai/fidelity.ts';
 import { useAnalyzer, FidelityNote, tone } from '../deai/panel.tsx';
-import { DEFAULT_STRATEGIES, type Comparison, type CraftRule, type Exemplar, type StyleData, type Strategy, type Variant } from './method.ts';
+import { DEFAULT_STRATEGIES, passageFindings, type Comparison, type CraftRule, type Exemplar, type StyleData, type Strategy, type Variant } from './method.ts';
+
+const LEVEL_ZH: Record<string, string> = { story: '故事', framework: '框架', paragraph: '段落', narration: '叙述', wording: '用词' };
 
 /* The focus view's style tools: the paper brief, the exemplar library, the
  * strategy settings, the selection bar and the side-by-side comparison. */
@@ -145,7 +147,7 @@ export function CompareDialog({ open, onClose, list, current, setCurrent, macros
         <Card label="原文" latex={c.original} macros={macros} labels={labels} score={base}>
           <p className="fx-meta">当前稿子里的这段原文,作为保真核对的基准。</p>
         </Card>
-        {c.variants.map(v => <VariantCard key={v.id} c={c} v={v} macros={macros} labels={labels} analyzer={analyzer} base={base} agentName={agentName}
+        {c.variants.map(v => <VariantCard key={v.id} c={c} v={v} macros={macros} labels={labels} analyzer={analyzer} base={base} agentName={agentName} data={data}
           onApply={() => onApply(c, v)} onFuse={ask => onFuse(c, v, ask)} onAgain={() => onAgain(c, v)}/>)}
       </div>
       {c.diagnosis && <Diagnosis d={c.diagnosis} craft={data?.craft || []} agentName={agentName}/>}
@@ -174,12 +176,20 @@ function Card({ label, latex, macros, labels, score, title, children }: { label:
   </article>;
 }
 
-function VariantCard({ c, v, macros, labels, analyzer, base, agentName, onApply, onFuse, onAgain }: {
+function VariantCard({ c, v, macros, labels, analyzer, base, agentName, data, onApply, onFuse, onAgain }: {
   c: Comparison; v: Variant; macros: Record<string, string>; labels: Record<string, string>; analyzer: Analyzer | null; base?: number; agentName: (agent: string) => string;
-  onApply: () => void; onFuse: (ask: string) => void; onAgain: () => void;
+  data: StyleData | null; onApply: () => void; onFuse: (ask: string) => void; onAgain: () => void;
 }) {
   const [fusing, setFusing] = useState(false), [ask, setAsk] = useState('');
   const score = useMemo(() => v.latex ? scoreOf(analyzer, v.latex, macros) : undefined, [analyzer, v.latex, macros]);
+  // The code detectors on the original and on this version: rules this version breaks more often.
+  const levelDelta = useMemo(() => {
+    if (!data || !v.latex) return null;
+    const count = (latex: string) => { const m = new Map<string, number>(); for (const f of passageFindings(data, latex, c.sections[0] || '', macros, v.level)) m.set(f.rule_id, (m.get(f.rule_id) || 0) + 1); return m; };
+    const before = count(c.original), after = count(v.latex);
+    const total = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+    return { before: total(before), after: total(after), added: [...after].filter(([id, n]) => n > (before.get(id) || 0)).map(([id]) => id) };
+  }, [data, v.latex, v.level, c.original, c.sections, macros]);
   const fidelity = useMemo(() => v.latex ? compare(c.original, v.latex) : null, [c.original, v.latex]);
   const applied = c.applied === v.id;
   return <Card label={v.label} latex={v.status === 'done' ? v.latex : ''} macros={macros} labels={labels} score={score}
@@ -191,6 +201,8 @@ function VariantCard({ c, v, macros, labels, analyzer, base, agentName, onApply,
     {v.status === 'done' && <>
       {v.why_zh && <p className="fx-why">{v.why_zh}</p>}
       {fidelity && <FidelityNote f={fidelity} scores={base !== undefined && score !== undefined ? [base, score] : undefined}/>}
+      {levelDelta && <p className="fx-meta" title={levelDelta.added.length ? `新增或变多的规则:${levelDelta.added.join('、')}` : ''}>
+        {v.level ? `${LEVEL_ZH[v.level]}层` : '各层'}代码检测:原文 {levelDelta.before} 处 → 本版 {levelDelta.after} 处{levelDelta.added.length ? `;新增 ${levelDelta.added.join('、')}` : ''}</p>}
     </>}
     <div className="fx-bar">
       {v.status === 'done' && <button type="button" className="fx-primary" disabled={applied} onClick={onApply}>{applied ? '已写入稿子' : '用这一版'}</button>}
@@ -207,7 +219,7 @@ function VariantCard({ c, v, macros, labels, analyzer, base, agentName, onApply,
 
 function Diagnosis({ d, craft, agentName }: { d: NonNullable<Comparison['diagnosis']>; craft: CraftRule[]; agentName: (agent: string) => string }) {
   return <section className="fx-diag">
-    <h3>按范文诊断 <span className="fx-meta">{agentName(d.agent)}{d.model ? ` · ${d.model}` : ''}</span></h3>
+    <h3>按范文诊断{d.level ? ` · ${LEVEL_ZH[d.level]}层` : ''} <span className="fx-meta">{agentName(d.agent)}{d.model ? ` · ${d.model}` : ''}</span></h3>
     {d.status === 'running' && <p className="fx-lbl"><span className="fx-spin" aria-hidden/>正在对照范文和写作规则检查…</p>}
     {d.status === 'failed' && <p className="fx-why fx-card-err">{d.error}</p>}
     {d.items && !d.items.length && <p className="fx-meta">没有发现问题。</p>}
@@ -218,7 +230,7 @@ function Diagnosis({ d, craft, agentName }: { d: NonNullable<Comparison['diagnos
         {rule ? <details className="fx-rule"><summary>{rule.id} {rule.name_zh}</summary>
           <p>{rule.rule}</p><p className="fx-meta">检查:{rule.check}</p>
           {rule.good && <p className="fx-meta">好的写法:{rule.good}</p>}
-          <p>{rule.source.map(u => <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname}</a>)}</p>
+          <p>{rule.source.map(u => /^https?:\/\//.test(u) ? <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname}</a> : <span key={u} className="fx-meta">{u}</span>)}</p>
         </details> : <span className="fx-rule-id">{f.rule_id === 'NUM' ? '数字写法' : f.rule_id}</span>}
         <p>{f.problem_zh}</p>
         <p className="fx-ai-fix">改法:{f.fix_zh}</p>

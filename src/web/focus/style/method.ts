@@ -1,36 +1,57 @@
 /* The rewriting method the author settled on, built into the focus view: a
  * storyline the author writes once (the brief), award papers as style
- * anchors, several versions side by side, and a diagnosis against concrete
- * craft rules. This module holds the types, the anchor choice and every
- * prompt; the data files load on first use. */
+ * anchors, several versions side by side, and a diagnosis against the
+ * five-level writing rules (style/levels.json), at every level or at one.
+ * This module holds the types, the anchor choice and every prompt; the data
+ * files load on first use. */
 import type { Paragraph } from '../latex.ts';
+import { loadLevels } from '../levels/index.ts';
+import { checkPassageWith, type DeaiRules } from '../levels/engine.ts';
+import { passageDoc, roleOf } from '../levels/doc.ts';
+import type { Finding as LevelFinding, Level, LevelId, LevelsData, Role } from '../levels/types.ts';
 
 export interface Exemplar {
   id: string; title: string; venue: string; award: string; year: number; url: string; tags: string[]; contrast?: boolean; era: string; abstract: string;
   counts: { abstract_numbers: number; abstract_sentences: number; intro_paragraphs: number; intro_numbers: number; results_numbers_per_paragraph_median: number | null };
   intro_moves: string[]; experiments: { organization: string; outline: { level: string; title: string }[] };
 }
-export interface CraftRule { id: string; scope: string; title: string; name_zh: string; rule: string; check: string; bad?: string; good?: string; source: string[] }
-export interface StyleData { exemplars: Exemplar[]; craft: CraftRule[]; tags: string[] }
+/** A writing rule as the prompts and the diagnosis list use it: every rule of
+ *  every level in style/levels.json (the former craft.json rules keep their ids). */
+export interface CraftRule { id: string; scope: string; level: LevelId; applies_to: string[]; severity: string; title: string; name_zh: string; rule: string; check: string; bad?: string; good?: string; source: string[] }
+export interface StyleData { exemplars: Exemplar[]; craft: CraftRule[]; tags: string[]; levels: LevelsData; deai: DeaiRules }
 
 /** One way of rewriting: which agent and model, and what it is told to do. */
 export interface Strategy { id: string; name: string; agent: string; model: string; how: string; on: boolean }
 export interface Variant {
   id: string; label: string; strategy: string; name: string; agent: string; model: string; how: string;
   status: 'running' | 'done' | 'failed'; latex: string; why_zh: string; exemplar: string; error?: string; at: number; usedModel?: string; base?: string; ask?: string;
+  /** The writing level this version targeted, when the author picked one. */
+  level?: LevelId;
 }
 export interface Finding { quote: string; rule_id: string; exemplar: string; problem_zh: string; fix_zh: string }
 /** One selected passage, its versions and its diagnosis, kept in the focus state. */
 export interface Comparison {
   id: string; at: number; file: string; line: number; keys: string[]; range: [number, number]; sections: string[]; scopes: Scope[];
   original: string; anchors: string[]; variants: Variant[]; applied?: string;
-  diagnosis?: { status: 'running' | 'done' | 'failed'; items?: Finding[]; error?: string; agent: string; model: string };
+  diagnosis?: { status: 'running' | 'done' | 'failed'; items?: Finding[]; error?: string; agent: string; model: string; level?: LevelId };
 }
 export type Scope = 'abstract' | 'intro' | 'experiments' | 'other';
 
+const SCOPE_OF: Record<string, string> = { abstract: 'abstract', intro: 'intro', results: 'experiments', setup: 'experiments', method: 'experiments' };
 let loading: Promise<StyleData> | null = null;
-export const loadStyle = () => loading ||= Promise.all([import('./exemplars.json'), import('./craft.json')]).then(([e, c]) =>
-  ({ exemplars: e.default.entries as unknown as Exemplar[], craft: c.default.entries as unknown as CraftRule[], tags: e.default._about.tags as string[] }));
+export const loadStyle = () => loading ||= Promise.all([import('./exemplars.json'), loadLevels()]).then(([e, l]) => ({
+  exemplars: e.default.entries as unknown as Exemplar[], tags: e.default._about.tags as string[], levels: l.data, deai: l.rules,
+  craft: l.data.levels.flatMap(level => level.rules.map(r => ({ ...r, source: r.source || [], level: level.id,
+    scope: SCOPE_OF[r.applies_to.find(a => a !== 'any') || ''] || (level.id === 'story' || level.id === 'framework' ? 'paper' : 'paragraph') }))),
+}));
+
+/** The roles of a passage's sections ("Experimental Setup" is setup). */
+export const rolesOf = (sections: string[]): Role[] => [...new Set(sections.map(s => roleOf(s, true)))];
+/** Code-detector findings for a passage at one level, or at every level. */
+export function passageFindings(data: StyleData, latex: string, section: string, macros: Record<string, string>, level?: LevelId): LevelFinding[] {
+  const found = checkPassageWith(data.levels, data.deai, passageDoc(latex, section, macros));
+  return level ? found.filter(f => f.level === level) : found;
+}
 
 const SAME_THINKING = 'Map the passage onto the move sequence of the first style anchor (listed with it), adapted to this paper\'s own content, and match the anchor\'s sentence economy and number density. Restructure freely within the passage.';
 export const DEFAULT_STRATEGIES: Strategy[] = [
@@ -87,17 +108,20 @@ function anchorText(list: Exemplar[], scopes: Scope[]) {
   ].join('\n')).join('\n\n');
 }
 
-/** Craft rules for the passage's parts, in full; whole-paper and sentence rules as one line each. */
-export function craftText(craft: CraftRule[], scopes: Scope[]) {
-  const want = new Set<string>(scopes.flatMap(s => s === 'other' ? [] : [s]));
-  const full = craft.filter(r => want.has(r.scope)).map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`);
-  const brief = craft.filter(r => r.scope === 'paper' || r.scope === 'paragraph').map(r => `${r.id} ${r.title}: ${r.rule}`);
-  return [...full, ...brief].join('\n');
+/** Rules for the passage, grouped by level: rules written for its sections in
+ *  full, rules for any section as one line each. With one level, only that
+ *  level's rules, all in full. */
+export function craftText(craft: CraftRule[], roles: Role[], level?: LevelId) {
+  const want = new Set<string>(roles);
+  const ORDER: LevelId[] = ['story', 'framework', 'paragraph', 'narration', 'wording'];
+  return ORDER.filter(l => !level || l === level).map(l => {
+    const rules = craft.filter(r => r.level === l);
+    const full = rules.filter(r => level || r.applies_to.some(a => want.has(a))).map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`);
+    const brief = level ? [] : rules.filter(r => !r.applies_to.some(a => want.has(a)) && r.applies_to.includes('any') && r.severity !== 'low').map(r => `${r.id} ${r.title}: ${r.rule}`);
+    const lines = [...full, ...brief];
+    return lines.length ? `[${l}]\n${lines.join('\n')}` : '';
+  }).filter(Boolean).join('\n\n');
 }
-export const craftFor = (craft: CraftRule[], scopes: Scope[]) => {
-  const want = new Set<string>([...scopes, 'paper', 'paragraph']);
-  return craft.filter(r => want.has(r.scope));
-};
 
 // Distilled from the award-paper corpus and the numeric AI-trace rules.
 export const NUMBERS = `Award papers keep numbers sparse: an abstract carries one or two headline numbers, each with its comparator; about half of all results paragraphs carry no number; a claim gets one or two numbers, a paragraph at most four.
@@ -115,22 +139,40 @@ export const VARIANT_RULES = `You rewrite one passage of an ML paper's LaTeX sou
 Fidelity overrides style: keep every \\cite key, \\label, \\ref or \\cref target and number macro (such as \\GainAll) exactly; never write a number that is not in the passage or its macros; add no claim, result or citation; never strengthen a claim (suggest < indicate < show < demonstrate < prove) or drop a hedge that marks real uncertainty.
 Write concise, forceful human academic prose: claim first, one idea per sentence, varied sentence length, plain verbs, one name per concept. Sentence case in body text; proper nouns and abbreviations in their official form. No em dashes, no "not X but Y" framing, no sentence-final participle clauses (", highlighting ..."), no Moreover/Notably/Overall openers, no reflexive lists of three. Imitate the anchors' moves and economy, never their wording or content. Do not use tools.`;
 
-export interface PassageContext { latex: string; file: string; line: number; sections: string[]; scopes: Scope[]; anchors: Exemplar[]; craft: CraftRule[]; macros: Record<string, string> }
-const passage = (c: PassageContext) => {
-  const used = macrosIn(c.latex, c.macros);
+export interface PassageContext {
+  latex: string; file: string; line: number; sections: string[]; scopes: Scope[]; anchors: Exemplar[]; craft: CraftRule[]; macros: Record<string, string>;
+  /** Level data, for level-targeted diagnosis and rewriting and for the code detectors. */
+  style?: StyleData;
+}
+const levelOf = (c: PassageContext, id?: LevelId) => id ? c.style?.levels.levels.find(l => l.id === id) : undefined;
+/** What the code detectors already found in the passage, for the model to confirm, dismiss or extend. */
+function codeFindings(c: PassageContext, level?: LevelId) {
+  if (!c.style) return '';
+  const found = passageFindings(c.style, c.latex, c.sections[0] || '', c.macros, level);
+  return found.length ? `\nCode detectors already flagged (confirm, dismiss or extend; they cannot judge meaning):\n${found.slice(0, 30).map(f => `- ${f.rule_id} [${f.level}] ${f.problem_zh} :: ${f.quote}`).join('\n')}\n` : '';
+}
+/** Checks only a reader can make at this level (model-kind detectors). */
+const modelChecks = (level: Level) => level.detectors.filter(d => d.kind === 'model').map(d => `- ${d.rule_id}: ${d.spec}`).join('\n');
+const passage = (c: PassageContext, level?: LevelId) => {
+  const used = macrosIn(c.latex, c.macros), lv = levelOf(c, level), roles = rolesOf(c.sections);
   return `Style anchors (award papers):\n${anchorText(c.anchors, c.scopes) || 'none'}
 
-Craft rules for this passage (${c.scopes.join(', ')}):\n${craftText(c.craft, c.scopes)}
-
+${lv ? `Rules of the ${lv.name.toLowerCase()} level (${lv.name_zh}):` : `Writing rules for this passage by level (${roles.join(', ')}):`}\n${craftText(c.craft, roles, level)}
+${lv ? `\nChecks only a careful reader can make at this level:\n${modelChecks(lv)}\n` : ''}
 Numbers in prose:\n${NUMBERS}
-${used ? `\nNumber macros in the passage and their current values: ${used}\n` : ''}
+${used ? `\nNumber macros in the passage and their current values: ${used}\n` : ''}${codeFindings(c, level)}
 The passage (${c.file}, from line ${c.line}; sections: ${c.sections.join(', ')}):
 <<<
 ${c.latex}
 >>>`;
 };
 
-export const variantPrompt = (how: string, c: PassageContext) => `Strategy: ${how}\n\n${passage(c)}`;
+/** A version's instruction; with a level, the level's rewrite instruction leads. */
+export const variantPrompt = (how: string, c: PassageContext, level?: LevelId) => {
+  const lv = levelOf(c, level);
+  const target = lv ? `Target level: ${lv.name} (${lv.name_zh}). Fix this level first and leave the other levels as they are unless a fix requires it.\n${lv.rewrite_prompt}\nIgnore any output format named in the level instruction above; return the JSON object the system instructions describe.\n\n` : '';
+  return `${target}Strategy: ${how}\n\n${passage(c, level)}`;
+};
 
 export const fusePrompt = (c: PassageContext, versions: { label: string; latex: string; name: string }[], base: string, ask: string) =>
   `The author compared several versions of the passage and wants one fused version. Start from version ${base} and follow the author's request exactly; take only what it names from the other versions. Fidelity is judged against the original passage.
@@ -146,7 +188,26 @@ export const DIAGNOSE_RULES = `You review one passage of an ML paper against con
 - "exemplar": the anchor that handles this move well and how, in a few words (such as "E1: names the claim under test in sentence 1"), or "".
 - "problem_zh": one Chinese sentence on what is wrong. "fix_zh": one concrete Chinese sentence on how to fix it here.
 Report at most 12 findings, most important first: argument and structure (move order, gap, claim, finding first, storyline) before wording. Never suggest adding numbers, results or claims the passage lacks. Do not use tools.`;
-export const diagnosePrompt = (c: PassageContext) => passage(c);
+export const diagnosePrompt = (c: PassageContext, level?: LevelId) => passage(c, level);
+/** The system instruction for diagnosing at one level: the level's own prompt plus the shared output contract. */
+export const levelDiagnoseRules = (level: Level) => `${level.diagnose_prompt}
+Output contract (overrides any format above): return only a JSON array, no prose and no code fence: [{"quote": "...", "rule_id": "...", "exemplar": "", "problem_zh": "...", "fix_zh": "..."}]. "quote" is an exact span of the input, at most 30 words. "rule_id" is one of the ${level.name.toLowerCase()} rules listed in the prompt. At most 12 findings. Never suggest adding numbers, results or claims the text lacks. Do not use tools.`;
+
+/** The whole paper condensed for a paper-level diagnosis: the parts the story
+ *  level reads, or the outline and section leads the framework level reads. */
+export function paperPrompt(level: Level, parts: { title: string; outline: string; abstract: string; intro: string; conclusion: string; leads: string; shares: string; findings: string }) {
+  const body = level.id === 'story'
+    ? `Title: ${parts.title}\n\nAbstract:\n${parts.abstract}\n\nIntroduction:\n${parts.intro}\n\nConclusion:\n${parts.conclusion}`
+    : `Title: ${parts.title}\n\nOutline (headings with the first sentence of each paragraph):\n${parts.outline}\n\nSection leads:\n${parts.leads}\n\nSection shares of main-text prose against the chosen profile:\n${parts.shares}`;
+  return `Rules of the ${level.name.toLowerCase()} level (${level.name_zh}):\n${level.rules.map(r => `${r.id} ${r.title}: ${r.rule} Check: ${r.check}`).join('\n')}
+
+Checks only a careful reader can make at this level:\n${modelChecks(level)}
+${parts.findings ? `\nCode detectors already flagged (confirm, dismiss or extend):\n${parts.findings}\n` : ''}
+The paper:
+<<<
+${body}
+>>>`;
+}
 
 /** The selected paragraphs' exact source span in their file, comment lines between them included. */
 export function locateSpan(text: string, first: Paragraph, last: Paragraph): string | null {

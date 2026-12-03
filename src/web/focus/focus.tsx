@@ -7,9 +7,13 @@ import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
 import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type Commit, type Pair } from './compare.tsx';
-import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
+import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, levelDiagnoseRules, paperPrompt, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
   type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
 import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
+import { buildDoc, type Doc } from './levels/doc.ts';
+import { runLevels } from './levels/engine.ts';
+import { CheckupDialog, type LevelDiagnosis } from './levels/panel.tsx';
+import type { LevelId, ProfileId } from './levels/types.ts';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -33,7 +37,10 @@ Suggested direction: ${sum?.fix || 'none'}
 
 Paragraph:
 ${p.src}`;
-interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note>; brief?: string; anchors?: string[]; strategies?: Strategy[]; comparisons?: Comparison[] }
+interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note>; brief?: string; anchors?: string[]; strategies?: Strategy[]; comparisons?: Comparison[];
+  /** Whole-paper model diagnoses of the story and framework levels. */
+  levels?: { diagnoses?: Partial<Record<LevelId, LevelDiagnosis>> } }
+const LEVEL_NAMES: [LevelId | '', string][] = [['', '全部层级'], ['story', '故事'], ['framework', '框架'], ['paragraph', '段落'], ['narration', '叙述'], ['wording', '用词']];
 interface Project { id: string; name: string; path: string }
 interface Runtime { connected?: boolean; authenticated?: boolean; account?: string; models?: { id: string; name: string; isDefault?: boolean; efforts?: string[] }[] }
 interface Choice { agent: string; model: string; effort: string }
@@ -84,8 +91,11 @@ export function FocusApp() {
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   // Style tools: paragraphs picked for rewriting, the open dialog, the comparison shown.
   const [picked, setPicked] = useState<string[]>([]);
-  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare'>(''), [cmpId, setCmpId] = useState('');
+  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare' | 'checkup'>(''), [cmpId, setCmpId] = useState('');
   const [style, setStyle] = useState<StyleData | null>(null);
+  // Writing levels: the level a diagnosis or rewrite targets, and the paper type for proportions.
+  const [levelSel, setLevelSel] = useState<LevelId | ''>(() => (read('papilot:focus:level') || '') as LevelId | '');
+  const [profile, setProfile] = useState<ProfileId>(() => read('papilot:focus:profile') === 'award-paper' ? 'award-paper' : 'benchmark-report');
   const stateRef = useRef(state); stateRef.current = state;
   const loadedFor = useRef('');
   const saveTimer = useRef<number>(0);
@@ -289,7 +299,7 @@ export function FocusApp() {
   };
   const contextFor = async (c: Comparison): Promise<PassageContext> => {
     const data = await loadStyle();
-    return { latex: c.original, file: c.file, line: c.line, sections: c.sections, scopes: c.scopes, craft: data.craft, macros,
+    return { latex: c.original, file: c.file, line: c.line, sections: c.sections, scopes: c.scopes, craft: data.craft, macros, style: data,
       anchors: c.anchors.flatMap(id => data.exemplars.filter(e => e.id === id)) };
   };
   const generate = async (cid: string, v: Variant, prompt: string) => {
@@ -310,22 +320,23 @@ export function FocusApp() {
     const ready = strategies.filter(s => connected(s.agent)), skipped = strategies.filter(s => !connected(s.agent));
     if (!ready.length) { say('没有能运行的策略:策略里的 agent 都没有连接。在「策略设置」里换一个。'); return; }
     const c = await openComparison(); if (!c) return;
-    const variants = ready.map((s, i) => newVariant(c, i, { strategy: s.id, name: s.name, agent: s.agent, model: s.model, how: s.how }));
+    const level = levelSel || undefined, tag = level ? ` · ${LEVEL_NAMES.find(([id]) => id === level)?.[1]}层` : '';
+    const variants = ready.map((s, i) => newVariant(c, i, { strategy: s.id, name: s.name + tag, agent: s.agent, model: s.model, how: s.how, level }));
     // Skipped strategies show in the comparison, where the author is looking.
     const off = skipped.map((s, i) => newVariant(c, ready.length + i, { strategy: s.id, name: s.name, agent: s.agent, model: s.model, how: s.how, status: 'failed',
       error: `${AGENT_NAMES[s.agent] || s.agent} 没有连接,这一版跳过了。连接后点「再来一版」,或在「策略设置」里换一个 agent。` }));
     saveCmp(c.id, x => ({ ...x, variants: [...x.variants, ...variants, ...off] }));
     const ctx = await contextFor(c);
-    await Promise.all(variants.map(v => generate(c.id, v, variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx))));
+    await Promise.all(variants.map(v => generate(c.id, v, variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx, v.level))));
   };
   const versions = (c: Comparison) => [{ label: '原文', name: 'original', latex: c.original }, ...c.variants.filter(v => v.status === 'done').map(v => ({ label: v.label, name: v.name, latex: v.latex }))];
   const latest = (c: Comparison) => stateRef.current.comparisons?.find(x => x.id === c.id) || c;
   const again = async (c: Comparison, v: Variant) => {
     if (!connected(v.agent)) { say(`${AGENT_NAMES[v.agent] || v.agent} 没有连接。`); return; }
-    const next = newVariant(latest(c), 0, { strategy: v.strategy, name: v.name, agent: v.agent, model: v.model, how: v.how, base: v.base, ask: v.ask });
+    const next = newVariant(latest(c), 0, { strategy: v.strategy, name: v.name, agent: v.agent, model: v.model, how: v.how, base: v.base, ask: v.ask, level: v.level });
     saveCmp(c.id, x => ({ ...x, variants: [...x.variants, next] }));
     const ctx = await contextFor(c);
-    await generate(c.id, next, v.strategy === 'fuse' && v.base && v.ask ? fusePrompt(ctx, versions(latest(c)), v.base, v.ask) : variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx));
+    await generate(c.id, next, v.strategy === 'fuse' && v.base && v.ask ? fusePrompt(ctx, versions(latest(c)), v.base, v.ask) : variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx, v.level));
   };
   const fuse = async (c: Comparison, base: Variant, request: string) => {
     const next = newVariant(latest(c), 0, { strategy: 'fuse', name: '融合', agent: choice.agent, model: choice.model, how: '', base: base.label, ask: request });
@@ -333,13 +344,37 @@ export function FocusApp() {
     saveCmp(c.id, x => ({ ...x, variants: [...x.variants, next] }));
     await generate(c.id, next, fusePrompt(await contextFor(c), sources, base.label, request));
   };
-  const diagnose = async (c: Comparison) => {
-    saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'running', agent: choice.agent, model: choice.model } }));
+  const cleanFindings = (items: unknown) => Array.isArray(items) ? (items as Finding[]).filter(f => f && typeof f.quote === 'string').map(f => ({ quote: f.quote, rule_id: String(f.rule_id ?? ''), exemplar: String(f.exemplar ?? ''), problem_zh: String(f.problem_zh ?? ''), fix_zh: String(f.fix_zh ?? '') })) : [];
+  // A diagnosis of the passage at every level, or at the level picked in the selection bar.
+  const diagnose = async (c: Comparison, level: LevelId | '' = levelSel) => {
+    const data = await loadStyle(), lv = level ? data.levels.levels.find(l => l.id === level) : undefined;
+    saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'running', agent: choice.agent, model: choice.model, level: lv?.id } }));
     try {
-      const r = await ask(DIAGNOSE_RULES, diagnosePrompt(await contextFor(c)));
-      const items = parseJson<Finding[]>(r.reply);
-      saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'done', items: Array.isArray(items) ? items.filter(f => f && typeof f.quote === 'string').map(f => ({ quote: f.quote, rule_id: String(f.rule_id ?? ''), exemplar: String(f.exemplar ?? ''), problem_zh: String(f.problem_zh ?? ''), fix_zh: String(f.fix_zh ?? '') })) : [], agent: r.agent || choice.agent, model: r.model || choice.model } }));
-    } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model } })); }
+      const r = await ask(lv ? levelDiagnoseRules(lv) : DIAGNOSE_RULES, diagnosePrompt(await contextFor(c), lv?.id));
+      saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'done', items: cleanFindings(parseJson<Finding[]>(r.reply)), agent: r.agent || choice.agent, model: r.model || choice.model, level: lv?.id } }));
+    } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model, level: lv?.id } })); }
+  };
+  // The writing check: the paper as the level detectors read it, built when the panel opens.
+  const doc = useMemo<Doc | null>(() => dialog === 'checkup' && main && files.size ? buildDoc(main, files, macros) : null, [dialog, main, files, macros]);
+  const saveDiagnosis = (level: LevelId, d: LevelDiagnosis) => { const s = stateRef.current; persist({ ...s, levels: { ...s.levels, diagnoses: { ...s.levels?.diagnoses, [level]: d } } }); };
+  // A whole-paper model diagnosis of the story or framework level.
+  const diagnosePaper = async (level: LevelId) => {
+    const data = await loadStyle(), lv = data.levels.levels.find(l => l.id === level);
+    if (!lv || !doc) return;
+    const at = Date.now();
+    saveDiagnosis(level, { status: 'running', agent: choice.agent, model: choice.model, at });
+    try {
+      const report = runLevels(data.levels, data.deai, doc, profile), text = (role: string) => doc.paras.filter(p => p.role === role).map(p => p.src).join('\n\n');
+      const prompt = paperPrompt(lv, {
+        title: doc.title, abstract: text('abstract'), intro: text('intro'), conclusion: text('conclusion'),
+        outline: doc.sections.map(s => `${s.title}\n${doc.paras.filter(p => p.sec === s.index).map(p => `  [${p.subsection || '-'}] ${p.sentences[0]?.latex.slice(0, 160) || ''}`).join('\n')}`).join('\n'),
+        leads: doc.sections.filter(s => s.lead.trim()).map(s => `${s.title}: ${s.lead.trim().slice(0, 600)}`).join('\n'),
+        shares: report.shares.map(s => `${s.title} (${s.role}): ${s.share}%${s.range ? `, profile ${s.range[0]}-${s.range[1]}%` : ''}`).join('\n') + `\nMain text ${report.total} characters; ${report.floats} floats.`,
+        findings: (report.levels.find(l => l.id === level)?.findings || []).slice(0, 30).map(f => `- ${f.rule_id} ${f.problem_zh} :: ${f.quote}`).join('\n'),
+      });
+      const r = await ask(levelDiagnoseRules(lv), prompt);
+      saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<Finding[]>(r.reply)), agent: r.agent || choice.agent, model: r.model || choice.model, at });
+    } catch (error) { saveDiagnosis(level, { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model, at }); }
   };
   // Writes a version over the exact original span, refusing when that span changed meanwhile.
   const applyVariant = async (c: Comparison, v: Variant) => {
@@ -402,6 +437,7 @@ export function FocusApp() {
         <button type="button" className="fx-chip" aria-pressed={Boolean(state.brief)} title={state.brief || '还没写论文主线'} onClick={() => setDialog('brief')}>论文主线{state.brief ? '' : '(未写)'}</button>
         <button type="button" className="fx-chip" onClick={() => setDialog('exemplars')}>范文{state.anchors?.length ? ` · 钉了 ${state.anchors.length}` : ''}</button>
         {comparisons.length > 0 && <button type="button" className="fx-chip" onClick={() => setDialog('compare')}>多版本对比</button>}
+        <button type="button" className="fx-chip" disabled={!paras.length} onClick={() => setDialog('checkup')}>写作体检</button>
         <ColdRead/>
         <a className="fx-link" href="/?classic=1">经典界面</a>
       </div>
@@ -442,9 +478,16 @@ export function FocusApp() {
     </div>
     {selected.length > 0 && <SelectionBar first={selected[0].index} last={selected[selected.length - 1].index} count={selected.length}
       onVariants={() => void runVariants()} onDiagnose={() => void openComparison().then(c => c && diagnose(c))} onClear={() => setPicked([])}>
+      <select aria-label="目标层级" title="按范文诊断和多版本改写针对的写作层级" value={levelSel} onChange={e => { const v = e.target.value as LevelId | ''; setLevelSel(v); write('papilot:focus:level', v); }}>
+        {LEVEL_NAMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
       <StrategyPop strategies={state.strategies || DEFAULT_STRATEGIES} onChange={next => persist({ ...stateRef.current, strategies: next })}
         connected={connected} agentName={id => AGENT_NAMES[id] || id} models={id => (runtimes[id]?.models || []).map(m => m.id)}/>
     </SelectionBar>}
+    <CheckupDialog open={dialog === 'checkup'} onClose={() => setDialog('')} doc={doc} data={style?.levels || null} rules={style?.deai || null}
+      profile={profile} onProfile={p => { setProfile(p); write('papilot:focus:profile', p); }} agentName={id => AGENT_NAMES[id] || id}
+      diagnoses={state.levels?.diagnoses || {}} onDiagnose={level => void diagnosePaper(level)}
+      onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); setOnlyChanged(false); } reveal(key); }}/>
     <BriefDialog open={dialog === 'brief'} onClose={() => setDialog('')} brief={state.brief || ''} onSave={brief => persist({ ...stateRef.current, brief })}/>
     <ExemplarDialog open={dialog === 'exemplars'} onClose={() => setDialog('')} data={style} anchors={state.anchors || []} auto={auto}
       onAnchors={anchors => persist({ ...stateRef.current, anchors })}/>

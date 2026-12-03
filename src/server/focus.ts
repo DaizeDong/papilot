@@ -49,9 +49,10 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
   });
 
   // Besides summaries and notes: the author's storyline ("brief"), the pinned
-  // style exemplars, the multi-version strategies and the last comparisons.
+  // style exemplars, the multi-version strategies, the last comparisons and the
+  // whole-paper model diagnoses of the writing levels.
   app.post<{ Params: { id: string } }>('/api/focus/:id/state', { bodyLimit: MAX_STATE }, async request => {
-    const body = request.body as { summaries?: unknown; notes?: unknown; brief?: unknown; anchors?: unknown; strategies?: unknown; comparisons?: unknown };
+    const body = request.body as { summaries?: unknown; notes?: unknown; brief?: unknown; anchors?: unknown; strategies?: unknown; comparisons?: unknown; levels?: unknown };
     if (!body || typeof body.summaries !== 'object' || typeof body.notes !== 'object') throw new Error('Invalid focus state.');
     if (body.brief !== undefined && (typeof body.brief !== 'string' || body.brief.length > 50_000)) throw new Error('Invalid paper brief.');
     if (body.anchors !== undefined && !(Array.isArray(body.anchors) && body.anchors.length <= 3 && body.anchors.every(a => typeof a === 'string'))) throw new Error('Invalid exemplar anchors.');
@@ -59,8 +60,9 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
     const file = await stateFile(store.project(request.params.id).path);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temp = file + '.tmp';
-    const { summaries, notes, brief, anchors, strategies, comparisons } = body;
-    fs.writeFileSync(temp, JSON.stringify({ summaries, notes, brief, anchors, strategies, comparisons }));
+    if (body.levels !== undefined && (typeof body.levels !== 'object' || body.levels === null || Array.isArray(body.levels))) throw new Error('Invalid writing-level state.');
+    const { summaries, notes, brief, anchors, strategies, comparisons, levels } = body;
+    fs.writeFileSync(temp, JSON.stringify({ summaries, notes, brief, anchors, strategies, comparisons, levels }));
     fs.renameSync(temp, file);
     return { ok: true };
   });

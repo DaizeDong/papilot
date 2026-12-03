@@ -1,0 +1,124 @@
+import './levels.css';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Modal } from '../style/panels.tsx';
+import type { Doc } from './doc.ts';
+import { runLevels, type DeaiRules, type Report } from './engine.ts';
+import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileId, type Severity } from './types.ts';
+
+/* The writing check ("写作体检"): the five levels as tabs, each with its
+ * score, principles and code-detector findings that jump to the paragraph;
+ * story and framework also show the whole-paper view. */
+
+/** A model diagnosis of one level over the whole paper, kept in the focus state. */
+export interface LevelDiagnosis { status: 'running' | 'done' | 'failed'; items?: { quote: string; rule_id: string; problem_zh: string; fix_zh: string }[]; error?: string; agent: string; model: string; at: number }
+
+const SEV: Record<Severity, string> = { high: '高', medium: '中', low: '低' };
+const ROLE_ZH: Record<string, string> = { abstract: '摘要', intro: '引言', method: '方法', setup: '实验设置', results: '结果', discussion: '讨论', limitations: '局限', related: '相关工作', conclusion: '结论', other: '其他' };
+const tone = (score: number) => score >= 80 ? 'ok' : score >= 60 ? 'mid' : 'low';
+
+export function CheckupDialog({ open, onClose, doc, data, rules, profile, onProfile, onJump, diagnoses, onDiagnose, agentName, initialTab = 'story' }: {
+  open: boolean; onClose: () => void; doc: Doc | null; data: LevelsData | null; rules: DeaiRules | null; profile: ProfileId; onProfile: (p: ProfileId) => void;
+  onJump: (key: string) => void; diagnoses: Partial<Record<LevelId, LevelDiagnosis>>; onDiagnose: (level: LevelId) => void; agentName: (agent: string) => string; initialTab?: LevelId;
+}) {
+  const [tab, setTab] = useState<LevelId>(initialTab);
+  const report = useMemo<Report | null>(() => open && doc && data && rules ? runLevels(data, rules, doc, profile) : null, [open, doc, data, rules, profile]);
+  const id = useId(), tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const levels = data?.levels || [];
+  // Arrow keys move between tabs and selection follows focus.
+  const onKey = (e: KeyboardEvent, i: number) => {
+    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? levels.length - 1 : -2;
+    if (next === -2) return;
+    e.preventDefault();
+    const k = (next + levels.length) % levels.length;
+    setTab(levels[k].id); tabs.current[k]?.focus();
+  };
+  const level = levels.find(l => l.id === tab), lr = report?.levels.find(l => l.id === tab);
+  return <Modal open={open} onClose={onClose} title="写作体检" wide>
+    {!report || !level || !lr ? <p className="fx-meta">{doc ? '正在读取规则…' : '先打开一篇论文。'}</p> : <>
+      <div className="fx-bar fx-lv-top">
+        <label className="fx-meta">论文类型 <select value={profile} onChange={e => onProfile(e.target.value as ProfileId)}>{PROFILES.map(p => <option key={p.id} value={p.id}>{p.name_zh}</option>)}</select></label>
+        <span className="fx-meta">代码检测 {report.levels.reduce((n, l) => n + l.findings.length, 0)} 处 · 只看正文(摘要到参考文献前) · 模型才能判断的检查在「模型诊断」里</span>
+      </div>
+      <div className="fx-lv-tabs" role="tablist" aria-label="写作层级">
+        {levels.map((l, i) => { const r = report.levels.find(x => x.id === l.id)!;
+          return <button key={l.id} ref={el => { tabs.current[i] = el; }} type="button" role="tab" id={`${id}-${l.id}`} aria-selected={tab === l.id} tabIndex={tab === l.id ? 0 : -1}
+            onClick={() => setTab(l.id)} onKeyDown={e => onKey(e, i)}>
+            <span>{l.name_zh}</span><span className={`fx-lv-score fx-lv-${tone(r.score)}`}>{r.score}</span><span className="fx-meta">{r.findings.length} 处</span>
+          </button>; })}
+      </div>
+      <div role="tabpanel" aria-labelledby={`${id}-${tab}`} className="fx-lv-panel">
+        <details className="fx-lv-principles"><summary>这一层的原则</summary><p>{level.principles_zh}</p></details>
+        {tab === 'story' && <StoryView report={report}/>}
+        {tab === 'framework' && <FrameworkView report={report} profile={profile}/>}
+        <ModelBlock level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName}/>
+        <Findings findings={lr.findings} rules={level.rules} onJump={key => { onClose(); onJump(key); }}/>
+      </div>
+    </>}
+  </Modal>;
+}
+
+function StoryView({ report }: { report: Report }) {
+  return <section className="fx-lv-whole" aria-label="全文主张">
+    <h3>中心主张四处是否一致</h3>
+    <p className="fx-meta">和摘要主张句的实词重合度,低于 0.15 会报 N1;只作提示,一致与否最终由模型诊断判断。</p>
+    <dl className="fx-lv-units">{report.story.map(u => <div key={u.name}>
+      <dt>{u.name}{u.overlap !== undefined && <span className="fx-meta"> · 重合 {u.overlap}</span>}</dt>
+      <dd>{u.text || <span className="fx-meta">(没找到)</span>}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
+function FrameworkView({ report, profile }: { report: Report; profile: ProfileId }) {
+  const max = Math.max(50, ...report.shares.map(s => Math.max(s.share, s.range?.[1] ?? 0))) + 5;
+  const out = (s: Report['shares'][number]) => s.range && (s.share > s.range[1] + 5 || s.share < s.range[0] - 5 || (s.range[1] === 0 && s.share > 0));
+  return <section className="fx-lv-whole" aria-label="章节篇幅">
+    <h3>章节篇幅 · 对照{PROFILES.find(p => p.id === profile)?.name_zh}</h3>
+    <p className="fx-meta">正文 {report.total.toLocaleString()} 个字符{report.totalRange ? `(同类 ${report.totalRange[0].toLocaleString()}–${report.totalRange[1].toLocaleString()})` : ''} · 正文图表 {report.floats} 个{report.floatRange ? `(同类 ${report.floatRange[0]}–${report.floatRange[1]})` : ''}。浅色带是同类参考论文的范围,超出 5 个百分点标红。</p>
+    <ul className="fx-lv-chart">{report.shares.map(s => <li key={s.role}>
+      <span className="fx-lv-role" title={s.title}>{ROLE_ZH[s.role] || s.role}</span>
+      <span className="fx-lv-track">
+        {s.range && <span className="fx-lv-band" style={{ left: `${100 * s.range[0] / max}%`, width: `${Math.max(0.6, 100 * (s.range[1] - s.range[0]) / max)}%` }}/>}
+        <span className={out(s) ? 'fx-lv-bar fx-lv-bar-out' : 'fx-lv-bar'} style={{ width: `${100 * s.share / max}%` }}/>
+      </span>
+      <span className="fx-lv-val">{s.share}%<span className="fx-meta">{s.range ? ` / ${s.range[0]}–${s.range[1]}` : ''}</span></span>
+    </li>)}</ul>
+  </section>;
+}
+
+function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName }: { level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string }) {
+  if (level !== 'story' && level !== 'framework') return <p className="fx-meta fx-lv-hint">这一层的模型诊断针对具体段落:勾选段落,在底部选「{level === 'paragraph' ? '段落' : level === 'narration' ? '叙述' : '用词'}」层,再点「按范文诊断」或「多版本改写」。</p>;
+  return <section className="fx-lv-model">
+    <div className="fx-bar"><button type="button" disabled={diagnosis?.status === 'running'} onClick={onDiagnose}>{diagnosis?.status === 'running' ? '模型诊断中…' : diagnosis ? '重新做模型诊断' : '模型诊断这一层(全文)'}</button>
+      {diagnosis && <span className="fx-meta">{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''} · {new Date(diagnosis.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>}</div>
+    {diagnosis?.status === 'failed' && <p className="fx-why fx-card-err">{diagnosis.error}</p>}
+    {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id);
+      return <li key={i}><q>{f.quote}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
+  </section>;
+}
+
+function Findings({ findings, rules, onJump }: { findings: Finding[]; rules: LevelRule[]; onJump: (key: string) => void }) {
+  const groups = useMemo(() => {
+    const by = new Map<string, Finding[]>();
+    for (const f of findings) by.set(f.rule_id, [...(by.get(f.rule_id) || []), f]);
+    const rank = (s: Severity) => s === 'high' ? 0 : s === 'medium' ? 1 : 2;
+    return [...by.entries()].map(([id, list]) => ({ rule: rules.find(r => r.id === id), id, list }))
+      .sort((a, b) => rank(a.list[0].severity) - rank(b.list[0].severity) || b.list.length - a.list.length);
+  }, [findings, rules]);
+  const [all, setAll] = useState<Record<string, boolean>>({});
+  useEffect(() => setAll({}), [findings]);
+  if (!findings.length) return <p className="fx-meta">代码检测没有发现这一层的问题。</p>;
+  return <section className="fx-lv-findings">
+    <h3>代码检测到的问题 <span className="fx-meta">{groups.length} 条规则 · {findings.length} 处</span></h3>
+    {groups.map(g => <details key={g.id} className="fx-lv-group" open={groups.length <= 4}>
+      <summary><span className={`fx-lv-sev fx-lv-sev-${g.list[0].severity}`}>{SEV[g.list[0].severity]}</span><b>{g.id}</b> {g.rule?.name_zh || ''}<span className="fx-meta"> · {g.list.length} 处</span></summary>
+      {g.rule && <details className="fx-rule"><summary>规则说明</summary><p>{g.rule.rule}</p><p className="fx-meta">检查:{g.rule.check}</p>
+        {g.rule.bad && <p className="fx-meta">反例:{g.rule.bad}</p>}{g.rule.good && <p className="fx-meta">正例:{g.rule.good}</p>}</details>}
+      <ol className="fx-lv-list">{(all[g.id] ? g.list : g.list.slice(0, 8)).map((f, i) => <li key={i}>
+        <div className="fx-lv-where"><span className="fx-meta">{f.section}</span>{f.paragraph && <button type="button" className="fx-mini" onClick={() => onJump(f.paragraph!)}>跳到段落</button>}</div>
+        <code className="fx-lv-quote">{f.quote}</code>
+        <p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p>
+      </li>)}</ol>
+      {g.list.length > 8 && !all[g.id] && <button type="button" className="fx-mini" onClick={() => setAll({ ...all, [g.id]: true })}>再看 {g.list.length - 8} 处</button>}
+    </details>)}
+  </section>;
+}

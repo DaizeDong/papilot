@@ -1,0 +1,36 @@
+/* The writing check (写作体检): level tabs, whole-paper views and findings. */
+.fx-lv-top { justify-content: space-between; }
+.fx-lv-top select { margin-left: 4px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+.fx-lv-tabs { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--line); scroll-snap-type: inline proximity; }
+.fx .fx-lv-tabs [role="tab"] { position: relative; flex: none; display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border: 0; border-radius: 0; background: none; color: var(--ink-2); font-size: 14px; scroll-snap-align: start; }
+.fx .fx-lv-tabs [role="tab"][aria-selected="true"] { color: var(--accent); }
+.fx .fx-lv-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent); }
+.fx-lv-score { padding: 0 7px; border-radius: 999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--paper); }
+.fx-lv-ok { background: var(--ok); } .fx-lv-mid { background: var(--ai-1, #8a7a12); } .fx-lv-low { background: var(--warn); }
+.fx-lv-panel > * + * { margin-top: 12px; }
+.fx-lv-principles summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.fx-lv-principles p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.fx-lv-whole { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.fx-lv-whole h3, .fx-lv-findings h3 { font-size: 15px; margin: 0 0 4px; }
+.fx-lv-whole > p { margin: 0 0 8px; }
+.fx-lv-units { margin: 0; display: grid; gap: 8px; }
+.fx-lv-units dt { font-weight: 600; font-size: 13px; }
+.fx-lv-units dd { margin: 2px 0 0; font-family: var(--f-paper); font-size: 14.5px; }
+.fx-lv-chart { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fx-lv-chart li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 10.5em; gap: 8px; align-items: center; font-size: 13px; }
+.fx-lv-track { position: relative; height: 14px; border-radius: 4px; background: var(--chip); }
+.fx-lv-band { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border-inline: 1px solid var(--accent); }
+.fx-lv-bar { position: absolute; left: 0; top: 4px; height: 6px; border-radius: 3px; background: var(--accent); }
+.fx-lv-bar-out { background: var(--warn); }
+.fx-lv-val { font-variant-numeric: tabular-nums; }
+.fx-lv-hint { margin: 0; }
+.fx-lv-model .fx-diag-list { margin-top: 8px; }
+.fx-lv-group { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+.fx-lv-group > summary { cursor: pointer; font-size: 13.5px; }
+.fx-lv-sev { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 11px; color: var(--paper); }
+.fx-lv-sev-high { background: var(--warn); } .fx-lv-sev-medium { background: var(--ai-1, #8a7a12); } .fx-lv-sev-low { background: var(--ink-3); }
+.fx-lv-list { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.fx-lv-list p { margin: 2px 0; }
+.fx-lv-where { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.fx-lv-quote { display: block; margin: 2px 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .fx-lv-chart li { grid-template-columns: 4.5em minmax(0, 1fr); } .fx-lv-val { grid-column: 2; } }
