@@ -107,12 +107,15 @@ export function registerFocus(app: FastifyInstance, { store, workspace }: { stor
   // The AI-text detector hub (src/server/detect): which providers can run here,
   // a passage scored by the chosen ones, and the quality-preserving enhancer.
   app.get('/api/focus/detect/providers', async () => ({ providers: await providerList() }));
-  app.post<{ Params: { id: string } }>('/api/focus/:id/detect', { bodyLimit: 4 * 1024 * 1024 }, async request => {
+  app.post<{ Params: { id: string } }>('/api/focus/:id/detect', { bodyLimit: 4 * 1024 * 1024 }, async (request, reply) => {
     store.project(request.params.id);
     const b = (request.body || {}) as { text?: unknown; providers?: unknown };
     if (typeof b.text !== 'string' || !b.text.trim()) throw new Error('Nothing to score.');
     if (b.text.length > 400_000) throw new Error('The passage is too long to score at once.');
-    return detect(b.text, ids(b.providers));
+    // The panel cancels by dropping the request; stop the providers still running.
+    const stop = new AbortController();
+    reply.raw.once('close', () => { if (!reply.raw.writableEnded) stop.abort(); });
+    return detect(b.text, ids(b.providers), undefined, stop.signal);
   });
   app.post<{ Params: { id: string } }>('/api/focus/:id/enhance', { bodyLimit: 4 * 1024 * 1024 }, async request => {
     const projectId = request.params.id;

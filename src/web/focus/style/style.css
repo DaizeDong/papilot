@@ -65,3 +65,5 @@ dialog.fx-dlg::backdrop { background: rgb(0 0 0 / .35); overflow: hidden; oversc
 .fx-set { display: flex; flex-direction: column; gap: 10px; }
 .fx-field { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-2); }
 .fx-field select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); max-width: 360px; }
+/* Tabs stay under the dialog title while the panel scrolls. */
+.fx-dlg .fx-tabs { position: sticky; top: 46px; z-index: 2; background: var(--paper); }

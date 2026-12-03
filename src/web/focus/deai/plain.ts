@@ -6,7 +6,7 @@ const KEEP_BODY = /\\(?:textbf|textit|textsl|textsc|texttt|textrm|textsf|emph|un
 /** Citations become nothing, references and math the token X, formatting
  *  commands their body, number macros their value when known. */
 export function toPlain(latex: string, macros: Record<string, string> = {}): string {
-  let t = latex.replace(/(^|[^\\])%.*$/gm, '$1');
+  let t = stripLayout(latex.replace(/(^|[^\\])%.*$/gm, '$1'));
   t = t.replace(/\\begin\{(equation|align|gather|multline|eqnarray)\*?\}[\s\S]*?\\end\{\1\*?\}/g, ' X ')
     .replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g, ' X ').replace(/(^|[^\\])\$[^$]+\$/g, '$1X');
   t = t.replace(/\\(?:no)?cite[a-zA-Z]*\*?(?:\[[^\]]*\]){0,2}\{[^}]*\}/g, '')
@@ -22,6 +22,28 @@ export function toPlain(latex: string, macros: Record<string, string> = {}): str
   // Bracketed numeric and author-year citations typed by hand.
   t = t.replace(/\s?\[\d+(?:\s*[,–-]\s*\d+)*\]/g, '').replace(/\s?\([A-Z][A-Za-z-]+(?: et al\.| and [A-Z][A-Za-z-]+)?,? (?:19|20)\d\d[a-z]?(?:; [^)]*)?\)/g, '');
   return t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+}
+
+/** Pandoc and layout commands that carry no text (\tightlist, \setlength{\itemsep}{0pt}, \def\tightlist{...}). */
+export const stripLayout = (latex: string) => latex
+  .replace(/\\(?:providecommand|renewcommand|newcommand)\*?\{\\tightlist\}\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, '')
+  .replace(/\\def\\tightlist\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, '')
+  .replace(/\\setlength\s*\{?\\[A-Za-z]+\}?\s*\{[^{}]*\}/g, '').replace(/\\tightlist\b/g, '')
+  .replace(/\{\[\}/g, '[').replace(/\{\]\}/g, ']');
+
+const MATH_SYMBOLS: Record<string, string> = { times: '×', cdot: '·', approx: '≈', sim: '~', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', ne: '≠', pm: '±', to: '→', rightarrow: '→', infty: '∞', in: '∈', ldots: '…', cdots: '…', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', kappa: 'κ', Delta: 'Δ', Sigma: 'Σ', sum: 'Σ', log: 'log', exp: 'exp', max: 'max', min: 'min' };
+const mathText = (tex: string, macros: Record<string, string>) => tex
+  .replace(/\\(?:mathrm|mathbf|mathit|mathsf|mathtt|text|textrm|operatorname|boldsymbol|mathcal)\{([^{}]*)\}/g, '$1')
+  .replace(/\\([A-Za-z]+)/g, (_whole, name: string) => MATH_SYMBOLS[name] ?? (macros[name] !== undefined && !/\\/.test(macros[name]) ? macros[name] : ''))
+  .replace(/\\[,;!: ]/g, ' ').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Reading text for people (finding quotes, detector input, the panels): like
+ *  toPlain, but inline math keeps its symbols ($N$ is N, $k$ is k) and pandoc
+ *  layout commands disappear. toPlain stays the measurement form. */
+export function toReadable(latex: string, macros: Record<string, string> = {}): string {
+  let t = stripLayout(latex.replace(/(^|[^\\])%.*$/gm, '$1'));
+  t = t.replace(/\\\(([\s\S]+?)\\\)/g, (_, m: string) => mathText(m, macros)).replace(/(^|[^\\])\$([^$]+)\$/g, (_, pre: string, m: string) => pre + mathText(m, macros));
+  return toPlain(t, macros).replace(/\[\s*\]/g, '').replace(/\s+([,.;:!?])/g, '$1').trim();
 }
 
 const ABBREV = /\b(?:e\.g|i\.e|et al|etc|vs|cf|Figs?|Eqs?|Sec|Secs|Tab|No|approx|resp|w\.r\.t|Dr|Prof|Ref|Refs|Ch|Alg|Thm|Def|Lem)\./g;

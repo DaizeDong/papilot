@@ -2,7 +2,7 @@ import 'katex/dist/katex.min.css';
 import './focus.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { loadSources, paragraphs, documentParagraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
-import { toPlain } from './deai/plain.ts';
+import { toPlain, toReadable } from './deai/plain.ts';
 import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
@@ -107,8 +107,8 @@ export function FocusApp() {
   const loadedFor = useRef('');
   const saveTimer = useRef<number>(0);
 
-  const api = useCallback(async <T,>(route: string, body?: unknown): Promise<T> => {
-    const response = await fetch(route, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Papilot-Token': token }, body: JSON.stringify(body) });
+  const api = useCallback(async <T,>(route: string, body?: unknown, init?: { signal?: AbortSignal }): Promise<T> => {
+    const response = await fetch(route, body === undefined ? { cache: 'no-store', signal: init?.signal } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Papilot-Token': token }, body: JSON.stringify(body), signal: init?.signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
     return data as T;
@@ -306,7 +306,8 @@ export function FocusApp() {
   };
   const contextFor = async (c: Comparison): Promise<PassageContext> => {
     const data = await loadStyle();
-    return { latex: c.original, file: c.file, line: c.line, sections: c.sections, scopes: c.scopes, craft: data.craft, macros, style: data,
+    const genre = main && files.size ? resolveProfile(profile, buildDoc(main, files, macros)) : profile === 'auto' ? '' : profile;
+    return { latex: c.original, file: c.file, line: c.line, sections: c.sections, scopes: c.scopes, craft: data.craft, macros, style: data, genre,
       anchors: c.anchors.flatMap(id => data.exemplars.filter(e => e.id === id)) };
   };
   const generate = async (cid: string, v: Variant, prompt: string) => {
@@ -404,6 +405,8 @@ export function FocusApp() {
         r = await run({ agent: 'claude', model: '' });
       }
       saveDiagnosis(level, { status: 'done', items: cleanFindings(parseJson<unknown>(r.reply)), agent: r.agent || who.agent, model: r.model || (note ? '' : who.model), at, ...(note ? { note } : {}) });
+      // The next diagnosis starts with the model that answered this one (Claude after a failed Gemini 4 call).
+      if (note) { setDiagPick('claude|'); write('papilot:focus:diagnoser', 'claude|'); }
     } catch (error) { saveDiagnosis(level, { status: 'failed', error: (error as Error).message, agent: who.agent, model: who.model, at }); }
   };
   // Writes a version over the exact original span, refusing when that span changed meanwhile.
@@ -428,12 +431,12 @@ export function FocusApp() {
     } catch (error) { setBanner('写入稿子失败:' + (error as Error).message); }
   };
   // The AI-detector panel works on the whole paper in the check, and on the selected paragraphs from the selection bar.
-  const paperPassage = useMemo<Passage>(() => ({ label: '全文', paragraphs: paras.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })) }), [paras, macros]);
+  const paperPassage = useMemo<Passage>(() => ({ label: '全文', paragraphs: paras.map(p => ({ index: p.index, plain: toReadable(p.src, macros) })) }), [paras, macros]);
   const passage = useMemo<Passage | null>(() => {
     if (!selected.length) return null;
     const first = selected[0], last = selected[selected.length - 1];
     const latex = locateSpan((files.get(first.file) || '').replace(/\r\n/g, '\n'), first, last) || undefined;
-    return { label: `¶${first.index}${last !== first ? `–¶${last.index}` : ''}`, paragraphs: selected.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })), latex, file: first.file, line: first.line };
+    return { label: `¶${first.index}${last !== first ? `–¶${last.index}` : ''}`, paragraphs: selected.map(p => ({ index: p.index, plain: toReadable(p.src, macros) })), latex, file: first.file, line: first.line };
   }, [selected.map(p => p.key).join(), paras, macros, files]);
   const paperText = useMemo(() => paras.map(p => toPlain(p.src, macros)).join('\n\n'), [paras, macros]);
   const applyEnhanced = async (original: string, latex: string) => {
@@ -476,7 +479,7 @@ export function FocusApp() {
       <div className="fx-controls">
         <select aria-label="当前论文" title="切换要读的论文" value={projectId} onChange={e => setProjectId(e.target.value)}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <button type="button" className="fx-primary" disabled={!paras.length || Boolean(busy.summary)} title="给还没有梗概、或文字改过的段落生成中文梗概、作用和问题"
-          onClick={() => void summarize()}>{busy.summary ? `生成梗概 ${busy.summary}` : missing ? `生成中文梗概(${missing} 段)` : '中文梗概已齐'}</button>
+          onClick={() => void summarize()}>{busy.summary ? `生成梗概 ${busy.summary}` : !paras.length ? '正在读取论文…' : missing ? `生成中文梗概(${missing} 段)` : '中文梗概已齐'}</button>
         {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" title="跳到下一段在改写或等你处理的段落" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}

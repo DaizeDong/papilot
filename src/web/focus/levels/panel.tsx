@@ -1,6 +1,7 @@
 import './levels.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { detectGenre, type Doc } from './doc.ts';
+import { toReadable } from '../deai/plain.ts';
 import { runLevels, scoreWithModel, type DeaiRules, type Report } from './engine.ts';
 import { PROFILES, type Finding, type LevelId, type LevelRule, type LevelsData, type ProfileChoice, type ProfileId, type Severity } from './types.ts';
 
@@ -61,7 +62,7 @@ export function CheckupPanel({ onClose, doc, data, rules, profile, onProfile, on
         {tab === 'story' && <StoryView report={report}/>}
         {tab === 'framework' && <FrameworkView report={report} profile={genre}/>}
         <p className="fx-meta">代码分 {lr.score}{withModel(tab) !== undefined ? ` · 含模型诊断 ${withModel(tab)}(模型诊断的发现按规则严重度计入)` : ' · 做过模型诊断后显示「含模型诊断」分'}{lr.findings.some(f => f.cap !== undefined) ? ` · 缺少必备章节,这一层封顶 ${Math.min(...lr.findings.map(f => f.cap ?? 100))}` : ''}</p>
-        <ModelBlock level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName} diagnosers={diagnosers} diagnoser={diagnoser} onDiagnoser={onDiagnoser}/>
+        <ModelBlock macros={doc?.macros || {}} level={tab} diagnosis={diagnoses[tab]} rules={level.rules} onDiagnose={() => onDiagnose(tab)} agentName={agentName} diagnosers={diagnosers} diagnoser={diagnoser} onDiagnoser={onDiagnoser}/>
         <Findings findings={lr.findings} rules={level.rules} onJump={key => { onClose(); onJump(key); }}/>
       </div>
     </>}
@@ -96,7 +97,7 @@ function FrameworkView({ report, profile }: { report: Report; profile: ProfileId
   </section>;
 }
 
-function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser }: { level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string;
+function ModelBlock({ macros, level, diagnosis, rules, onDiagnose, agentName, diagnosers = [], diagnoser = '', onDiagnoser }: { macros: Record<string, string>; level: LevelId; diagnosis?: LevelDiagnosis; rules: LevelRule[]; onDiagnose: () => void; agentName: (a: string) => string;
   diagnosers?: { id: string; label: string }[]; diagnoser?: string; onDiagnoser?: (id: string) => void }) {
   // Every level can be diagnosed over the whole paper; the paragraph, narration and wording levels can also be diagnosed on a
   // selected passage from the bottom bar.
@@ -109,7 +110,7 @@ function ModelBlock({ level, diagnosis, rules, onDiagnose, agentName, diagnosers
     {diagnosis?.note && <p className="fx-meta">实际用的模型:{agentName(diagnosis.agent)}{diagnosis.model ? ` · ${diagnosis.model}` : ''}。{diagnosis.note}。</p>}
     {diagnosis?.status === 'failed' && <p className="fx-why fx-card-err">{diagnosis.error}</p>}
     {diagnosis?.items && <ol className="fx-diag-list">{diagnosis.items.map((f, i) => { const r = rules.find(x => x.id === f.rule_id);
-      return <li key={i}><q>{f.quote}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
+      return <li key={i}><q>{toReadable(f.quote, macros)}</q><span className="fx-rule-id">{f.rule_id}{r ? ` ${r.name_zh}` : ''}</span><p>{f.problem_zh}</p><p className="fx-ai-fix">改法:{f.fix_zh}</p></li>; })}</ol>}
   </section>;
 }
 

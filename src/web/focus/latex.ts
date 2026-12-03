@@ -1,4 +1,5 @@
 import katex from 'katex';
+import { stripLayout } from './deai/plain.ts';
 
 /** A paragraph of the manuscript as the focus view shows it: where it is,
  *  the exact source text (what a rewrite replaces) and a stable key. */
@@ -123,7 +124,7 @@ export function renderLatex(src: string, macros: Record<string, string>, labels:
     math.push(katex.renderToString(resolved, { displayMode: display, throwOnError: false, output: 'html' }));
     return `\u0000${math.length - 1}\u0000`;
   };
-  let t = src.replace(/(^|[^\\])%.*$/gm, '$1');
+  let t = stripLayout(src.replace(/(^|[^\\])%.*$/gm, '$1'));
   t = t.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keepMath(m, true)).replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => keepMath(m, true))
     .replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => keepMath(m, false)).replace(/(^|[^\\])\$([^$]+)\$/g, (_, pre, m) => pre + keepMath(m, false));
   // Expand number macros (twice, for macros built from macros) before escaping.
@@ -137,7 +138,7 @@ export function renderLatex(src: string, macros: Record<string, string>, labels:
     .replace(/\\paragraph\*?\{((?:[^{}]|\{[^{}]*\})*)\}/g, '<b class="fx-run">$1</b> ');
   for (let pass = 0; pass < 3; pass++) t = t.replace(/\\(textbf|textit|emph|textsc|texttt|underline|mbox|text)\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, cmd, body) =>
     cmd === 'textbf' ? `<b>${body}</b>` : cmd === 'texttt' ? `<code>${body}</code>` : cmd === 'textit' || cmd === 'emph' ? `<i>${body}</i>` : body);
-  t = t.replace(/\\begin\{(itemize|enumerate)\}|\\end\{(itemize|enumerate)\}/g, '').replace(/\\item\s*/g, '<br>• ')
+  t = t.replace(/\\begin\{(itemize|enumerate)\}|\\end\{(itemize|enumerate)\}/g, '').replace(/\\item\b\s*/g, '<br>• ')
     .replace(/\\%/g, '%').replace(/\\\$/g, '$').replace(/\\&amp;/g, '&amp;').replace(/\\_/g, '_').replace(/~/g, ' ').replace(/\\,/g, ' ')
     .replace(/---/g, '—').replace(/--/g, '–').replace(/``/g, '“').replace(/''/g, '”')
     .replace(/\\([A-Za-z]+)\{\}/g, '').replace(/\\([A-Za-z]+)\b/g, '').replace(/[{}]/g, '');

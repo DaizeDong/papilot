@@ -13,7 +13,7 @@
  *  5. the anti-evasion guard passes (guard.ts).
  * It never tries to fool a detector with tricks; it only accepts edits a
  * careful author would make anyway. */
-import { sentences as split, toPlain, words } from '../../web/focus/deai/plain.ts';
+import { sentences as split, toPlain, toReadable, words } from '../../web/focus/deai/plain.ts';
 import { analyze } from '../../web/focus/deai/analyzer.ts';
 import { compare, type Fidelity } from '../../web/focus/deai/fidelity.ts';
 import { newViolations } from '../../web/focus/style/levels.ts';
@@ -28,7 +28,7 @@ interface Unit { start: number; end: number; latex: string }
 export interface Snapshot {
   latex: string; overall: number | null; deai: number;
   providers: { id: string; name: string; ok: boolean; overall?: number; error?: string }[];
-  sentences: { latex: string; plain: string; ai: number | null }[];
+  sentences: { latex: string; plain: string; ai: number | null; signal: number | null }[];
 }
 export interface Candidate { index: number; before: string; after: string; ok: boolean; reasons: string[] }
 /** Why a sentence was picked: each source's evidence, and `ai` is the combined signal (0-1). */
@@ -136,10 +136,10 @@ async function signals(state: State, opts: EnhanceOptions): Promise<Signals[]> {
 }
 const describe = (s: Signals) => [s.detector !== null ? `detector ${s.detector.toFixed(2)}` : '', s.fingerprint !== null ? `fingerprint ${s.fingerprint.toFixed(2)}${s.fingerprintModel ? ` (closest to ${s.fingerprintModel})` : ''}` : '',
   s.style.length ? `style checker: ${s.style.slice(0, 3).join(', ')}` : '', s.levels.length ? `writing rules: ${s.levels.join(', ')}` : ''].filter(Boolean).join('; ');
-const snapshot = (s: State, macros?: Record<string, string>): Snapshot => ({
+const snapshot = (s: State, macros: Record<string, string> | undefined, combined: { combined: number }[]): Snapshot => ({
   latex: s.latex, overall: s.detection.aggregate.overall, deai: s.deai,
   providers: s.detection.results.map(r => ({ id: r.id, name: r.name, ok: r.ok, ...(r.result ? { overall: r.result.overall } : {}), ...(r.error ? { error: r.error } : {}) })),
-  sentences: s.units.map((u, i) => ({ latex: u.latex, plain: toPlain(u.latex, macros), ai: s.detection.aggregate.sentences[i]?.ai ?? null })),
+  sentences: s.units.map((u, i) => ({ latex: u.latex, plain: toReadable(u.latex, macros), ai: s.detection.aggregate.sentences[i]?.ai ?? null, signal: combined[i] ? Math.round(combined[i].combined * 1000) / 1000 : null })),
 });
 const splice = (latex: string, list: Unit[], edits: Map<number, string>) => {
   let out = '', at = 0;
@@ -266,5 +266,8 @@ export async function enhance(opts: EnhanceOptions): Promise<EnhanceResult> {
     for (const after of outcome.edits.values()) history.add(after);
     cur = outcome.next;
   }
-  return { before: snapshot(first, opts.macros), after: snapshot(cur, opts.macros), accepted: cur !== first, rounds: log, model, spellcheck: heuristic ? 'heuristic' : 'dictionary' };
+  // The table shows each sentence's combined signal, the measure that picks sentences, beside its top detector score.
+  const sigFirst = await signals(first, opts) as unknown as { combined: number }[];
+  const sigCur = cur === first ? sigFirst : await signals(cur, opts) as unknown as { combined: number }[];
+  return { before: snapshot(first, opts.macros, sigFirst), after: snapshot(cur, opts.macros, sigCur), accepted: cur !== first, rounds: log, model, spellcheck: heuristic ? 'heuristic' : 'dictionary' };
 }

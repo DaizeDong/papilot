@@ -147,6 +147,8 @@ export interface PassageContext {
   latex: string; file: string; line: number; sections: string[]; scopes: Scope[]; anchors: Exemplar[]; craft: CraftRule[]; macros: Record<string, string>;
   /** Level data, for level-targeted diagnosis and rewriting and for the code detectors. */
   style?: StyleData;
+  /** The genre the paper is judged as (blog, conference paper, technical report). */
+  genre?: string;
 }
 const levelOf = (c: PassageContext, id?: LevelId) => id ? c.style?.levels.levels.find(l => l.id === id) : undefined;
 /** What the code detectors already found in the passage, for the model to confirm, dismiss or extend. */
@@ -159,7 +161,7 @@ function codeFindings(c: PassageContext, level?: LevelId) {
 const modelChecks = (level: Level) => level.detectors.filter(d => d.kind === 'model').map(d => `- ${d.rule_id}: ${d.spec}`).join('\n');
 const passage = (c: PassageContext, level?: LevelId) => {
   const used = macrosIn(c.latex, c.macros), lv = levelOf(c, level), roles = rolesOf(c.sections);
-  return `Style anchors (award papers):\n${anchorText(c.anchors, c.scopes) || 'none'}
+  return `${c.genre ? `Genre: ${c.genre}. Judge and rewrite by this genre: a blog or essay has no Related Work section and no length cap, keeps the concrete examples its author chose, and may use question headings.\n\n` : ''}Style anchors (award papers):\n${anchorText(c.anchors, c.scopes) || 'none'}
 
 ${lv ? `Rules of the ${lv.name.toLowerCase()} level (${lv.name_zh}):` : `Writing rules for this passage by level (${roles.join(', ')}):`}\n${craftText(c.craft, roles, level)}
 ${lv ? `\nChecks only a careful reader can make at this level:\n${modelChecks(lv)}\n` : ''}

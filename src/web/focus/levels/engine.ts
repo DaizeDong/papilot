@@ -5,7 +5,7 @@
 import type { Detector, Finding, Level, LevelId, LevelRule, LevelsData, ProfileId, Role, RunSpec, Severity } from './types.ts';
 import type { Doc, Para, Sent } from './doc.ts';
 import { proseChars, PANDOC_CITE } from './doc.ts';
-import { toPlain } from '../deai/plain.ts';
+import { toPlain, toReadable } from '../deai/plain.ts';
 
 export interface DeaiRules { entries: { id: string; pattern: string }[] }
 export interface LevelReport { id: LevelId; name_zh: string; score: number; findings: Finding[] }
@@ -131,9 +131,20 @@ const POINTER_BACK = /\((?:see\s+)?(?:Section|Sec\.|Figure|Fig\.|Table|Appendix)
 const sentencesOf = (doc: Doc, roles?: Role[]) => doc.paras.filter(p => !roles || roles.includes(p.role)).flatMap(p => p.sentences.map((s, i) => ({ p, s, i })));
 const sectionTitle = (doc: Doc, p: Para | null, fallback = '全文') => p ? p.section + (p.subsection ? ' / ' + p.subsection : '') : fallback;
 
+/** A quote as people read it: a sentence or paragraph given in its measurement form (math as X) is shown from its
+ *  LaTeX with the symbols kept, and any other LaTeX quote is made readable. */
+function readableQuote(c: Ctx, p: Para | null, quote: string): string {
+  const paras = p ? [p] : c.doc.paras;
+  for (const q of paras) {
+    const s = q.sentences.find(x => x.plain === quote);
+    if (s) return toReadable(s.latex.replace(PANDOC_CITE, ' '), c.doc.macros);
+    if (q.plain === quote) return toReadable(q.body.replace(PANDOC_CITE, ' '), c.doc.macros);
+  }
+  return /[\\$]|\{\[\}/.test(quote) ? toReadable(quote, c.doc.macros) : quote;
+}
 function emit(c: Ctx, p: Para | null, quote: string, detail = '', opts: { severity?: Severity; match?: string; section?: string; confidence?: number; problem?: string; fix?: string; cap?: number } = {}) {
   const fill = (s?: string) => (s || '').replace('{detail}', detail);
-  c.out.push({ level: c.level.id, rule_id: c.rule.id, detector: c.det.id, severity: opts.severity || c.det.severity || c.rule.severity, quote: short(quote), match: opts.match,
+  c.out.push({ level: c.level.id, rule_id: c.rule.id, detector: c.det.id, severity: opts.severity || c.det.severity || c.rule.severity, quote: short(readableQuote(c, p, quote)), match: opts.match,
     paragraph: p?.key, section: opts.section || sectionTitle(c.doc, p), problem_zh: opts.problem ?? (fill(c.det.problem_zh) || detail), fix_zh: opts.fix ?? fill(c.det.fix_zh), confidence: opts.confidence ?? c.det.confidence ?? 1,
     ...(opts.cap !== undefined ? { cap: opts.cap } : {}) });
 }

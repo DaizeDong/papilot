@@ -1,7 +1,7 @@
 import './style.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { renderLatex } from '../latex.ts';
-import { toPlain, words } from '../deai/plain.ts';
+import { toPlain, toReadable, words } from '../deai/plain.ts';
 import { compare } from '../deai/fidelity.ts';
 import { useAnalyzer, FidelityNote, tone } from '../deai/panel.tsx';
 import { DEFAULT_STRATEGIES, passageFindings, type Comparison, type CraftRule, type Exemplar, type StyleData, type Strategy, type Variant } from './method.ts';
@@ -190,7 +190,8 @@ export function CompareDialog({ open, onClose, list, current, setCurrent, macros
   const c = current;
   const base = useMemo(() => c ? scoreOf(analyzer, c.original, macros) : undefined, [analyzer, c?.original, macros]);
   const anchors = c?.anchors.map(id => data?.exemplars.find(e => e.id === id)).filter(Boolean) as Exemplar[] | undefined;
-  return <Modal open={open} onClose={onClose} title="改写版本对比" wide>
+  const range = c ? `¶${c.range[0]}${c.range[1] !== c.range[0] ? `–¶${c.range[1]}` : ''}` : '';
+  return <Modal open={open} onClose={onClose} title={!c ? '改写版本对比' : c.variants.length ? `改写版本对比 · ${range}` : `诊断问题 · ${range}`} wide>
     {!c ? <p className="fx-meta">还没有改写版本。在正文里勾选「选中」,再点底部的「改写这几段」。</p> : <>
       <div className="fx-bar fx-cmp-top">
         {list.length > 1 && <select aria-label="切换到之前的改写" title="最近 5 次改写,按时间排列" value={c.id} onChange={e => setCurrent(e.target.value)}>
@@ -206,7 +207,7 @@ export function CompareDialog({ open, onClose, list, current, setCurrent, macros
         {c.variants.map(v => <VariantCard key={v.id} c={c} v={v} macros={macros} labels={labels} analyzer={analyzer} base={base} agentName={agentName} data={data}
           onApply={() => onApply(c, v)} onFuse={ask => onFuse(c, v, ask)} onAgain={() => onAgain(c, v)}/>)}
       </div>
-      {c.diagnosis && <Diagnosis d={c.diagnosis} craft={data?.craft || []} agentName={agentName}/>}
+      {c.diagnosis && <Diagnosis d={c.diagnosis} craft={data?.craft || []} agentName={agentName} macros={macros}/>}
     </>}
   </Modal>;
 }
@@ -273,7 +274,7 @@ function VariantCard({ c, v, macros, labels, analyzer, base, agentName, data, on
   </Card>;
 }
 
-function Diagnosis({ d, craft, agentName }: { d: NonNullable<Comparison['diagnosis']>; craft: CraftRule[]; agentName: (agent: string) => string }) {
+function Diagnosis({ d, craft, agentName, macros }: { d: NonNullable<Comparison['diagnosis']>; craft: CraftRule[]; agentName: (agent: string) => string; macros: Record<string, string> }) {
   return <section className="fx-diag">
     <h3>问题诊断{d.level ? ` · ${LEVEL_ZH[d.level]}层` : ''} <span className="fx-meta">{agentName(d.agent)}{d.model ? ` · ${d.model}` : ''}</span></h3>
     {d.status === 'running' && <p className="fx-lbl"><span className="fx-spin" aria-hidden/>正在对照范文和写作规则检查…</p>}
@@ -282,7 +283,7 @@ function Diagnosis({ d, craft, agentName }: { d: NonNullable<Comparison['diagnos
     {d.items && d.items.length > 0 && <ol className="fx-diag-list">{d.items.map((f, i) => {
       const rule = craft.find(r => r.id === f.rule_id);
       return <li key={i}>
-        <q>{f.quote}</q>
+        <q>{toReadable(f.quote, macros)}</q>
         {rule ? <details className="fx-rule"><summary title="展开规则说明">{rule.id} {rule.name_zh}</summary>
           <p>{rule.rule}</p><p className="fx-meta">检查:{rule.check}</p>
           {rule.good && <p className="fx-meta">好的写法:{rule.good}</p>}
