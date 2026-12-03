@@ -1,6 +1,6 @@
 /* Focus view style tools: dialogs, exemplar library, selection bar and the side-by-side comparison. */
 .fx-dlg { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / .25); }
-.fx-dlg-wide { width: min(1500px, calc(100vw - 32px)); }
+.fx-dlg-wide { width: min(1500px, calc(100vw - 32px)); min-height: min(720px, calc(100vh - 48px)); }
 dialog.fx-dlg:modal { overscroll-behavior: contain; }
 dialog.fx-dlg::backdrop { background: rgb(0 0 0 / .35); overflow: hidden; overscroll-behavior: contain; }
 .fx-dlg[open] { display: flex; flex-direction: column; gap: 10px; }
@@ -26,8 +26,7 @@ dialog.fx-dlg::backdrop { background: rgb(0 0 0 / .35); overflow: hidden; oversc
 .fx-ex-subsection { margin-left: 12px; } .fx-ex-paragraph { margin-left: 24px; font-style: italic; }
 .fx-selbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
   width: max-content; max-width: calc(100vw - 32px); padding: 8px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--paper); box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: 13px; }
-.fx-pop-up .fx-pop-body { top: auto; bottom: calc(100% + 8px); left: 50%; right: auto; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; }
-.fx-strats { display: flex; flex-direction: column; gap: 8px; }
+.fx-strats { gap: 8px; }
 .fx-strat { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fx-strat input:not([type="checkbox"]), .fx-strat select { padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); min-width: 0; flex: 1 1 120px; }
 .fx-strat textarea { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 12.5px; resize: vertical; }
@@ -53,3 +52,16 @@ dialog.fx-dlg::backdrop { background: rgb(0 0 0 / .35); overflow: hidden; oversc
 .fx-rule a { margin-right: 8px; }
 .fx-card-text p { margin: 0 0 .7em; }
 .fx-card-sec { margin: .4em 0 .3em; font: 600 13px var(--f-ui); color: var(--ink-2); }
+/* The settings drawer: a modal dialog on the right edge, with tabs. */
+.fx-drawer { margin: 0 0 0 auto; inset: 0 0 0 auto; width: min(720px, calc(100vw - 24px)); height: 100dvh; max-height: none; max-width: none; border-radius: 12px 0 0 12px; border-right: 0; }
+@media (prefers-reduced-motion: no-preference) { .fx-drawer[open] { animation: fx-slide .16s ease-out; } }
+@keyframes fx-slide { from { translate: 24px 0; opacity: .6; } }
+.fx-drawer .fx-ex-list { grid-template-columns: 1fr; }
+.fx-tabs { display: flex; gap: 2px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--line); }
+.fx .fx-tabs [role="tab"] { position: relative; flex: none; padding: 8px 14px; border: 0; border-radius: 0; background: none; color: var(--ink-2); font-size: 14px; }
+.fx .fx-tabs [role="tab"][aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.fx .fx-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent); }
+.fx-tabpanel { display: flex; flex-direction: column; gap: 10px; }
+.fx-set { display: flex; flex-direction: column; gap: 10px; }
+.fx-field { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-2); }
+.fx-field select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); max-width: 360px; }

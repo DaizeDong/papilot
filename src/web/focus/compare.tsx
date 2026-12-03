@@ -64,12 +64,12 @@ export function useBaseline(projectId: string, main: string, rev: string, macros
 
 export function BaselinePicker({ commits, first, dirty, value, onChange }: { commits: Commit[]; first: string; dirty: boolean; value: string; onChange: (rev: string) => void }) {
   const head = commits[0]?.hash;
-  return <select aria-label="对比基准" value={value} onChange={e => onChange(e.target.value)} title="选一个版本,和现在的稿子逐段对比">
+  return <label className="fx-meta fx-inline" title="选一个 Git 版本,和现在的稿子逐段对比改了什么">和旧版对比 <select value={value} onChange={e => onChange(e.target.value)}>
     <option value="">不对比</option>
     {first && <option value={first}>主文件最早的版本(导入时)</option>}
     {head && <option value={head}>{dirty ? '上次提交(看未提交的改动)' : '上次提交'}</option>}
     {commits.slice(1, 15).map(c => <option key={c.hash} value={c.hash}>{c.date.slice(5, 16).replace('T', ' ')} · {c.subject.slice(0, 40)}</option>)}
-  </select>;
+  </select></label>;
 }
 
 /** The header line: what changed against the baseline, and the deleted paragraphs. */
@@ -79,8 +79,8 @@ export function CompareSummary({ pairs, deleted, macros, labels, onlyChanged, se
   const changed = Object.values(pairs).filter(p => p.status === 'changed').length, added = Object.values(pairs).filter(p => p.status === 'new').length;
   return <div className="fx-cmp-head">
     <span>和基准相比:改了 <b>{changed}</b> 段,新增 <b>{added}</b> 段,删除 <b>{deleted.length}</b> 段</span>
-    <button type="button" className="fx-chip" aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>只看改动(整篇 diff)</button>
-    {deleted.length > 0 && <details className="fx-cmp-deleted"><summary>看被删除的段落</summary>
+    <button type="button" className="fx-chip" aria-pressed={onlyChanged} title="隐藏没改过的段落" onClick={() => setOnlyChanged(!onlyChanged)}>只看改过的段落</button>
+    {deleted.length > 0 && <details className="fx-cmp-deleted"><summary>看删掉的段落</summary>
       {deleted.map(p => <div key={p.key} className="fx-text fx-del-block"><span className="fx-pid">原 ¶{p.index} · {p.section}</span><span dangerouslySetInnerHTML={{ __html: renderLatex(p.src, macros, labels) }}/></div>)}
     </details>}
   </div>;
@@ -95,7 +95,7 @@ export function CompareText({ pair, src, macros, labels, current }: { pair: Pair
   if (pair.status === 'same') return <div className="fx-text" dangerouslySetInnerHTML={{ __html: current }}/>;
   if (pair.status === 'new') return <><span className="fx-cmp-badge">新增段落</span><div className="fx-text fx-ins-block" dangerouslySetInnerHTML={{ __html: current }}/></>;
   return <>
-    <span className="fx-seg fx-cmp-seg" role="group" aria-label="对比视图">
+    <span className="fx-seg fx-cmp-seg" role="group" aria-label="这段怎么显示">
       <button type="button" aria-pressed={view === 'before'} onClick={() => setView('before')}>原文</button>
       <button type="button" aria-pressed={view === 'after'} onClick={() => setView('after')}>修改后</button>
       <button type="button" aria-pressed={view === 'diff'} onClick={() => setView('diff')}>对比</button>

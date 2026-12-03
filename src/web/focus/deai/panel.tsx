@@ -81,28 +81,26 @@ export function Speak({ text }: { text: () => string }) {
     u.onend = u.onerror = () => { setOn(false); speaking.current = false; };
     synth.speak(u); setOn(true); speaking.current = true;
   };
-  return <button type="button" className="fx-mini" aria-pressed={on} onClick={toggle}>{on ? '停止朗读' : '朗读'}</button>;
+  return <button type="button" className="fx-mini" aria-pressed={on} title="用英文语音读出这段,读不顺的句子就该改" onClick={toggle}>{on ? '停止朗读' : '朗读这段'}</button>;
 }
 
+/** What only a person can check: shown from the "更多" menu. */
 export function ColdRead() {
-  return <details className="fx-pop">
-    <summary>冷读清单</summary>
-    <div className="fx-pop-body">
-      <p>AI 检查只看得见套路,下面这些只有人能做:</p>
-      <ol>
-        <li><b>朗读一遍。</b>读不顺、要换气、像播音腔的句子就改;每段都有「朗读」按钮。</li>
-        <li><b>请同事两分钟复述主线。</b>他复述不出的地方,问题在结构,不在措辞。</li>
-        <li><b>每段对应一条贡献。</b>说不出这段在支撑哪条贡献或哪一步论证的,删掉或并入别段。</li>
-        <li><b>改完看保真核对。</b>数字没变、结论没加强、引用和标签都在,才应用到稿子。</li>
-      </ol>
-    </div>
-  </details>;
+  return <div className="fx-coldread">
+    <p className="fx-why">AI 检查只看得见套路,下面这些只有人能做:</p>
+    <ol>
+      <li><b>朗读一遍。</b>读不顺、要换气、像播音腔的句子就改;每段都有「朗读这段」按钮。</li>
+      <li><b>请同事两分钟复述主线。</b>他复述不出的地方,问题在结构,不在措辞。</li>
+      <li><b>每段对应一条贡献。</b>说不出这段在支撑哪条贡献或哪一步论证的,删掉或并入别段。</li>
+      <li><b>改完看保真核对。</b>数字没变、结论没加强、引用和标签都在,才写入稿子。</li>
+    </ol>
+  </div>;
 }
 
 /** Paper-wide average and the most frequent patterns; a click jumps through the rows that have it. */
-export function DeaiHeader({ items, onJump }: { items: { key: string; analysis: Analysis }[]; onJump: (key: string) => void }) {
+export function DeaiHeader({ items, onJump, onClose }: { items: { key: string; analysis: Analysis }[]; onJump: (key: string) => void; onClose: () => void }) {
   const cursor = useRef<Record<string, number>>({});
-  if (!items.length) return null;
+  if (!items.length) return <button type="button" className="fx-mini" title="不再在正文里标出 AI 痕迹" onClick={onClose}>关闭 AI 痕迹标注</button>;
   const avg = Math.round(items.reduce((s, x) => s + x.analysis.score, 0) / items.length);
   const counts = new Map<string, { label: string; rows: string[]; n: number }>();
   for (const { key, analysis } of items) for (const h of analysis.hits.filter(x => x.kind !== 'metric')) {
@@ -111,9 +109,11 @@ export function DeaiHeader({ items, onJump }: { items: { key: string; analysis: 
   }
   const top = [...counts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 5);
   return <div className="fx-ai-head">
-    <span className={`fx-ai-badge fx-ai-${tone(avg)}`} title="全文各段 AI 痕迹分的平均值,只作修改参考,不是作者判定">全文 {avg}</span>
+    <span className={`fx-ai-badge fx-ai-${tone(avg)}`} title="全文各段 AI 痕迹分的平均值,只作修改参考,不是作者判定">全文 AI 痕迹 {avg}</span>
+    <span className="fx-meta">最常见的套路,点一下依次跳到出现的段落:</span>
     {top.map(([id, c]) => <button key={id} type="button" className="fx-chip" title={`出现在 ${c.rows.length} 段,点击依次跳转`}
       onClick={() => { const i = (cursor.current[id] ?? -1) + 1; cursor.current[id] = i % c.rows.length; onJump(c.rows[i % c.rows.length]); }}>{c.label} ×{c.n}</button>)}
+    <button type="button" className="fx-mini" title="不再在正文里标出 AI 痕迹" onClick={onClose}>关闭标注</button>
   </div>;
 }
 
@@ -127,7 +127,7 @@ export function DeaiRow({ analysis, vale, agentName, busy, active, onRewrite }: 
     <div className="fx-ai-top">
       <span className={`fx-ai-badge fx-ai-${tone(analysis.score)}`} title={`可信度 ${analysis.confidence}(段落太短时偏低)`}>AI 痕迹 {analysis.score}</span>
       {analysis.confidence < 0.6 && <span className="fx-meta">段落较短,仅供参考</span>}
-      {analysis.hits.length > 5 && <button type="button" className="fx-mini" onClick={() => setAll(v => !v)}>{all ? '收起' : `全部 ${analysis.hits.length} 条`}</button>}
+      {analysis.hits.length > 5 && <button type="button" className="fx-mini" onClick={() => setAll(v => !v)}>{all ? '收起' : `展开全部 ${analysis.hits.length} 条`}</button>}
     </div>
     {list.length > 0 && <ul className="fx-ai-list">{list.map((h, i) => <li key={i} title={h.note || h.source}>
       <b>{h.name_zh}</b>{h.snippet && h.kind !== 'lexicon' && <q>{h.snippet}</q>} {h.why_zh} <span className="fx-ai-fix">改法:{h.fix_zh}</span>
@@ -137,7 +137,7 @@ export function DeaiRow({ analysis, vale, agentName, busy, active, onRewrite }: 
       {!off.length && <span>节奏指标都在人类范围内</span>}</p>
     {vale && vale.length > 0 && <ul className="fx-ai-list fx-ai-vale">{vale.map((a, i) => <li key={i}><b>Vale</b> {a.match && <q>{a.match}</q>} {a.message}</li>)}</ul>}
     {!active && analysis.hits.length > 0 && <div className="fx-bar">
-      <button type="button" disabled={Boolean(busy)} onClick={onRewrite}>{busy || '按清单修改'}</button>
+      <button type="button" disabled={Boolean(busy)} title="把上面的发现和改法交给 agent,改写这一段去掉 AI 痕迹,改完在下方审阅" onClick={onRewrite}>{busy || '去掉这段的 AI 痕迹'}</button>
       <span className="fx-meta">建议换一个不是起草这段的 agent 或模型来改(当前:{agentName}),同一个模型容易保留自己的套路。</span>
     </div>}
   </div>;

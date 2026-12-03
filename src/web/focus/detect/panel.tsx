@@ -1,7 +1,6 @@
 import './detect.css';
 import { useEffect, useMemo, useState } from 'react';
 import { wordDiff } from '../latex.ts';
-import { Modal } from '../style/panels.tsx';
 
 /* The focus view's AI-detector hub: every provider (available or not, and
  * what enables it), the passage scored by the chosen ones with sentences
@@ -23,8 +22,9 @@ const tone = (x: number | null | undefined) => typeof x !== 'number' ? 'none' : 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* convenience only */ } };
 
-export function DetectDialog({ open, onClose, api, projectId, passage, macros, context, models, onApply }: {
-  open: boolean; onClose: () => void; api: Api; projectId: string; passage: Passage; macros: Record<string, string>; context: string;
+/** The detector panel. On the whole paper it only scores; on selected paragraphs it also enhances. */
+export function DetectPanel({ api, projectId, passage, macros, context, models, onApply }: {
+  api: Api; projectId: string; passage: Passage; macros: Record<string, string>; context: string;
   models: string[]; onApply: (original: string, latex: string) => Promise<void>;
 }) {
   const [providers, setProviders] = useState<ProviderStatus[] | null>(null);
@@ -33,7 +33,7 @@ export function DetectDialog({ open, onClose, api, projectId, passage, macros, c
   const [detection, setDetection] = useState<Detection | null>(null), [scored, setScored] = useState<Passage | null>(null);
   const [enhanced, setEnhanced] = useState<Enhanced | null>(null);
   const [model, setModel] = useState(() => read('papilot:focus:enhance-model') || '');
-  useEffect(() => { if (open) api<{ providers: ProviderStatus[] }>('/api/focus/detect/providers').then(r => setProviders(r.providers), e => setError((e as Error).message)); }, [open, api]);
+  useEffect(() => { api<{ providers: ProviderStatus[] }>('/api/focus/detect/providers').then(r => setProviders(r.providers), e => setError((e as Error).message)); }, [api]);
   const chosen = (providers || []).filter(p => p.available && !off.includes(p.id)).map(p => p.id);
   const toggle = (id: string) => { const next = off.includes(id) ? off.filter(x => x !== id) : [...off, id]; setOff(next); write('papilot:focus:detect-off', JSON.stringify(next)); };
   const gemini = models.filter(m => /gemini-4/i.test(m)), pickedModel = gemini.includes(model) ? model : gemini.find(m => /hydrogen/.test(m)) || gemini[0] || '';
@@ -53,12 +53,13 @@ export function DetectDialog({ open, onClose, api, projectId, passage, macros, c
     setBusy('');
   };
 
-  return <Modal open={open} onClose={onClose} title="AI 检测" wide>
+  const selection = Boolean(passage.file);
+  return <>
     <p className="fx-why">检测器给出的是「像机器写的」概率,只作修改参考,不是作者判定。API 检测器会把文本发给对应厂商;本地检测器在这台电脑上运行,文本不出本机。</p>
-    <section className="fx-dt-providers" aria-label="检测器">
+    <section className="fx-dt-providers" aria-label="用哪些检测器">
       {!providers && <span className="fx-meta">正在读取检测器…</span>}
       {providers?.map(p => <label key={p.id} className={p.available ? 'fx-dt-prov' : 'fx-dt-prov fx-dt-off'} title={[p.dataHandling, p.note].filter(Boolean).join(' ')}>
-        <input type="checkbox" disabled={!p.available} checked={p.available && !off.includes(p.id)} onChange={() => toggle(p.id)}/>
+        <input type="checkbox" aria-label={`用 ${p.name} 检测`} disabled={!p.available} checked={p.available && !off.includes(p.id)} onChange={() => toggle(p.id)}/>
         <span className="fx-dt-name">{p.name}</span>
         <span className="fx-dt-tag">{p.kind === 'api' ? 'API · 文本发给厂商' : '本地 · 不出本机'}</span>
         {!p.verified && <span className="fx-dt-tag fx-dt-warn" title={p.note}>接口未核实</span>}
@@ -67,18 +68,19 @@ export function DetectDialog({ open, onClose, api, projectId, passage, macros, c
     </section>
     <div className="fx-bar">
       <span>范围:<b>{passage.label}</b>({passage.paragraphs.length} 段)</span>
-      <button type="button" className="fx-primary" disabled={Boolean(busy) || !chosen.length || !text.trim()} onClick={() => void run()}>检测</button>
-      <button type="button" disabled={Boolean(busy) || !chosen.length || !passage.latex} title={passage.latex ? '只改综合信号(检测器、指纹、AI 痕迹、写作规则)最强的句子,改完逐项复核' : '先在正文里勾选相连的段落'} onClick={() => void enhance()}>增强</button>
-      {gemini.length > 0 && <select aria-label="增强用的模型" value={pickedModel} onChange={e => { setModel(e.target.value); write('papilot:focus:enhance-model', e.target.value); }}>
+      <button type="button" className="fx-primary" disabled={Boolean(busy) || !chosen.length || !text.trim()} title="用勾选的检测器给每句打分" onClick={() => void run()}>{selection ? '检测这几段' : '检测全文'}</button>
+      {selection && <button type="button" disabled={Boolean(busy) || !chosen.length || !passage.latex || !gemini.length} title={passage.latex ? '只改综合信号(检测器、指纹、AI 痕迹、写作规则)最强的几句,改完逐项复核' : '在源文件里找不到这几段,刷新页面后再试'} onClick={() => void enhance()}>增强这几段</button>}
+      {!selection && <span className="fx-meta">要改写最像机器写的句子:在正文里选中段落,点底部「AI 检测与增强」。</span>}
+      {selection && gemini.length > 0 && <select aria-label="增强用的模型" title="增强时改写句子用的模型" value={pickedModel} onChange={e => { setModel(e.target.value); write('papilot:focus:enhance-model', e.target.value); }}>
         {gemini.map(m => <option key={m} value={m}>{m.replace(/^model-gateway\//, '')}</option>)}
       </select>}
-      {!gemini.length && <span className="fx-meta">增强需要 Papilot Writer 连上 Gemini 4 模型</span>}
+      {selection && !gemini.length && <span className="fx-meta">增强需要 Papilot Writer 连上 Gemini 4 模型</span>}
       {busy && <span className="fx-meta"><span className="fx-spin" aria-hidden/>{busy}</span>}
     </div>
     {error && <p className="fx-dt-error" role="alert">{error}</p>}
     {detection && scored && <Results detection={detection} passage={scored}/>}
     {enhanced && <EnhanceView e={enhanced} onApply={passage.latex ? () => onApply(passage.latex!, enhanced.after.latex) : undefined}/>}
-  </Modal>;
+  </>;
 }
 
 function Results({ detection, passage }: { detection: Detection; passage: Passage }) {
@@ -121,13 +123,13 @@ function EnhanceView({ e, onApply }: { e: Enhanced; onApply?: () => Promise<void
     </div>
     {!e.accepted && e.rounds.at(-1)?.reason && <p className="fx-why">最后一轮:{e.rounds.at(-1)!.reason!.replace(/^writer failed:/, '改写模型调用失败:').replace(/^no sentence scores at or above/, '没有句子达到阈值')}</p>}
     {e.accepted && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
-    {e.accepted && onApply && <div className="fx-bar"><button type="button" className="fx-primary" disabled={applying} onClick={() => { setApplying(true); void onApply().finally(() => setApplying(false)); }}>写入稿子</button>
+    {e.accepted && onApply && <div className="fx-bar"><button type="button" className="fx-primary" disabled={applying} title="用增强后的文字替换稿子里选中的段落" onClick={() => { setApplying(true); void onApply().finally(() => setApplying(false)); }}>写入稿子</button>
       <span className="fx-meta">只替换选中段落的原文;稿子在此期间改过就不写入。</span></div>}
     <table className="fx-dt-table"><thead><tr><th>句</th><th>原文得分</th><th>增强后</th><th>增强后的句子</th></tr></thead><tbody>
       {e.after.sentences.map((s, i) => <tr key={i}><td>{i + 1}</td><td><span className={`fx-dt-s fx-dt-t${tone(e.before.sentences[i]?.ai)}`}>{pct(e.before.sentences[i]?.ai)}</span></td>
         <td><span className={`fx-dt-s fx-dt-t${tone(s.ai)}`}>{pct(s.ai)}</span></td><td>{s.plain}</td></tr>)}
     </tbody></table>
-    <details className="fx-dt-rounds"><summary>每一轮的候选与复核({e.rounds.length} 轮)</summary>
+    <details className="fx-dt-rounds"><summary>看每一轮的候选与复核({e.rounds.length} 轮)</summary>
       {e.rounds.map(r => <div key={r.round} className="fx-dt-round">
         <b>第 {r.round} 轮:{r.accepted ? `采纳(第 ${(r.applied || []).map(i => i + 1).join('、')} 句)` : '未采纳'}</b>
         {r.checks && <span className="fx-meta"> 保真 {r.checks.fidelity ? '通过' : '不通过'} · AI 痕迹 {r.checks.deai.join(' → ')} · 检测 {pct(r.checks.detector[0])} → {pct(r.checks.detector[1])} · 新增层级违规 {r.checks.newLevelViolations}</span>}

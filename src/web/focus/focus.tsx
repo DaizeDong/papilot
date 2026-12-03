@@ -1,6 +1,6 @@
 import 'katex/dist/katex.min.css';
 import './focus.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { loadSources, paragraphs, documentParagraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
 import { toPlain } from './deai/plain.ts';
 import { compare } from './deai/fidelity.ts';
@@ -9,12 +9,12 @@ import type { Analysis } from './deai/analyzer.ts';
 import { align, useBaseline, BaselinePicker, CompareSummary, CompareText, type Commit, type Pair } from './compare.tsx';
 import { loadStyle, withBrief, pickAnchors, closest, scopeOf, locateSpan, variantPrompt, fusePrompt, diagnosePrompt, levelDiagnoseRules, paperPrompt, paperParts, isGemini3, isGemini4, VARIANT_RULES, DIAGNOSE_RULES, DEFAULT_STRATEGIES,
   type Comparison, type Variant, type Strategy, type Finding, type StyleData, type PassageContext } from './style/method.ts';
-import { BriefDialog, ExemplarDialog, StrategyPop, SelectionBar, CompareDialog } from './style/panels.tsx';
+import { Modal, TabList, Menu, BriefEditor, ExemplarList, StrategyEditor, SelectionBar, CompareDialog } from './style/panels.tsx';
 import { buildDoc, detectGenre, resolveProfile, type Doc } from './levels/doc.ts';
 import { runLevels } from './levels/engine.ts';
-import { CheckupDialog, type LevelDiagnosis } from './levels/panel.tsx';
+import { CheckupPanel, type LevelDiagnosis } from './levels/panel.tsx';
 import type { LevelId, ProfileChoice } from './levels/types.ts';
-import { DetectDialog, type Passage } from './detect/panel.tsx';
+import { DetectPanel, type Passage } from './detect/panel.tsx';
 
 /* The focus view: the paper read paragraph by paragraph, each beside its
  * Chinese summary, the problems found and the author's note, with one agent
@@ -41,7 +41,9 @@ ${p.src}`;
 interface FocusState { summaries: Record<string, Summary>; notes: Record<string, Note>; brief?: string; anchors?: string[]; strategies?: Strategy[]; comparisons?: Comparison[];
   /** Whole-paper model diagnoses of the story and framework levels. */
   levels?: { diagnoses?: Partial<Record<LevelId, LevelDiagnosis>> } }
-const LEVEL_NAMES: [LevelId | '', string][] = [['', '全部层级'], ['story', '故事'], ['framework', '框架'], ['paragraph', '段落'], ['narration', '叙述'], ['wording', '用词']];
+const LEVEL_NAMES: [LevelId | '', string][] = [['', '所有层级'], ['story', '故事层'], ['framework', '框架层'], ['paragraph', '段落层'], ['narration', '叙述层'], ['wording', '用词层']];
+type SettingsTab = 'model' | 'brief' | 'exemplars' | 'versions';
+type CheckTab = 'writing' | 'ai';
 interface Project { id: string; name: string; path: string }
 interface Runtime { connected?: boolean; authenticated?: boolean; account?: string; models?: { id: string; name: string; isDefault?: boolean; efforts?: string[] }[] }
 interface Choice { agent: string; model: string; effort: string }
@@ -92,7 +94,10 @@ export function FocusApp() {
   const reveal = (key: string) => window.setTimeout(() => document.querySelector(`[data-key="${key}"] .fx-prop, [data-key="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
   // Style tools: paragraphs picked for rewriting, the open dialog, the comparison shown.
   const [picked, setPicked] = useState<string[]>([]);
-  const [dialog, setDialog] = useState<'' | 'brief' | 'exemplars' | 'compare' | 'checkup' | 'detect'>(''), [cmpId, setCmpId] = useState('');
+  const [dialog, setDialog] = useState<'' | 'settings' | 'compare' | 'check' | 'enhance' | 'coldread'>(''), [cmpId, setCmpId] = useState('');
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('model');
+  const [checkTab, setCheckTab] = useState<CheckTab>(() => read('papilot:focus:check-tab') === 'ai' ? 'ai' : 'writing');
+  const settingsId = useId(), checkId = useId();
   const [style, setStyle] = useState<StyleData | null>(null);
   // Writing levels: the level a diagnosis or rewrite targets, and the paper type for proportions.
   const [levelSel, setLevelSel] = useState<LevelId | ''>(() => (read('papilot:focus:level') || '') as LevelId | '');
@@ -140,7 +145,7 @@ export function FocusApp() {
       if (loadedFor.current !== projectId) {
         const saved = await api<FocusState>(`/api/focus/${projectId}/state`);
         // A version still running when the page closed will not finish.
-        saved.comparisons = saved.comparisons?.map(c => ({ ...c, variants: c.variants.map(v => v.status === 'running' ? { ...v, status: 'failed' as const, error: '页面重新载入,这一版没有生成完,点「再来一版」。' } : v),
+        saved.comparisons = saved.comparisons?.map(c => ({ ...c, variants: c.variants.map(v => v.status === 'running' ? { ...v, status: 'failed' as const, error: '页面重新载入,这一版没有生成完,点「重新生成」。' } : v),
           ...(c.diagnosis?.status === 'running' ? { diagnosis: { ...c.diagnosis, status: 'failed' as const, error: '页面重新载入,诊断没有完成。' } } : {}) }));
         loadedFor.current = projectId; stateRef.current = saved; setState(saved);
       }
@@ -279,7 +284,7 @@ export function FocusApp() {
     if (!range.length) { setPicked([p.key]); return; }
     const lo = Math.min(range[0], at), hi = Math.max(range[range.length - 1], at), run = paras.slice(lo, hi + 1);
     if (run.every(x => x.file === p.file)) setPicked(run.map(x => x.key));
-    else { setPicked([p.key]); say('改写范围只能是同一个文件里相连的段落,已从这一段重新开始选。'); }
+    else { setPicked([p.key]); say('一次只能选同一个文件里相连的段落,已从这一段重新开始选。'); }
   };
   const saveCmp = (id: string, change: (c: Comparison) => Comparison) => { const s = stateRef.current; persist({ ...s, comparisons: (s.comparisons || []).map(c => c.id === id ? change(c) : c) }); };
   const patchVariant = (cid: string, vid: string, patch: Partial<Variant>) => saveCmp(cid, c => ({ ...c, variants: c.variants.map(v => v.id === vid ? { ...v, ...patch } : v) }));
@@ -320,13 +325,13 @@ export function FocusApp() {
   const runVariants = async () => {
     const strategies = (state.strategies || DEFAULT_STRATEGIES).filter(s => s.on);
     const ready = strategies.filter(s => connected(s.agent)), skipped = strategies.filter(s => !connected(s.agent));
-    if (!ready.length) { say('没有能运行的策略:策略里的 agent 都没有连接。在「策略设置」里换一个。'); return; }
+    if (!ready.length) { say(strategies.length ? '没有能运行的改写版本:版本里的 agent 都没有连接。在「设置 → 改写版本」里换一个。' : '没有启用的改写版本。在「设置 → 改写版本」里启用一个。'); return; }
     const c = await openComparison(); if (!c) return;
-    const level = levelSel || undefined, tag = level ? ` · ${LEVEL_NAMES.find(([id]) => id === level)?.[1]}层` : '';
+    const level = levelSel || undefined, tag = level ? ` · ${LEVEL_NAMES.find(([id]) => id === level)?.[1]}` : '';
     const variants = ready.map((s, i) => newVariant(c, i, { strategy: s.id, name: s.name + tag, agent: s.agent, model: s.model, how: s.how, level }));
     // Skipped strategies show in the comparison, where the author is looking.
     const off = skipped.map((s, i) => newVariant(c, ready.length + i, { strategy: s.id, name: s.name, agent: s.agent, model: s.model, how: s.how, status: 'failed',
-      error: `${AGENT_NAMES[s.agent] || s.agent} 没有连接,这一版跳过了。连接后点「再来一版」,或在「策略设置」里换一个 agent。` }));
+      error: `${AGENT_NAMES[s.agent] || s.agent} 没有连接,这一版跳过了。连接后点「重新生成」,或在「设置 → 改写版本」里换一个 agent。` }));
     saveCmp(c.id, x => ({ ...x, variants: [...x.variants, ...variants, ...off] }));
     const ctx = await contextFor(c);
     await Promise.all(variants.map(v => generate(c.id, v, variantPrompt(v.how || 'Revise the passage by the craft rules.', ctx, v.level))));
@@ -358,7 +363,7 @@ export function FocusApp() {
     } catch (error) { saveCmp(c.id, x => ({ ...x, diagnosis: { status: 'failed', error: (error as Error).message, agent: choice.agent, model: choice.model, level: lv?.id } })); }
   };
   // The writing check: the paper as the level detectors read it, built when the panel opens.
-  const doc = useMemo<Doc | null>(() => dialog === 'checkup' && main && files.size ? buildDoc(main, files, macros) : null, [dialog, main, files, macros]);
+  const doc = useMemo<Doc | null>(() => dialog === 'check' && main && files.size ? buildDoc(main, files, macros) : null, [dialog, main, files, macros]);
   const saveDiagnosis = (level: LevelId, d: LevelDiagnosis) => { const s = stateRef.current; persist({ ...s, levels: { ...s.levels, diagnoses: { ...s.levels?.diagnoses, [level]: d } } }); };
   // Who runs the whole-paper diagnosis: a Gemini 4 model of the Papilot Writer when one is listed (the default), else Claude;
   // never a Gemini 3.x model. The author's pick is remembered.
@@ -422,16 +427,17 @@ export function FocusApp() {
       say(`已用 ${v.label} 版替换原文,正在重新编译`);
     } catch (error) { setBanner('写入稿子失败:' + (error as Error).message); }
   };
-  // The AI-detector panel works on the selected paragraphs, or on the whole paper when none are selected.
-  const passage = useMemo<Passage>(() => {
-    if (!selected.length) return { label: '全文', paragraphs: paras.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })) };
+  // The AI-detector panel works on the whole paper in the check, and on the selected paragraphs from the selection bar.
+  const paperPassage = useMemo<Passage>(() => ({ label: '全文', paragraphs: paras.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })) }), [paras, macros]);
+  const passage = useMemo<Passage | null>(() => {
+    if (!selected.length) return null;
     const first = selected[0], last = selected[selected.length - 1];
     const latex = locateSpan((files.get(first.file) || '').replace(/\r\n/g, '\n'), first, last) || undefined;
     return { label: `¶${first.index}${last !== first ? `–¶${last.index}` : ''}`, paragraphs: selected.map(p => ({ index: p.index, plain: toPlain(p.src, macros) })), latex, file: first.file, line: first.line };
   }, [selected.map(p => p.key).join(), paras, macros, files]);
   const paperText = useMemo(() => paras.map(p => toPlain(p.src, macros)).join('\n\n'), [paras, macros]);
   const applyEnhanced = async (original: string, latex: string) => {
-    if (!passage.file || !passage.line) return;
+    if (!passage?.file || !passage.line) return;
     try {
       if (!await writeSpan(passage.file, passage.line, original, latex)) return;
       setPicked([]); setDialog('');
@@ -454,45 +460,40 @@ export function FocusApp() {
   const linked = paras.flatMap(p => { const id = state.notes[p.key]?.taskId, t = id ? tasks[id] : undefined; return t ? [{ p, t }] : []; });
   const working = linked.filter(x => RUNNING.has(x.t.status)), waiting = linked.filter(x => x.t.status === 'reviewing' || x.t.status === 'waiting_input' || x.t.status === 'failed');
 
+  const openSettings = (tab: SettingsTab) => { setSettingsTab(tab); setDialog('settings'); };
+  const toggleDeai = () => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); };
+  const enabledVersions = (state.strategies || DEFAULT_STRATEGIES).filter(s => s.on).length;
+  const agentName = AGENT_NAMES[choice.agent] || choice.agent;
+  const efforts = models.find(m => m.id === choice.model)?.efforts || [];
+  const jump = (key: string) => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); setOnlyChanged(false); } reveal(key); };
+
   return <div className="fx">
     <header className="fx-head">
       <div className="fx-title">
         <h1>{project?.name || 'Papilot'}</h1>
-        <span className="fx-meta">{main}{paras.length ? ` · ${paras.length} 段` : ''}{missing ? ` · ${missing} 段缺梗概` : ''}</span>
+        <span className="fx-meta">{main}{paras.length ? ` · ${paras.length} 段` : ''}{missing ? ` · ${missing} 段缺梗概` : ''} · 用 {agentName}{choice.model ? ` · ${models.find(m => m.id === choice.model)?.name || choice.model}` : ''}</span>
       </div>
       <div className="fx-controls">
-        <select aria-label="论文" value={projectId} onChange={e => setProjectId(e.target.value)}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        <button type="button" onClick={() => void addPaper()}>添加论文</button>
-        <select aria-label="Agent" value={choice.agent} onChange={e => pick({ agent: e.target.value, model: '', effort: '' })}>
-          {agents.map(([id, r]) => <option key={id} value={id}>{AGENT_NAMES[id]}{r.account && id === 'papilot' ? ` · ${r.account}` : ''}</option>)}
-          {!agents.some(([id]) => id === choice.agent) && <option value={choice.agent}>{AGENT_NAMES[choice.agent] || choice.agent}(未连接)</option>}
-        </select>
-        <select aria-label="模型" value={choice.model} onChange={e => pick({ model: e.target.value, effort: '' })}>
-          <option value="">默认模型</option>
-          {models.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
-        {(models.find(m => m.id === choice.model)?.efforts?.length ?? 0) > 0 && <select aria-label="推理强度" value={choice.effort} onChange={e => pick({ effort: e.target.value })}>
-          <option value="">默认强度</option>{models.find(m => m.id === choice.model)!.efforts!.map(e => <option key={e} value={e}>{e}</option>)}
-        </select>}
-        <button type="button" className="fx-primary" disabled={!paras.length || Boolean(busy.summary)} onClick={() => void summarize()}>{busy.summary ? `生成梗概 ${busy.summary}` : missing ? '生成中文梗概' : '梗概已齐'}</button>
-        {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
+        <select aria-label="当前论文" title="切换要读的论文" value={projectId} onChange={e => setProjectId(e.target.value)}>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <button type="button" className="fx-primary" disabled={!paras.length || Boolean(busy.summary)} title="给还没有梗概、或文字改过的段落生成中文梗概、作用和问题"
+          onClick={() => void summarize()}>{busy.summary ? `生成梗概 ${busy.summary}` : missing ? `生成中文梗概(${missing} 段)` : '中文梗概已齐'}</button>
+        {(working.length > 0 || waiting.length > 0) && <button type="button" className="fx-status" title="跳到下一段在改写或等你处理的段落" onClick={() => { const first = (waiting[0] || working[0]).p; reveal(first.key); }}>
           {working.length > 0 && <><span className="fx-spin" aria-hidden/>{working.length} 段改写中</>}{working.length > 0 && waiting.length > 0 && ' · '}{waiting.length > 0 && `${waiting.length} 段待你处理`}
         </button>}
-        <button type="button" className="fx-chip" aria-pressed={deaiOn} onClick={() => { write('papilot:focus:deai', deaiOn ? '0' : '1'); setDeaiOn(!deaiOn); }}>AI 痕迹</button>
-        <button type="button" className="fx-chip" onClick={() => setDialog('detect')}>AI 检测</button>
-        <BaselinePicker commits={history.commits} first={history.first} dirty={history.dirty} value={baseRev} onChange={rev => { setBaseRev(rev); if (!rev) setOnlyChanged(false); }}/>
-        <button type="button" className="fx-chip" aria-pressed={Boolean(state.brief)} title={state.brief || '还没写论文主线'} onClick={() => setDialog('brief')}>论文主线{state.brief ? '' : '(未写)'}</button>
-        <button type="button" className="fx-chip" onClick={() => setDialog('exemplars')}>范文{state.anchors?.length ? ` · 钉了 ${state.anchors.length}` : ''}</button>
-        {comparisons.length > 0 && <button type="button" className="fx-chip" onClick={() => setDialog('compare')}>多版本对比</button>}
-        <button type="button" className="fx-chip" disabled={!paras.length} onClick={() => setDialog('checkup')}>写作体检</button>
-        <ColdRead/>
-        <a className="fx-link" href="/?classic=1">经典界面</a>
+        <button type="button" disabled={!paras.length} title="全文写作体检(五个层级打分)和 AI 检测,在一个面板里切换" onClick={() => setDialog('check')}>体检全文</button>
+        <button type="button" title="改写用的模型、论文主线、风格范文和改写版本" onClick={() => openSettings(state.brief ? 'model' : 'brief')}>打开设置</button>
+        <Menu label="更多操作" title="不常用的操作" items={[
+          { label: '打开本地论文文件夹', title: '选一个 LaTeX 文件夹,加入论文列表', onSelect: () => void addPaper() },
+          { label: '查看之前的改写版本', title: comparisons.length ? '打开最近几次改写生成的版本对比' : '还没有改写过', disabled: !comparisons.length, onSelect: () => setDialog('compare') },
+          { label: '人工自查清单', title: '四件只有人能做的检查', onSelect: () => setDialog('coldread') },
+          { label: '打开经典界面', title: '去 Papilot 原来的任务、PDF 批注和 Git 界面', href: '/?classic=1' },
+        ]}/>
       </div>
     </header>
     {baseRev && !comparison && <div className="fx-cmp-head"><span className="fx-meta">正在读取基准版本…</span></div>}
     {baseRev && baseline && baseline.length === 0 && <div className="fx-cmp-head"><span>这个版本里还没有主文件 {main},换一个更晚的版本。</span></div>}
     {comparison && baseline && baseline.length > 0 && <CompareSummary pairs={comparison.pairs} deleted={comparison.deleted} macros={macros} labels={labels} onlyChanged={onlyChanged} setOnlyChanged={setOnlyChanged}/>}
-    {deaiOn && <div className="fx-head-ai"><DeaiHeader items={paras.filter(p => analyses[p.key]).map(p => ({ key: p.key, analysis: analyses[p.key] }))} onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); } reveal(key); }}/>{!analyzer && <span className="fx-meta">正在载入 AI 痕迹词表…</span>}</div>}
+    {deaiOn && <div className="fx-head-ai"><DeaiHeader items={paras.filter(p => analyses[p.key]).map(p => ({ key: p.key, analysis: analyses[p.key] }))} onJump={jump} onClose={toggleDeai}/>{!analyzer && <span className="fx-meta">正在载入 AI 痕迹词表…</span>}</div>}
     {banner && <div className="fx-banner" role="status"><span>{banner}</span><button type="button" aria-label="关闭" onClick={() => setBanner('')}>×</button></div>}
     <div className="fx-grid">
       <nav className="fx-rail" aria-label="章节">
@@ -501,9 +502,11 @@ export function FocusApp() {
       </nav>
       <main>
         <div className="fx-tools">
-          <input type="search" placeholder="搜索原文或梗概" value={query} onChange={e => setQuery(e.target.value)} aria-label="搜索"/>
-          <button type="button" className="fx-chip" aria-pressed={onlyIssues} onClick={() => setOnlyIssues(v => !v)}>只看有问题的</button>
-          <button type="button" className="fx-chip" aria-pressed={onlyNotes} onClick={() => setOnlyNotes(v => !v)}>只看我批过的</button>
+          <input type="search" placeholder="搜索原文或梗概" value={query} onChange={e => setQuery(e.target.value)} aria-label="搜索原文或梗概"/>
+          <button type="button" className="fx-chip" aria-pressed={onlyIssues} title="只显示梗概里列出问题的段落" onClick={() => setOnlyIssues(v => !v)}>只看有问题的</button>
+          <button type="button" className="fx-chip" aria-pressed={onlyNotes} title="只显示写过意见或标过进度的段落" onClick={() => setOnlyNotes(v => !v)}>只看我批过的</button>
+          <button type="button" className="fx-chip" aria-pressed={deaiOn} title="在每段旁列出 AI 套路、分数和改法,顶部显示全文均分" onClick={toggleDeai}>标出 AI 痕迹</button>
+          <BaselinePicker commits={history.commits} first={history.first} dirty={history.dirty} value={baseRev} onChange={rev => { setBaseRev(rev); if (!rev) setOnlyChanged(false); }}/>
           <span className="fx-meta">显示 {shown.length} / {paras.length}</span>
         </div>
         {loading && <div className="fx-empty">读取中…</div>}
@@ -516,36 +519,66 @@ export function FocusApp() {
               task={state.notes[p.key]?.taskId ? tasks[state.notes[p.key]!.taskId!] : undefined} projectId={projectId} api={api}
               onNote={patch => patchNote(p.key, patch)} onStart={text => void startTask(p, text)} onFollow={text => void followTask(p, text)}
               onApply={() => void applyTask(p)} onDrop={() => void dropTask(p)} onSummarize={() => void summarize([p])}
-              analysis={analyses[p.key]} vale={vale[p.key]} agentName={AGENT_NAMES[choice.agent] || choice.agent} pair={comparison?.pairs[p.key]}
+              analysis={analyses[p.key]} vale={vale[p.key]} agentName={agentName} pair={comparison?.pairs[p.key]}
               picked={picked.includes(p.key)} onPick={() => togglePick(p)}
               onDeai={text => { const a = analyses[p.key]; if (a) { void startTask(p, text, deaiInstructions(p, a, text)); } }}/>
           </div>;
         })}
       </main>
     </div>
-    {selected.length > 0 && <SelectionBar first={selected[0].index} last={selected[selected.length - 1].index} count={selected.length}
-      onVariants={() => void runVariants()} onDiagnose={() => void openComparison().then(c => c && diagnose(c))} onClear={() => setPicked([])}>
-      <select aria-label="目标层级" title="按范文诊断和多版本改写针对的写作层级" value={levelSel} onChange={e => { const v = e.target.value as LevelId | ''; setLevelSel(v); write('papilot:focus:level', v); }}>
+    {selected.length > 0 && <SelectionBar first={selected[0].index} last={selected[selected.length - 1].index} count={selected.length} versions={enabledVersions}
+      onRewrite={() => void runVariants()} onDiagnose={() => void openComparison().then(c => c && diagnose(c))} onEnhance={() => setDialog('enhance')} onClear={() => setPicked([])}>
+      <label className="fx-meta fx-inline" title="诊断和改写针对哪个写作层级;选「所有层级」就一起看">针对 <select value={levelSel} onChange={e => { const v = e.target.value as LevelId | ''; setLevelSel(v); write('papilot:focus:level', v); }}>
         {LEVEL_NAMES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-      </select>
-      <button type="button" onClick={() => setDialog('detect')}>AI 检测 / 增强</button>
-      <StrategyPop strategies={state.strategies || DEFAULT_STRATEGIES} onChange={next => persist({ ...stateRef.current, strategies: next })}
-        connected={connected} agentName={id => AGENT_NAMES[id] || id} models={id => (runtimes[id]?.models || []).map(m => m.id)}/>
+      </select></label>
     </SelectionBar>}
-    <CheckupDialog open={dialog === 'checkup'} onClose={() => setDialog('')} doc={doc} data={style?.levels || null} rules={style?.deai || null}
-      profile={profile} onProfile={p => { setProfile(p); write('papilot:focus:profile', p); }} agentName={id => AGENT_NAMES[id] || id}
-      diagnoses={state.levels?.diagnoses || {}} onDiagnose={level => void diagnosePaper(level)}
-      diagnosers={diagnosers.map(d => ({ id: `${d.agent}|${d.model}`, label: d.label }))} diagnoser={diagnoser ? `${diagnoser.agent}|${diagnoser.model}` : ''}
-      onDiagnoser={id => { setDiagPick(id); write('papilot:focus:diagnoser', id); }}
-      onJump={key => { if (!shown.some(p => p.key === key)) { setQuery(''); setOnlyIssues(false); setOnlyNotes(false); setOnlyChanged(false); } reveal(key); }}/>
-    <BriefDialog open={dialog === 'brief'} onClose={() => setDialog('')} brief={state.brief || ''} onSave={brief => persist({ ...stateRef.current, brief })}/>
-    <ExemplarDialog open={dialog === 'exemplars'} onClose={() => setDialog('')} data={style} anchors={state.anchors || []} auto={auto}
-      onAnchors={anchors => persist({ ...stateRef.current, anchors })}/>
+    <Modal open={dialog === 'check'} onClose={() => setDialog('')} title="全文体检" wide>
+      <TabList label="体检项目" idBase={checkId} value={checkTab} onChange={t => { setCheckTab(t); write('papilot:focus:check-tab', t); }} tabs={[
+        { id: 'writing', label: '写作体检', title: '按故事、框架、段落、叙述、用词五层打分,列出问题和改法' },
+        { id: 'ai', label: 'AI 检测', title: '用 AI 检测器估计每句像机器写的概率' }]}/>
+      <div role="tabpanel" id={`${checkId}-panel`} aria-labelledby={`${checkId}-${checkTab}`} className="fx-tabpanel">
+        {checkTab === 'writing' ? <CheckupPanel onClose={() => setDialog('')} doc={doc} data={style?.levels || null} rules={style?.deai || null}
+          profile={profile} onProfile={p => { setProfile(p); write('papilot:focus:profile', p); }} agentName={id => AGENT_NAMES[id] || id}
+          diagnoses={state.levels?.diagnoses || {}} onDiagnose={level => void diagnosePaper(level)}
+          diagnosers={diagnosers.map(d => ({ id: `${d.agent}|${d.model}`, label: d.label }))} diagnoser={diagnoser ? `${diagnoser.agent}|${diagnoser.model}` : ''}
+          onDiagnoser={id => { setDiagPick(id); write('papilot:focus:diagnoser', id); }} onJump={jump}/>
+          : <DetectPanel api={api} projectId={projectId} passage={paperPassage} macros={macros} context={paperText} models={(runtimes.papilot?.models || []).map(m => m.id)} onApply={applyEnhanced}/>}
+      </div>
+    </Modal>
+    <Modal open={dialog === 'enhance' && Boolean(passage)} onClose={() => setDialog('')} title={`AI 检测与增强 · ${passage?.label || ''}`} wide>
+      {passage && <DetectPanel api={api} projectId={projectId} passage={passage} macros={macros} context={paperText} models={(runtimes.papilot?.models || []).map(m => m.id)} onApply={applyEnhanced}/>}
+    </Modal>
+    <Modal open={dialog === 'settings'} onClose={() => setDialog('')} title="设置" drawer>
+      <TabList label="设置项" idBase={settingsId} value={settingsTab} onChange={setSettingsTab} tabs={[
+        { id: 'model', label: '模型', title: '梗概、改写和诊断用哪个 agent 和模型' },
+        { id: 'brief', label: state.brief ? '论文主线' : '论文主线(未写)', title: '每次调用 agent 都会带上的故事线' },
+        { id: 'exemplars', label: state.anchors?.length ? `风格范文 · ${state.anchors.length}` : '风格范文', title: '改写和诊断时对照的获奖论文' },
+        { id: 'versions', label: `改写版本 · ${enabledVersions}`, title: '一次改写并行生成哪几版' }]}/>
+      <div role="tabpanel" id={`${settingsId}-panel`} aria-labelledby={`${settingsId}-${settingsTab}`} className="fx-tabpanel">
+        {settingsTab === 'model' && <section className="fx-set">
+          <p className="fx-why">生成梗概、按意见改写、诊断问题和生成融合版都用这里选的 agent 和模型。改写的各个版本在「改写版本」里单独选;全文模型诊断和 AI 增强在体检面板里选。</p>
+          <label className="fx-field">用哪个 agent<select value={choice.agent} onChange={e => pick({ agent: e.target.value, model: '', effort: '' })}>
+            {agents.map(([id, r]) => <option key={id} value={id}>{AGENT_NAMES[id]}{r.account && id === 'papilot' ? ` · ${r.account}` : ''}</option>)}
+            {!agents.some(([id]) => id === choice.agent) && <option value={choice.agent}>{AGENT_NAMES[choice.agent] || choice.agent}(未连接)</option>}
+          </select></label>
+          <label className="fx-field">用哪个模型<select value={choice.model} onChange={e => pick({ model: e.target.value, effort: '' })}>
+            <option value="">默认模型</option>
+            {models.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select></label>
+          {efforts.length > 0 && <label className="fx-field">推理强度<select value={choice.effort} onChange={e => pick({ effort: e.target.value })}>
+            <option value="">默认强度</option>{efforts.map(e => <option key={e} value={e}>{e}</option>)}
+          </select></label>}
+        </section>}
+        {settingsTab === 'brief' && <BriefEditor brief={state.brief || ''} onSave={brief => persist({ ...stateRef.current, brief })}/>}
+        {settingsTab === 'exemplars' && <ExemplarList data={style} anchors={state.anchors || []} auto={auto} onAnchors={anchors => persist({ ...stateRef.current, anchors })}/>}
+        {settingsTab === 'versions' && <StrategyEditor strategies={state.strategies || DEFAULT_STRATEGIES} onChange={next => persist({ ...stateRef.current, strategies: next })}
+          connected={connected} agentName={id => AGENT_NAMES[id] || id} models={id => (runtimes[id]?.models || []).map(m => m.id)}/>}
+      </div>
+    </Modal>
     <CompareDialog open={dialog === 'compare'} onClose={() => setDialog('')} list={comparisons} current={current} setCurrent={setCmpId} macros={macros} labels={labels} data={style}
       agentName={id => AGENT_NAMES[id] || id} onApply={(c, v) => void applyVariant(c, v)} onFuse={(c, v, request) => void fuse(c, v, request)}
       onAgain={(c, v) => void again(c, v)} onDiagnose={c => void diagnose(c)}/>
-    <DetectDialog open={dialog === 'detect'} onClose={() => setDialog('')} api={api} projectId={projectId} passage={passage} macros={macros} context={paperText}
-      models={(runtimes.papilot?.models || []).map(m => m.id)} onApply={applyEnhanced}/>
+    <Modal open={dialog === 'coldread'} onClose={() => setDialog('')} title="人工自查清单"><ColdRead/></Modal>
     {toast && <div className="fx-toast" role="status">{toast}</div>}
   </div>;
 }
@@ -565,22 +598,23 @@ function Row({ p, macros, labels, sum, note, busy, task, projectId, api, onNote,
   const active = Boolean(note?.taskId);
   return <article className={picked ? 'fx-row fx-row-picked' : 'fx-row'} data-key={p.key}>
     <div className="fx-en">
-      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><label className="fx-pick"><input type="checkbox" checked={picked} onChange={onPick}/>加入改写范围</label><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
+      <div className="fx-pid">¶{p.index}{p.subsection ? ` · ${p.subsection}` : ''}<span className="fx-pid-end"><label className="fx-pick" title="选中后在底部一起改写、诊断或做 AI 检测;再选同一文件里后面的段落,中间的会自动连上"><input type="checkbox" checked={picked} onChange={onPick}/>选中</label><Speak text={() => toPlain(p.src, macros).replace(/\bX\b/g, '')}/><span className="fx-line">{p.file}:{p.line}</span></span></div>
       {pair ? <CompareText pair={pair} src={p.src} macros={macros} labels={labels} current={html}/> : <div className="fx-text" dangerouslySetInnerHTML={{ __html: html }}/>}
     </div>
     <div className="fx-zh">
       {analysis && <DeaiRow analysis={analysis} vale={vale} agentName={agentName} busy={busy} active={active} onRewrite={() => onDeai(draft)}/>}
       {sum ? <>
-        <div className="fx-rolebar"><span className="fx-role">{sum.role}</span>{sum.stale && <button type="button" className="fx-mini" onClick={onSummarize}>文本已改,重新生成梗概</button>}</div>
+        <div className="fx-rolebar"><span className="fx-role">{sum.role}</span>{sum.stale && <button type="button" className="fx-mini" title="这段文字改过了,梗概可能过时" onClick={onSummarize}>重新生成梗概</button>}</div>
         <p className="fx-sum">{tidy(sum.summary)}</p>
         {sum.issues.length > 0 && <ul className="fx-iss">{sum.issues.map((issue, k) => <li key={k}>{tidy(issue)}</li>)}</ul>}
         {sum.fix && <p className="fx-fix"><b>修改方向</b> {tidy(sum.fix)}</p>}
-      </> : <button type="button" className="fx-mini" onClick={onSummarize}>生成这段的梗概</button>}
+      </> : <button type="button" className="fx-mini" title="只给这一段生成中文梗概、作用和问题" onClick={onSummarize}>生成这段的梗概</button>}
       <textarea value={draft} placeholder="我的意见(例如:这段删掉;换成……;数字放到表里)" aria-label={`对第 ${p.index} 段的意见`}
         onChange={e => setDraft(e.target.value)} onBlur={() => { if (draft !== (note?.text || '')) onNote({ text: draft }); }}/>
       <div className="fx-bar">
-        <select aria-label="状态" value={note?.status || ''} onChange={e => onNote({ status: e.target.value, text: draft })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        {!active && <button type="button" className="fx-primary" disabled={Boolean(busy)} onClick={() => { onNote({ text: draft }); onStart(draft); }}>{busy || '让 agent 按意见改写'}</button>}
+        <select aria-label="处理进度" title="给自己标这段的处理进度" value={note?.status || ''} onChange={e => onNote({ status: e.target.value, text: draft })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        {!active && <button type="button" className="fx-primary" disabled={Boolean(busy)} title={`把你的意见和发现的问题交给 ${agentName},在单独的工作区改写这一段,改完在下方审阅`}
+          onClick={() => { onNote({ text: draft }); onStart(draft); }}>{busy || '按意见改写这段'}</button>}
       </div>
       {active && <TaskPanel p={p} macros={macros} labels={labels} task={task} projectId={projectId} api={api} busy={busy} onFollow={onFollow} onApply={onApply} onDrop={onDrop}/>}
     </div>
@@ -618,7 +652,7 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
   const analyzer = useAnalyzer(Boolean(revised?.text));
   const scores = useMemo<[number, number] | undefined>(() => analyzer && revised?.text ? [analyzer.analyze(toPlain(p.src, macros)).score, analyzer.analyze(toPlain(revised.text, macros)).score] : undefined, [analyzer, revised, p.src, macros]);
   const apply = () => {
-    if (fidelity && risky(fidelity) && !window.confirm(`保真核对发现${fidelity.numbersAdded.length ? `新增数字(${fidelity.numbersAdded.join('、')})` : ''}${fidelity.numbersAdded.length && fidelity.strengthUps.length ? '、' : ''}${fidelity.strengthUps.length ? '结论被加强' : ''}。确定仍要应用到稿子吗?`)) return;
+    if (fidelity && risky(fidelity) && !window.confirm(`保真核对发现${fidelity.numbersAdded.length ? `新增数字(${fidelity.numbersAdded.join('、')})` : ''}${fidelity.numbersAdded.length && fidelity.strengthUps.length ? '、' : ''}${fidelity.strengthUps.length ? '结论被加强' : ''}。确定仍要写入稿子吗?`)) return;
     onApply();
   };
   const reviewUrl = task ? `/review/${projectId}/?task=${encodeURIComponent(task.name)}&lang=zh-CN` : '';
@@ -626,27 +660,27 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
     <div className="fx-prop-head">
       <span className="fx-lbl">{RUNNING.has(status) && <span className="fx-spin" aria-hidden/>}{TASK_STATUS[status] || status}</span>
       {ready && <span className="fx-seg" role="group" aria-label="查看方式">
-        <button type="button" aria-pressed={view === 'diff'} onClick={() => setView('diff')}>改动</button>
-        <button type="button" aria-pressed={view === 'typeset'} onClick={() => setView('typeset')}>排版</button>
-        <button type="button" aria-pressed={view === 'pdf'} onClick={() => setView('pdf')}>PDF 逐处审阅</button>
+        <button type="button" aria-pressed={view === 'diff'} title="逐词显示删改" onClick={() => setView('diff')}>看改动</button>
+        <button type="button" aria-pressed={view === 'typeset'} title="按排版效果显示改后的段落" onClick={() => setView('typeset')}>看排版</button>
+        <button type="button" aria-pressed={view === 'pdf'} title="在编译好的 PDF 里逐处接受或拒绝改动" onClick={() => setView('pdf')}>在 PDF 里审阅</button>
       </span>}
     </div>
     {task?.error && <p className="fx-why">{task.error}</p>}
     {(status === 'waiting_input' || status === 'failed' || status === 'uncertain') && <p className="fx-why">到<a href={`/?classic=1`}>经典界面</a>的任务里查看详情。</p>}
-    {ready && revised?.elsewhere && <p className="fx-why">agent 还改了这段以外的地方,在「PDF 逐处审阅」里能看到全部改动。</p>}
+    {ready && revised?.elsewhere && <p className="fx-why">agent 还改了这段以外的地方,在「在 PDF 里审阅」里能看到全部改动。</p>}
     {ready && view === 'diff' && revised && <div className="fx-diff">{diff.map((part, k) => <span key={k} className={'fx-' + part.kind}>{part.text}</span>)}</div>}
     {ready && view === 'typeset' && revised && <div className="fx-text" dangerouslySetInnerHTML={{ __html: preview }}/>}
     {ready && view === 'pdf' && <iframe className="fx-review" src={reviewUrl} title={`第 ${p.index} 段的 PDF 改动审阅`}/>}
     {ready && fidelity && <FidelityNote f={fidelity} scores={scores}/>}
-    {ready && <p className="fx-why">在「PDF 逐处审阅」里接受的改动,点「应用到稿子」后写入你的文件;没审阅过的改动不会写入。</p>}
+    {ready && <p className="fx-why">在「在 PDF 里审阅」里接受的改动,点「写入稿子」后才进你的文件;没审阅过的改动不会写入。</p>}
     <div className="fx-bar">
-      {ready && <button type="button" className="fx-primary" disabled={Boolean(busy) || !task?.deferred} title={task?.deferred ? '' : '先在「PDF 逐处审阅」里接受改动'} onClick={apply}>{busy || '应用到稿子'}</button>}
-      <button type="button" disabled={Boolean(busy)} onClick={onDrop}>放弃这次改写</button>
+      {ready && <button type="button" className="fx-primary" disabled={Boolean(busy) || !task?.deferred} title={task?.deferred ? '把接受的改动写进你的文件' : '先在「在 PDF 里审阅」里接受改动'} onClick={apply}>{busy || '写入稿子'}</button>}
+      <button type="button" disabled={Boolean(busy)} title="丢掉 agent 的改动,稿子不变" onClick={onDrop}>放弃这次改写</button>
     </div>
     {task && !RUNNING.has(status) && <div className="fx-follow">
       <input value={follow} placeholder="继续提要求,例如:再短一点;保留第二句" onChange={e => setFollow(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' && follow.trim() && !busy) { onFollow(follow.trim()); setFollow(''); } }} aria-label="继续提要求"/>
-      <button type="button" disabled={!follow.trim() || Boolean(busy)} onClick={() => { onFollow(follow.trim()); setFollow(''); }}>再改</button>
+      <button type="button" disabled={!follow.trim() || Boolean(busy)} title="把要求发给同一个 agent,在这次改写上接着改" onClick={() => { onFollow(follow.trim()); setFollow(''); }}>按要求再改</button>
     </div>}
   </div>;
 }
