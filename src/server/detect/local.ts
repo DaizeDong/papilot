@@ -70,7 +70,7 @@ class Sidecar {
 
 export const sidecar = new Sidecar();
 
-interface LocalReply { overall: number | null;sentences: { text: string; ai: number }[]; attribution?: { model: string; p: number }[]; model?: string }
+interface LocalReply { overall: number | null; sentences: { text: string; ai: number; top?: string }[]; attribution?: { model: string; p: number }[]; drivers?: { feature: string; weight: number }[]; model?: string }
 
 function localProvider(id: string, name: string, model: string, extra: Partial<Provider> = {}): Provider {
   return {
@@ -82,7 +82,7 @@ function localProvider(id: string, name: string, model: string, extra: Partial<P
       const r = await sidecar.call<LocalReply>('score', { model, text, sentences: canonical(text).map(x => x.text) });
       // A fingerprint classifier without a "human" class only attributes: overall is null.
       const attributionOnly = r.overall === null;
-      return { overall: r.overall === null ? NaN : clamp01(r.overall), sentences: attributionOnly ? [] : r.sentences.map(s => ({ text: s.text, ai: clamp01(s.ai) })), attribution: r.attribution, raw: { model: r.model, attributionOnly } };
+      return { overall: r.overall === null ? NaN : clamp01(r.overall), sentences: attributionOnly ? [] : r.sentences.map(s => ({ text: s.text, ai: clamp01(s.ai), ...(s.top ? { top: s.top } : {}) })), attribution: r.attribution, drivers: r.drivers, raw: { model: r.model, attributionOnly } };
     },
   };
 }
@@ -94,7 +94,7 @@ export const localProviders: Provider[] = [
   localProvider('local-fakespot', 'Fakespot RoBERTa AI Text Detection v1 (local)', 'fakespot', { docs: 'https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1' }),
   localProvider('fingerprint', 'Model fingerprint (local classifier)', 'fingerprint', {
     env: ['PAPILOT_FINGERPRINT_MODEL'],
-    note: 'A scikit-learn joblib pipeline whose classes are model names, one of them "human"; P(AI) = 1 - P(human).',
+    note: 'A scikit-learn joblib pipeline whose classes are model names, one of them "human"; P(AI) = 1 - P(human). Custom feature modules load from PAPILOT_FINGERPRINT_DIR, or the model folder and its parent. A human class drawn from older text makes the score relative: compare sentences, do not read it as a verdict.',
   }),
 ];
 

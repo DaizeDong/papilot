@@ -18,6 +18,12 @@ Models:
   fingerprint    a scikit-learn joblib pipeline at PAPILOT_FINGERPRINT_MODEL whose
                  classes are model names (one may be "human"); loading a joblib
                  file runs pickle code, so point it only at an artifact you trust.
+                 Custom feature classes the pipeline was pickled with are imported
+                 from PAPILOT_FINGERPRINT_DIR (os.pathsep-separated), or else from
+                 the model's folder and its parent (model/fingerprint.joblib next
+                 to fpfeatures.py). When the pipeline has named steps norm, feats
+                 and clf (a linear classifier), the reply also names the features
+                 that drive the top class.
 """
 import json
 import os
@@ -204,10 +210,41 @@ def score_transformer(key, text, sentences):
     return {'overall': overall, 'sentences': [{'text': s, 'ai': p} for s, p in zip(sentences, per)], 'model': MODELS[key][0]}
 
 
+def _fingerprint_paths(model):
+    """Folders that hold the custom feature modules the pipeline was pickled with."""
+    listed = [d for d in os.environ.get('PAPILOT_FINGERPRINT_DIR', '').split(os.pathsep) if d.strip()]
+    here = os.path.dirname(os.path.abspath(model))
+    return listed or [here, os.path.dirname(here)]
+
+
+def _drivers(pipe, classes, text, top=6):
+    """Features that push the document toward its top class (linear classifier only)."""
+    steps = getattr(pipe, 'named_steps', {})
+    clf, feats = steps.get('clf'), steps.get('feats')
+    if clf is None or feats is None or not hasattr(clf, 'coef_') or not hasattr(feats, 'get_feature_names_out'):
+        return []
+    import numpy as np
+    norm = steps.get('norm')
+    x = feats.transform(norm.transform([text]) if norm is not None else [text])
+    x = x.toarray().ravel() if hasattr(x, 'toarray') else np.asarray(x).ravel()
+    k = int(np.argmax(pipe.predict_proba([text])[0]))
+    others = [j for j in range(len(classes)) if j != k]
+    coef = np.asarray(clf.coef_)
+    if coef.shape[0] != len(classes):
+        return []
+    contrib = x * (coef[k] - coef[others].mean(axis=0))
+    names = [str(n).replace('char__', 'char:').replace('word__', 'word:').replace('style__', '') for n in feats.get_feature_names_out()]
+    return [{'feature': names[j] + (' (low)' if x[j] < 0 else ''), 'weight': float(contrib[j])} for j in np.argsort(-contrib)[:top] if contrib[j] > 0]
+
+
 def score_fingerprint(text, sentences):
     if 'fingerprint' not in _loaded:
         import joblib
-        pipe = joblib.load(os.environ['PAPILOT_FINGERPRINT_MODEL'].strip())
+        model = os.environ['PAPILOT_FINGERPRINT_MODEL'].strip()
+        for d in reversed(_fingerprint_paths(model)):
+            if os.path.isdir(d) and d not in sys.path:
+                sys.path.insert(0, d)
+        pipe = joblib.load(model)
         classes = [str(c) for c in getattr(pipe, 'classes_', [])]
         if not classes or not hasattr(pipe, 'predict_proba'):
             raise RuntimeError('the fingerprint artifact needs classes_ and predict_proba')
@@ -218,10 +255,14 @@ def score_fingerprint(text, sentences):
     probs = pipe.predict_proba([text] + _windows(sentences))
     doc = [float(x) for x in probs[0]]
     attribution = sorted(({'model': c, 'p': p} for c, p in zip(classes, doc) if human is None or c != classes[human]), key=lambda x: -x['p'])
+    try:
+        drivers = _drivers(pipe, classes, text)
+    except Exception:
+        drivers = []
     if human is None:
-        return {'overall': None, 'sentences': [], 'attribution': attribution, 'model': 'fingerprint'}
-    per = [{'text': s, 'ai': 1.0 - float(row[human])} for s, row in zip(sentences, probs[1:])]
-    return {'overall': 1.0 - doc[human], 'sentences': per, 'attribution': attribution, 'model': 'fingerprint'}
+        return {'overall': None, 'sentences': [], 'attribution': attribution, 'drivers': drivers, 'model': 'fingerprint'}
+    per = [{'text': s, 'ai': 1.0 - float(row[human]), 'top': classes[max(range(len(classes)), key=lambda j: row[j])]} for s, row in zip(sentences, probs[1:])]
+    return {'overall': 1.0 - doc[human], 'sentences': per, 'attribution': attribution, 'drivers': drivers, 'model': 'fingerprint'}
 
 
 _speller = []

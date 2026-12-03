@@ -2,11 +2,14 @@
  * text: an overall probability that it was machine-written, the same per
  * sentence, and, when the provider offers it, which model wrote it. */
 
-export interface SentenceScore { text: string; ai: number }
+/** `top` is the most likely source model of the sentence, from an attributing classifier. */
+export interface SentenceScore { text: string; ai: number; top?: string }
 export interface DetectResult {
   overall: number; // 0..1, probability the passage is AI-written
   sentences: SentenceScore[];
   attribution?: { model: string; p: number }[];
+  /** Features that push the passage toward its most likely source (a fingerprint classifier). */
+  drivers?: { feature: string; weight: number }[];
   raw?: unknown;
 }
 

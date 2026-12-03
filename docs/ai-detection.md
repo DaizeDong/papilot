@@ -32,6 +32,9 @@ The aggregate's overall score is the mean of the providers' overall scores. Each
 - **`PAPILOT_DETECT_CACHE`:** an optional cache directory for the model weights. By default the weights go to the Hugging Face cache (`HF_HOME`), never into the repository.
 - **`PAPILOT_DETECT_THREADS`:** the number of CPU threads for the local models (default 8).
 - **`PAPILOT_FINGERPRINT_MODEL`:** the path to a joblib pipeline with `classes_` and `predict_proba`. Its classes are model names, and one class may be `human`.
+  - Custom feature classes the pipeline was pickled with are imported from `PAPILOT_FINGERPRINT_DIR` (folders separated by the system path separator). Without it, the sidecar adds the model's folder and its parent to Python's path, so a layout of `fingerprint/model/fingerprint.joblib` next to `fingerprint/fpfeatures.py` loads as is.
+  - With a `human` class, P(AI) = 1 - P(human). When the pipeline has named steps `norm`, `feats` and `clf` (a linear classifier), the reply also lists the features that push the passage toward its most likely source, and each sentence carries its most likely source.
+  - A human class drawn from older text makes the score relative: compare sentences within a passage rather than reading it as a verdict.
   - If there is a `human` class, P(AI) is 1 − P(human) and the remaining classes become attribution bars.
   - Loading a joblib file runs pickle code, so point this only at an artifact you trust.
 
@@ -44,7 +47,12 @@ An API provider sends the passage to its vendor over HTTPS, and that vendor's re
 `POST /api/focus/:id/enhance` takes `{latex, macros?, providers?, rounds?, maxSentences?, threshold?, context?, model?}`. It works in rounds (three by default):
 
 1. It scores the passage.
-2. It picks the sentences scoring at or above the threshold (default 0.5), at most `maxSentences` of them.
+2. It picks the sentences whose combined signal reaches the threshold (default 0.4), at most `maxSentences` of them. The signal combines four sources as 1 - prod(1 - weight x strength):
+   - **Detectors**, only where they discriminate inside the passage (sentence scores spread by at least 0.3, or an overall score of at least 0.2). On revised technical text the local detectors score everything near zero and cannot say which sentence to fix. Local detectors weigh 0.4, so they never reach the threshold alone; commercial detectors weigh 0.6.
+   - **The fingerprint classifier**, relative to the passage (a sentence well above the passage median counts), weight 0.45. Its most likely source model and driving features go into the writer's prompt as hints.
+   - **The AI-trace analyzer**: each hit in the sentence adds 0.5, weight 0.5.
+   - **The five-level toolkit**: each narration or wording rule the sentence breaks adds 0.5, weight 0.5.
+   Each picked sentence records why it was picked (`picked[].signals`).
 3. It asks Papilot Writer to rewrite only those sentences at the narration level: plainer, more concrete, with human rhythm. The writer must be a Gemini 4 model (default `model-gateway/gemini-4-hydrogen`). Any other model is refused, including the case where Papilot falls back to a different default.
 
 A candidate is accepted only if all of the following hold:

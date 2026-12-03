@@ -68,7 +68,7 @@ export function DetectDialog({ open, onClose, api, projectId, passage, macros, c
     <div className="fx-bar">
       <span>范围:<b>{passage.label}</b>({passage.paragraphs.length} 段)</span>
       <button type="button" className="fx-primary" disabled={Boolean(busy) || !chosen.length || !text.trim()} onClick={() => void run()}>检测</button>
-      <button type="button" disabled={Boolean(busy) || !chosen.length || !passage.latex} title={passage.latex ? '只改检测器标得最高的句子,改完逐项复核' : '先在正文里勾选相连的段落'} onClick={() => void enhance()}>增强</button>
+      <button type="button" disabled={Boolean(busy) || !chosen.length || !passage.latex} title={passage.latex ? '只改综合信号(检测器、指纹、AI 痕迹、写作规则)最强的句子,改完逐项复核' : '先在正文里勾选相连的段落'} onClick={() => void enhance()}>增强</button>
       {gemini.length > 0 && <select aria-label="增强用的模型" value={pickedModel} onChange={e => { setModel(e.target.value); write('papilot:focus:enhance-model', e.target.value); }}>
         {gemini.map(m => <option key={m} value={m}>{m.replace(/^model-gateway\//, '')}</option>)}
       </select>}
