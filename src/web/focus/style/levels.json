@@ -934,6 +934,42 @@
      ],
      "severity": "medium",
      "migrated_from": "craft.json EX14 (no level claimed it in the research pass; assigned during integration)"
+    },
+    {
+     "id": "AB10",
+     "level": "story",
+     "applies_to": [
+      "abstract"
+     ],
+     "title": "The Abstract Carries the Concept and Its Headline Evidence",
+     "name_zh": "摘要只装概念和主证据",
+     "rule": "The abstract says what problem the work addresses, the idea and why it works, the evidence that the idea holds, and what that means. Secondary analyses (cost, runtime, a side finding about another phenomenon, implementation choices) stay in the body; at most the introduction mentions them.",
+     "check": "Mark each abstract sentence as problem, idea, mechanism, headline evidence, meaning or secondary. Fail any secondary sentence, and any mechanism sentence that lists components step by step instead of stating the principle.",
+     "bad": "The pipeline costs $40 a month to maintain and runs in 12 minutes on one GPU.",
+     "good": "Because the verifier is derived from the model's own successes, the benchmark stays ahead of the models it measures.",
+     "evidence": [],
+     "source": [
+      "Owner rule 2026-12-03: the abstract highlights the concept; cost analysis is detail."
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "IN15",
+     "level": "story",
+     "applies_to": [
+      "intro"
+     ],
+     "title": "Introduce the Method Through Its Insight",
+     "name_zh": "用洞见引出方法,不按流程讲",
+     "rule": "The introduction paragraph that presents the method opens with the observation that makes it work, then names each part by its role. It does not walk through the pipeline step by step or name the artifacts each step handles.",
+     "check": "Find the paragraph that introduces the method. Pass if its first or second sentence states the key observation or principle in general terms. Fail if it narrates more than three operations in order, or names implementation artifacts, before the reader knows why the method should work.",
+     "bad": "The agent reads the log file, extracts the failing case, writes a new unit test into the suite and reruns the build script.",
+     "good": "A model's success reveals what the checks fail to require, so the checks can be tightened exactly where the model took a shortcut.",
+     "evidence": [],
+     "source": [
+      "Owner rule 2026-12-03: the introduction tells the story, not a sparse report of the pipeline."
+     ],
+     "severity": "medium"
     }
    ],
    "detectors": [
@@ -1370,6 +1406,35 @@
      "problem_zh": "引言开头在讲这个领域有多重要。",
      "fix_zh": "删掉宏大开场,直接从具体问题写起。",
      "fp_impl": "Implemented: a first sentence with a citation and a number (a measured trend) passes."
+    },
+    {
+     "id": "ST-D20",
+     "rule_id": "AB10",
+     "kind": "regex",
+     "spec": "Abstract sentences that report money or upkeep: '\\$\\s?\\d|\\bUS\\$|\\bdollars?\\b|\\bper\\s+(?:month|run|task|query)\\b|\\ba\\s+month\\b|\\bGPU[-\\s]hours?\\b' (case-insensitive).",
+     "threshold": "Any match.",
+     "false_positives": "A paper whose contribution is a cost reduction (then cost is the headline evidence).",
+     "run": {
+      "unit": "sentence",
+      "sections": [
+       "abstract"
+      ],
+      "match": "\\$\\s?\\d|\\bUS\\$|\\bdollars?\\b|\\bper\\s+(?:month|run|task|query)\\b|\\ba\\s+month\\b|\\bGPU[-\\s]hours?\\b",
+      "flags": "i"
+     },
+     "problem_zh": "摘要里写了成本或运行开销这类次要分析,冲淡了概念和主证据。",
+     "fix_zh": "删掉这句,成本留到正文的成本小节;摘要最后一句改成这项工作意味着什么。",
+     "fp_impl": "By construction: only abstract sentences are read."
+    },
+    {
+     "id": "ST-D21",
+     "rule_id": "IN15",
+     "kind": "model",
+     "spec": "Read the introduction paragraph that presents the method. Does it open with the insight that makes the method work, stated in general terms, or does it narrate the pipeline as a sequence of operations on concrete artifacts?",
+     "threshold": "Fail a step-by-step narration of more than three operations, or artifact names, before the insight.",
+     "false_positives": "A short running example after the insight has been stated.",
+     "problem_zh": "引言介绍方法时按流程逐步讲,读者还不知道方法为什么成立。",
+     "fix_zh": "先用一句话说清让方法成立的观察,再按作用点名各个部分,流程细节放到方法和实验设置。"
     }
    ],
    "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.\n\nAlways check, and report when found, these three story problems that code cannot see:\n- Claim stronger than its evidence (N3, EX13, ST-4): a sentence in the title, abstract or summary box, contributions, conclusion or an FAQ answer that states more than the results support: a universal (\"no larger model could do better\") where only some variants were tried, a quantity named as a stronger one than was measured (end-to-end latency or decode time for a simulated cost), a mechanism offered as an explanation of other work without a test, or a design recommendation for a setting that was never measured. Quote the claim, name the result it outruns, and narrow it in fix_zh.\n- Missing premise (ST-8, IN5): a condition the headline result depends on (a sampling temperature or decoding setting, a model subset or cohort, a dataset, a cost model) that is stated only in the setup and not next to the claim or in the limitations, including a summary range that pools results measured on different cohorts or sample sizes. Name the condition and where the claim should carry it.\n- Pending analysis stated as a conclusion (ST-7): an analysis the text calls still running, ongoing, partial or not yet finished in one place (a caption, a reading guide, an FAQ answer, Limitations) that another place (the summary box, an FAQ answer, the conclusion, a results sentence) states as settled without that qualifier. Quote the settled sentence and name where the text says the analysis is unfinished.\nIf the paper has no conclusion section, report that under ST-5: absence is a finding, not a pass.",
@@ -2318,6 +2383,26 @@
      ],
      "severity": "low",
      "migrated_from": "craft.json FG3 (no level claimed it in the research pass; assigned during integration)"
+    },
+    {
+     "id": "FW-15",
+     "level": "framework",
+     "applies_to": [
+      "abstract",
+      "intro",
+      "method"
+     ],
+     "title": "Each Section Speaks at Its Altitude",
+     "name_zh": "每节守住自己的抽象高度",
+     "rule": "The abstract and the introduction state the concept, the insight that makes it work and the headline evidence, in words that hold for any instance of the problem. The method describes mechanisms through general abstractions (task, solution, verifier, environment, reference) and what each part is for. Artifacts of one instantiation (patches, pull requests, repositories, containers, commits, file formats, tool names, dollar costs) first appear in the experimental setup, which maps each abstraction to its concrete form.",
+     "check": "List every noun in the abstract, introduction and method that names an artifact of the instantiation rather than a concept. Each fails unless the artifact is itself the object of study or sits inside a clearly marked running example. Then check that the setup defines the mapping (for example, 'in this setting a solution is the agent's final change to the code').",
+     "bad": "Our checker parses the model's JSON output, runs the SymPy script inside a Docker container and logs the result to the gateway.",
+     "good": "A verifier checks each answer against a symbolic reference; the setup describes how answers are parsed and executed.",
+     "evidence": [],
+     "source": [
+      "Owner rule 2026-12-03: introductions tell the story and methods speak in general terms; engineering vocabulary belongs to the setup."
+     ],
+     "severity": "medium"
     }
    ],
    "detectors": [
@@ -2605,10 +2690,32 @@
      "problem_zh": "图表标题的第一句没有说出结论:「{detail}」。",
      "fix_zh": "图题第一句写结论,再说明怎么读图。",
      "fp_impl": "Implemented: reference tables and method diagrams (overview, pipeline, loop, forking, diagram) are skipped; a bold label passes; a reading guide after the figure counts as caption; finite verbs include third-person -s verbs (fades, matters)."
+    },
+    {
+     "id": "FW-D15",
+     "rule_id": "FW-15",
+     "kind": "regex",
+     "spec": "Sentences of the abstract, introduction and method that use a low-altitude engineering term: \\b(?:patch(?:es)?|pull\\s+requests?|commits?|repositor(?:y|ies)|containers?|Docker|conftest|pytest|JSON|YAML|CLI|GitHub|stdout|stderr|gateway|API\\s+keys?|config\\s+files?|base\\s+commit)\\b (case-insensitive), cited sentences skipped.",
+     "threshold": "Any match.",
+     "false_positives": "Papers whose object of study is the artifact itself (a study of pull requests); a sentence inside a running example; related-work sentences in the introduction that describe a cited benchmark.",
+     "run": {
+      "unit": "sentence",
+      "sections": [
+       "abstract",
+       "intro",
+       "method"
+      ],
+      "match": "\\b(?:patch(?:es)?|pull\\s+requests?|commits?|repositor(?:y|ies)|containers?|Docker|conftest|pytest|JSON|YAML|CLI|GitHub|stdout|stderr|gateway|API\\s+keys?|config\\s+files?|base\\s+commit)\\b",
+      "flags": "i",
+      "skip_cited": true
+     },
+     "problem_zh": "摘要、引言或方法里出现了实现层的工程词,抽象高度掉到了实验设置那一层。",
+     "fix_zh": "换成概念词(解、验证器、环境、参考解),具体形式留到实验设置里交代一次映射。",
+     "fp_impl": "By construction: only abstract, introduction and method paragraphs are read, and sentences with a citation are skipped."
     }
    ],
    "diagnose_prompt": "You review the STRUCTURE of an ML paper passage or full LaTeX main text at the framework level only: what each section is for, what belongs where, ordering, proportions, headings, float placement, and whether each subject and number has one home. Do not comment on paragraph construction, sentence flow or word choice; those belong to other levels (paragraph, narration, wording), and the central claim itself belongs to the story level. If a problem crosses levels, report only its structural side and name the other level in problem_zh. First identify the paper type (benchmark/system technical report, model technical report, or conference paper) and the role of each section (abstract, intro, method, setup, results, discussion, limitations, related, conclusion, appendix). Then check, in this order: (1) FW-1 method sections contain no concrete settings (model names, harnesses, run counts, budgets, numeric thresholds, dates) except counts that define the mechanism; (2) FW-2 every setting and role assignment sits in one setup section or its role table, and EX3 experiment-specific deviations open their own subsection; (3) FW-3 results subsections report findings, with at most a one-sentence definition of an analysis-only measure; (4) FW-4 the appendix holds reference material, not results the main claim depends on; FW-10 discussion holds no new experiments; (5) N5, FW-15, FW-16 each subject, design rationale and number is discussed in one place; (6) FW-5, FW-17, IN13, FW-11 section shares and total length against the profile of the paper type (benchmark report: method 24-37%, results 19-34%, limitations 5.5-9.4%, related 5-10%, 23K-31K prose chars; conference award papers: results 25-50%, method+setup+results 52-81%, intro 8-21%); (7) FW-6, IN11, IN10 section order, related-work placement and roadmap paragraphs; (8) FW-7, EX1, FW-9 heading grammar and whether results headings use the terms the introduction promised; EX2, N6, EX16 results order and space versus importance; (9) FW-12 section leads; FW-13, FW-14, IN14, FG1 float placement, float budget, Figure 1 and caption first sentences. Return only a JSON array, no prose and no code fence: [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"...\", \"fix_zh\": \"...\"}]. \"quote\" is an exact span copied from the input (LaTeX included, at most 30 words) that locates the problem; for a whole-section problem quote the heading. \"rule_id\" is one id from the framework rules (FW-1..FW-17, N5, N6, IN10, IN11, IN13, IN14, EX1, EX2, EX3, EX16, EX17, EX20, FG1). \"problem_zh\" is one Chinese sentence saying what is misplaced or mis-sized and where it should be; \"fix_zh\" is one concrete Chinese sentence saying which text moves to which section, which heading changes to what, or which duplicate is cut to a pointer. Report at most 12 findings, most structural first (misplaced settings and duplicated subjects before headings and floats). Never propose new results, numbers or claims. Do not use tools.\n\nAlso report a missing premise at the structural level (FW-2): a setting that a headline result depends on (sampling temperature, decoding parameters, model subset, cost-model assumptions) that is used in a results section but never stated in the setup, or stated in the setup but contradicted or narrowed later. And report a conclusion that is folded into another section (FW-10, ST-5) or missing.",
-   "rewrite_prompt": "Rewrite the given LaTeX passage to fix framework-level problems only: move concrete settings out of method text into the setup (replace them in the method with role names or symbols defined there), move procedures out of results into the setup or a stated deviation at the head of the subsection, cut a repeated subject or number to a one-sentence pointer to its home section, rename headings to the grammar of the paper type (plain noun phrases in technical reports; one grammar per level) and to the terms the introduction promised, move floats next to their first reference, and move reference material to the appendix with a pointer. Do not edit sentences for style, paragraph construction or word choice beyond what a move requires. Keep every fact, number, number macro, \\cite key, \\label and \\ref/\\cref target exactly; a moved sentence keeps its wording, and a sentence cut to a pointer must point to the section that keeps the full statement. Never add results, claims, numbers or citations, and never strengthen a claim. Return only one JSON object, no prose and no code fence: {\"latex\": \"<the rewritten passage>\", \"moved\": [{\"text\": \"<exact sentence or block>\", \"from\": \"<section>\", \"to\": \"<section or appendix>\", \"rule_id\": \"...\"}], \"why_zh\": \"<two to four Chinese sentences naming each change and its rule id>\"}. If a fix needs text outside the passage (for example the setup section), list the sentence in \"moved\" with its destination and leave a pointer in the passage. Do not use tools.",
+   "rewrite_prompt": "Rewrite the given LaTeX passage to fix framework-level problems only: keep the passage at its section's altitude (abstract and introduction: concept, insight and headline evidence in general words; method: mechanisms through general abstractions such as task, solution, verifier and environment; setup: the concrete artifacts), move concrete settings out of method text into the setup (replace them in the method with role names or symbols defined there), move procedures out of results into the setup or a stated deviation at the head of the subsection, cut a repeated subject or number to a one-sentence pointer to its home section, rename headings to the grammar of the paper type (plain noun phrases in technical reports; one grammar per level) and to the terms the introduction promised, move floats next to their first reference, and move reference material to the appendix with a pointer. Do not edit sentences for style, paragraph construction or word choice beyond what a move requires. Keep every fact, number, number macro, \\cite key, \\label and \\ref/\\cref target exactly; a moved sentence keeps its wording, and a sentence cut to a pointer must point to the section that keeps the full statement. Never add results, claims, numbers or citations, and never strengthen a claim. Return only one JSON object, no prose and no code fence: {\"latex\": \"<the rewritten passage>\", \"moved\": [{\"text\": \"<exact sentence or block>\", \"from\": \"<section>\", \"to\": \"<section or appendix>\", \"rule_id\": \"...\"}], \"why_zh\": \"<two to four Chinese sentences naming each change and its rule id>\"}. If a fix needs text outside the passage (for example the setup section), list the sentence in \"moved\" with its destination and leave a pointer in the passage. Do not use tools.",
    "section_profiles": {
     "method": "Main text = from \\begin{abstract} to the first of \\appendix, \\bibliography, \\end{document}, with \\input files inlined and comments removed. Removed before counting: float environments (figure, table, algorithm, wrapfigure, wraptable, lstlisting, tabular, tcolorbox and starred forms), display math (equation, align, gather, multline, \\[..\\], $$..$$), and the arguments of \\cite, \\ref, \\cref, \\label, \\footnote, \\caption, \\url, \\includegraphics. Inline math counts as one character; formatting commands are unwrapped; remaining control words are dropped; whitespace is collapsed. Shares are of the sum over top-level sections after dropping author lists, contributions, acknowledgements and impact/ethics statements. Sections were mapped to roles by hand where titles are artifact names (e.g. \"Terminal-Bench\" = method). Measured from the arXiv LaTeX sources on 2026-12-02.",
     "papers": {

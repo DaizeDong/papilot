@@ -10,6 +10,18 @@ The focus view checks a paper at five levels, from the largest unit to the small
 | `narration` | 叙述 | How sentences follow each other and at what altitude: given-to-new order, register (report, not engineering documentation or marketing), mechanism rather than inventory, numbers presented once and interpreted, and the narrative habits of generated text (contrast framing, staged reveals, signposting, summary closers). |
 | `wording` | 用词 | Word choice: one name per concept, plain verbs, calibrated hedges and boosters, "significant" only with a test, acronyms, spelling variety. The de-AI lexicon and rules in `src/web/focus/deai/` belong to this level and are referenced, not copied. |
 
+## Altitude
+
+Every section of a paper has an altitude, and most of what reads as machine-written in a draft is text at the wrong one. The abstract and introduction speak at the concept level: the problem, the insight that makes the idea work, the headline evidence and what it means. The method speaks at the mechanism level, through general abstractions (task, solution, verifier, environment, reference) and what each part is for. The experimental setup is the first place where the artifacts of one instantiation appear (patches, repositories, containers, file formats, tool and model names, costs), and it maps each abstraction to its concrete form once. Results report findings with their numbers; the discussion says what they change.
+
+Three rules carry this, and the rewrite prompts carry it too:
+
+- **FW-15, each section speaks at its altitude** (framework). A code detector flags engineering vocabulary in the abstract, introduction and method.
+- **AB10, the abstract carries the concept and its headline evidence** (story). A code detector flags cost and upkeep sentences in the abstract.
+- **IN15, introduce the method through its insight** (story). The model diagnosis checks that the paragraph presenting the method opens with the observation that makes it work instead of walking through the pipeline.
+
+Every passage rewrite and diagnosis prompt states the altitude of the passage's section (`ALTITUDE` in `style/method.ts`), and the framework rewrite prompt lifts low-altitude words before it moves anything.
+
 ## Data File
 
 All rules live in `src/web/focus/style/levels.json`:

@@ -159,9 +159,21 @@ function codeFindings(c: PassageContext, level?: LevelId) {
 }
 /** Checks only a reader can make at this level (model-kind detectors). */
 const modelChecks = (level: Level) => level.detectors.filter(d => d.kind === 'model').map(d => `- ${d.rule_id}: ${d.spec}`).join('\n');
+/** How abstract each kind of section is (rule FW-15): a passage is rewritten at its own altitude. */
+const ALTITUDE: Partial<Record<Role, string>> = {
+  abstract: 'concept level: the problem, the idea and the insight that makes it work, the headline evidence and what it means, in words that hold for any instance; no implementation artifacts, no cost or side analyses',
+  summary: 'concept level: the problem, the idea, the headline evidence and what it means; no implementation artifacts',
+  intro: 'story level: why the problem matters, the insight behind the idea, the evidence and the contributions; introduce the method through its insight and name parts by their role, never walk through the pipeline or name implementation artifacts',
+  method: 'mechanism level: what each part does and why, through general abstractions (task, solution, verifier, environment, reference); concrete artifacts, tools, models and settings belong to the experimental setup',
+  setup: 'instantiation level: map each abstraction to its concrete form once, then give every setting',
+  results: 'evidence level: findings first, with the numbers that support them; no procedure',
+  discussion: 'implication level: what the findings mean for practice and where the idea applies',
+  conclusion: 'concept level: the idea and what it changes, without new numbers',
+};
 const passage = (c: PassageContext, level?: LevelId) => {
   const used = macrosIn(c.latex, c.macros), lv = levelOf(c, level), roles = rolesOf(c.sections);
-  return `${c.genre ? `Genre: ${c.genre}. Judge and rewrite by this genre: a blog or essay has no Related Work section and no length cap, keeps the concrete examples its author chose, and may use question headings.\n\n` : ''}Style anchors (award papers):\n${anchorText(c.anchors, c.scopes) || 'none'}
+  const altitude = roles.map(r => ALTITUDE[r] ? `${r}: ${ALTITUDE[r]}` : '').filter(Boolean).join('\n');
+  return `${c.genre ? `Genre: ${c.genre}. Judge and rewrite by this genre: a blog or essay has no Related Work section and no length cap, keeps the concrete examples its author chose, and may use question headings.\n\n` : ''}${altitude ? `Altitude of this passage (keep it there; lift any word that belongs to a lower section):\n${altitude}\n\n` : ''}Style anchors (award papers):\n${anchorText(c.anchors, c.scopes) || 'none'}
 
 ${lv ? `Rules of the ${lv.name.toLowerCase()} level (${lv.name_zh}):` : `Writing rules for this passage by level (${roles.join(', ')}):`}\n${craftText(c.craft, roles, level)}
 ${lv ? `\nChecks only a careful reader can make at this level:\n${modelChecks(lv)}\n` : ''}
