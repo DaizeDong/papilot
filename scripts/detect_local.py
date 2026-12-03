@@ -53,10 +53,19 @@ def _torch_status():
         return False, f'pip install torch transformers ({error.__class__.__name__}: {error})'
 
 
+def fingerprint_path():
+    """PAPILOT_FINGERPRINT_MODEL, or ~/.papilot/fingerprint/model/fingerprint.joblib when it exists."""
+    path = os.environ.get('PAPILOT_FINGERPRINT_MODEL', '').strip()
+    if path:
+        return path
+    default = os.path.join(os.path.expanduser('~'), '.papilot', 'fingerprint', 'model', 'fingerprint.joblib')
+    return default if os.path.isfile(default) else ''
+
+
 def info():
     ok, reason = _torch_status()
     models = [{'id': key, 'name': name, 'ok': ok, **({'reason': reason} if reason else {}), 'repo': repo} for key, (repo, name) in MODELS.items()]
-    path = os.environ.get('PAPILOT_FINGERPRINT_MODEL', '').strip()
+    path = fingerprint_path()
     fp = {'id': 'fingerprint', 'name': 'Model fingerprint classifier', 'ok': False}
     if not path:
         fp['reason'] = 'Set PAPILOT_FINGERPRINT_MODEL to a scikit-learn joblib pipeline.'
@@ -240,7 +249,7 @@ def _drivers(pipe, classes, text, top=6):
 def score_fingerprint(text, sentences):
     if 'fingerprint' not in _loaded:
         import joblib
-        model = os.environ['PAPILOT_FINGERPRINT_MODEL'].strip()
+        model = fingerprint_path()
         for d in reversed(_fingerprint_paths(model)):
             if os.path.isdir(d) and d not in sys.path:
                 sys.path.insert(0, d)

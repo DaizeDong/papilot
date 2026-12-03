@@ -86,7 +86,7 @@ async function measure(latex: string, opts: EnhanceOptions): Promise<State> {
  *  - Each hit of the AI-trace analyzer in the sentence adds 0.5 (weight 0.5).
  *  - Each narration or wording rule of the five-level toolkit the sentence
  *    breaks adds 0.5 (weight 0.5). */
-const W = { local: 0.4, api: 0.6, fingerprint: 0.45, style: 0.5, levels: 0.5 };
+const W = { local: 0.4, api: 0.6, fingerprint: 0.38, style: 0.5, levels: 0.5 };
 async function signals(state: State, opts: EnhanceOptions): Promise<Signals[]> {
   const n = state.units.length;
   const out: Signals[] = state.units.map(() => ({ detector: null, fingerprint: null, style: [], levels: [] }));
@@ -241,7 +241,11 @@ export async function enhance(opts: EnhanceOptions): Promise<EnhanceResult> {
       if (!fid.ok) failed.push(`fidelity: ${fidelityReasons(fid).join('; ')}`);
       if (next.deai > cur.deai) failed.push(`AI-trace score got worse (${cur.deai} -> ${next.deai})`);
       if (added.length) failed.push(`new level-rule violations: ${added.map(v => v.ruleId).join(', ')}`);
-      if (checks.detector[1] === null || checks.detector[0] === null || checks.detector[1] >= checks.detector[0]) failed.push(`detector aggregate did not drop (${checks.detector[0]?.toFixed(3)} -> ${checks.detector[1]?.toFixed(3)})`);
+      // Detectors may not rise; the passage's combined signal (detectors, fingerprint, style checker, writing rules) must drop.
+      if (checks.detector[0] !== null && checks.detector[1] !== null && checks.detector[1] > checks.detector[0] + 0.01) failed.push(`detector aggregate rose (${checks.detector[0].toFixed(3)} -> ${checks.detector[1].toFixed(3)})`);
+      const mean = (xs: { combined: number }[]) => xs.length ? xs.reduce((a, x) => a + x.combined, 0) / xs.length : 0;
+      const sigBefore = mean(await signals(cur, opts) as unknown as { combined: number }[]), sigAfter = mean(await signals(next, opts) as unknown as { combined: number }[]);
+      if (sigAfter >= sigBefore) failed.push(`combined signal did not drop (${sigBefore.toFixed(3)} -> ${sigAfter.toFixed(3)})`);
       return { next, checks, failed, edits };
     };
     let outcome = await tryEdits(passing);

@@ -305,7 +305,7 @@ const IMPLS: Record<string, Impl> = {
     const need: [Role[], string][] = c.blog ? [[['conclusion'], '结论节(Conclusion、Takeaways 或 Wrapping Up)']]
       : [[['abstract'], '摘要(abstract 环境)'], [['intro'], '引言节'], [['conclusion'], '结论节']];
     for (const [rs, name] of need) if (!rs.some(r => roles.has(r)))
-      emit(c, null, `(没有${name})`, `缺少${name}。最后一节是「${c.doc.sections[c.doc.sections.length - 1]?.title || ''}」`, { section: '全文' });
+      emit(c, null, `(没有${name})`, `缺少${name}。最后一节是「${c.doc.sections[c.doc.sections.length - 1]?.title || ''}」`, { section: '全文', severity: 'high' });
   },
   conclusionClose(c) {
     const ps = c.doc.paras.filter(p => p.role === 'conclusion'); if (!ps.length) return;
