@@ -20,6 +20,8 @@ Three rules carry this, and the rewrite prompts carry it too:
 - **AB10, the abstract carries the concept and its headline evidence** (story). A code detector flags cost and upkeep sentences in the abstract.
 - **IN15, introduce the method through its insight** (story). The model diagnosis checks that the paragraph presenting the method opens with the observation that makes it work instead of walking through the pipeline.
 
+**NR-17, the authors narrate their own work in the first person** (narration) belongs with these: what the authors did, decided and observed is told as "We ..." in the active voice, and a code detector flags author actions written in the passive voice. The narration and framework rewrite prompts ask for the same.
+
 Every passage rewrite and diagnosis prompt states the altitude of the passage's section (`ALTITUDE` in `style/method.ts`), and the framework rewrite prompt lifts low-altitude words before it moves anything.
 
 ## Data File
