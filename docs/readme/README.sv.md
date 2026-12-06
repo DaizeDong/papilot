@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**Nästa generations AI-baserade LaTeX-redigerare**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**AI-baserad LaTeX-redigerare för forskningsartiklar**
 
-<h3>Läs&nbsp;eller&nbsp;skriv&nbsp;inte&nbsp;<code>.tex</code>&emsp; Arbeta&nbsp;direkt&nbsp;i&nbsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF"></h3>
+<p>Kommentera i PDF-filen och granska agentens ändringar på den satta sidan. Den här versionen lägger till <a href="../writing-toolkit.md">skrivverktyg</a> för att granska artikelns huvudpåstående, struktur och ordval.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Onlinedemo</a>&emsp;<a href="#get-started">Kom igång</a>&emsp;<a href="#agents">Agenter</a>&emsp;<a href="#how-it-works">Så fungerar det</a>
 

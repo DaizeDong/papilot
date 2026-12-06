@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**新一代 AI LaTeX 编辑器**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**面向科研论文的 AI LaTeX 编辑器**
 
-<h3>无需读写&nbsp;<code>.tex</code>&emsp; 直接在&nbsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF">&nbsp;上修改</h3>
+<p>在 PDF 上批注，再对照排版后的页面审阅 AI 助手的修改。这个分支新增了<a href="../writing-toolkit.md">写作体检工具</a>，可检查论文的核心论点、结构和措辞。</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">在线演示</a>&emsp;<a href="#get-started">快速上手</a>&emsp;<a href="#agents">智能体</a>&emsp;<a href="#how-it-works">工作原理</a>
 

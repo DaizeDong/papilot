@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**차세대 AI LaTeX 편집기**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**연구 논문용 AI LaTeX 편집기**
 
-<h3><code>.tex</code>를&nbsp;직접&nbsp;읽거나&nbsp;쓰지&nbsp;마세요&emsp; <img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF">&nbsp;위에서&nbsp;바로&nbsp;작업하세요</h3>
+<p>PDF에 주석을 달고 조판된 페이지에서 에이전트의 수정 내용을 검토하세요. 이 포크는 논문의 핵심 주장, 구조, 단어 선택을 점검하는 <a href="../writing-toolkit.md">글쓰기 도구</a>를 추가했습니다.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">온라인 데모</a>&emsp;<a href="#get-started">시작하기</a>&emsp;<a href="#agents">에이전트</a>&emsp;<a href="#how-it-works">작동 방식</a>
 

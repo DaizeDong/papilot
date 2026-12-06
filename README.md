@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="docs/assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**Next-Generation AI LaTeX Editor**
+<img src="docs/assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="docs/assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**AI LaTeX Editor for Research Papers**
 
-<h3>Don't&nbsp;read&nbsp;or&nbsp;write&nbsp;<code>.tex</code>&emsp; Just&nbsp;work&nbsp;on&nbsp;the&nbsp;<img src="docs/assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF"></h3>
+<p>Annotate your PDF and review your agent’s edits on the typeset page. This fork adds a <a href="docs/writing-toolkit.md">writing toolkit</a> that checks the paper’s central claim, structure and wording.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Online demo</a>&emsp;<a href="#get-started">Get started</a>&emsp;<a href="#agents">Agents</a>&emsp;<a href="#how-it-works">How it works</a>
 

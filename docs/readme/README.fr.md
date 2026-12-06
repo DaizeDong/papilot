@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**Éditeur LaTeX IA de nouvelle génération**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**Éditeur LaTeX avec IA pour articles de recherche**
 
-<h3>Ne&nbsp;lisez&nbsp;et&nbsp;n'écrivez&nbsp;plus&nbsp;de&nbsp;<code>.tex</code>&emsp; Travaillez&nbsp;directement&nbsp;sur&nbsp;le&nbsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF"></h3>
+<p>Annotez le PDF et examinez les modifications de votre agent sur la page mise en forme. Cette version ajoute des <a href="../writing-toolkit.md">outils de relecture</a> pour vérifier la thèse centrale, la structure et le choix des mots.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Démo en ligne</a>&emsp;<a href="#get-started">Prise en main</a>&emsp;<a href="#agents">Agents</a>&emsp;<a href="#how-it-works">Fonctionnement</a>
 

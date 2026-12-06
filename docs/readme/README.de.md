@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**KI-gestützter LaTeX-Editor der nächsten Generation**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**KI-gestützter LaTeX-Editor für Forschungsarbeiten**
 
-<h3>Kein&nbsp;Lesen&nbsp;oder&nbsp;Schreiben&nbsp;von&nbsp;<code>.tex</code>&emsp; Arbeiten&nbsp;Sie&nbsp;direkt&nbsp;im&nbsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF"></h3>
+<p>Kommentieren Sie das PDF und prüfen Sie die Änderungen Ihres KI-Assistenten auf der gesetzten Seite. Dieser Fork ergänzt <a href="../writing-toolkit.md">Werkzeuge zur Textprüfung</a> für die zentrale These, den Aufbau und die Wortwahl der Arbeit.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Online-Demo</a>&emsp;<a href="#get-started">Erste Schritte</a>&emsp;<a href="#agents">Agenten</a>&emsp;<a href="#how-it-works">Funktionsweise</a>
 

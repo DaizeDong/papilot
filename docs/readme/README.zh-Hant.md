@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**新世代 AI LaTeX 編輯器**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**適用於研究論文的 AI LaTeX 編輯器**
 
-<h3>無須讀寫&nbsp;<code>.tex</code>&emsp; 直接在&nbsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF">&nbsp;上操作</h3>
+<p>在 PDF 上加註，再對照排版後的頁面檢視 AI 助手的修改。這個分支新增了<a href="../writing-toolkit.md">寫作檢查工具</a>，可檢查論文的核心論點、結構與用詞。</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">線上體驗</a>&emsp;<a href="#get-started">快速上手</a>&emsp;<a href="#agents">智慧代理</a>&emsp;<a href="#how-it-works">運作方式</a>
 

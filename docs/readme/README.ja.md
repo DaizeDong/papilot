@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**次世代 AI LaTeX エディタ**
+<img src="../assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="../assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**研究論文のための AI LaTeX エディタ**
 
-<h3><code>.tex</code>&nbsp;は読み書きせず&emsp;<img src="../assets/pdf.svg" width="17" height="24" align="absmiddle" alt="PDF">&nbsp;の上でそのまま作業</h3>
+<p>PDF に注釈を付け、エージェントの修正を組版後のページで確認できます。このフォークでは、論文の中心となる主張、構成、言葉遣いを確認する<a href="../writing-toolkit.md">執筆支援ツール</a>を追加しました。</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">オンラインデモ</a>&emsp;<a href="#get-started">はじめる</a>&emsp;<a href="#agents">エージェント</a>&emsp;<a href="#how-it-works">仕組み</a>
 
