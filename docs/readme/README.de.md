@@ -16,7 +16,7 @@
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=flat&logo=discord&logoColor=white)](https://discord.gg/WdgZDDAvwj)
 <!-- END BADGES -->
 
-<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="README.zh-CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
+<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="../../README_CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
 
 </div>
 
@@ -42,12 +42,12 @@
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-showcase/why-annotate-dark.png"><img src="../assets/readme-showcase/why-annotate.png" alt="Ein Satz und eine Abbildung, die im PDF eingerahmt sind, jeweils mit einer Anmerkung für den Agenten." width="100%"></picture><br>
 <b>Direkt auf der Seite markieren</b><br>
-Markieren Sie einen Satz oder rahmen Sie eine Gleichung bzw. Abbildung ein und schreiben Sie, was geändert werden soll. Ihr Agent erhält die exakten Quellzeilen – unabhängig davon, in welcher Datei sie liegen.
+Markieren Sie einen Satz oder rahmen Sie eine Gleichung bzw. Abbildung ein und schreiben Sie, was geändert werden soll. Ihr Agent erhält die exakten Quellzeilen, unabhängig davon, in welcher Datei sie liegen.
 </td>
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-showcase/why-review-dark.png"><img src="../assets/readme-showcase/why-review.png" alt="Eine gesetzte Änderung im Vorher-Nachher-Vergleich mit Übernehmen, Ablehnen und Kommentieren." width="100%"></picture><br>
 <b>Jede Änderung fertig gesetzt überprüfen</b><br>
-Jede Bearbeitung wird als Vorher-Nachher-Vergleich im PDF angezeigt. Übernehmen, ablehnen oder kommentieren Sie den Vorschlag – nichts gelangt in Ihren Artikel, bevor Sie es übernehmen.
+Jede Bearbeitung wird als Vorher-Nachher-Vergleich im PDF angezeigt. Übernehmen, ablehnen oder kommentieren Sie den Vorschlag, nichts gelangt in Ihren Artikel, bevor Sie es übernehmen.
 </td>
 </tr>
 <tr>
@@ -99,7 +99,7 @@ Jede Aufgabe läuft in ihrem eigenen Git-Arbeitsbaum, getrennt von Ihren Dateien
 </p>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.png"><img src="../assets/readme-downloads/pm-bar.png" alt="Paketmanager: Homebrew, Scoop, APT, AUR, Nix und npm — Installationsbefehle anzeigen" width="96%" align="absmiddle"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.png"><img src="../assets/readme-downloads/pm-bar.png" alt="Paketmanager: Homebrew, Scoop, APT, AUR, Nix und npm, Installationsbefehle anzeigen" width="96%" align="absmiddle"></picture></summary>
 
 <br>
 
@@ -111,7 +111,7 @@ brew trust PapilotAI/tap
 brew install --cask PapilotAI/tap/papilot
 ```
 
-<sub>Unsigniert — beim ersten Start unter Datenschutz &amp; Sicherheit erlauben (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">Details</a>).</sub>
+<sub>Unsigniert, beim ersten Start unter Datenschutz &amp; Sicherheit erlauben (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">Details</a>).</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/scoop-dark.svg"><img src="../assets/readme-icons/scoop.svg" width="16" height="16" align="absmiddle" alt=""></picture>&nbsp;**Windows · [Scoop](https://github.com/PapilotAI/scoop-bucket)**
 
@@ -131,7 +131,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/papilot.gpg] https://papilot.a
 sudo apt update && sudo apt install papilot
 ```
 
-<sub>Signiertes Repository — Fingerabdruck siehe <a href="../apt.md">APT-Anleitung</a>.</sub>
+<sub>Signiertes Repository, Fingerabdruck siehe <a href="../apt.md">APT-Anleitung</a>.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/archlinux-dark.svg"><img src="../assets/readme-icons/archlinux.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Arch Linux · [AUR](../aur.md)**
 
@@ -139,7 +139,7 @@ sudo apt update && sudo apt install papilot
 paru -S papilot-bin
 ```
 
-<sub>Oder mit <code>makepkg -si</code> bauen — siehe <a href="../aur.md">Arch-Anleitung</a>.</sub>
+<sub>Oder mit <code>makepkg -si</code> bauen, siehe <a href="../aur.md">Arch-Anleitung</a>.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/nixos-dark.svg"><img src="../assets/readme-icons/nixos.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Nix · [Flake](../nix.md)**
 
@@ -156,7 +156,7 @@ npm install -g papilot
 papilot demo
 ```
 
-<sub>Erfordert Node.js 22.22+ — siehe <a href="../guide.md#install-and-run">Installationsanleitung</a>.</sub>
+<sub>Erfordert Node.js 22.22+, siehe <a href="../guide.md#install-and-run">Installationsanleitung</a>.</sub>
 
 </details>
 

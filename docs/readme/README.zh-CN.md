@@ -17,7 +17,7 @@
 [![微信群](https://img.shields.io/badge/%E5%BE%AE%E4%BF%A1%E7%BE%A4-%E6%89%AB%E7%A0%81%E5%8A%A0%E5%85%A5-07C160?style=flat&logo=wechat&logoColor=white)](https://papilot.ai/wechat/)
 <!-- END BADGES -->
 
-<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="README.zh-CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
+<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="../../README_CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
 
 </div>
 
@@ -100,7 +100,7 @@
 </p>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.zh-CN.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.zh-CN.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.zh-CN.png"><img src="../assets/readme-downloads/pm-bar.zh-CN.png" alt="包管理器安装：Homebrew、Scoop、APT、AUR、Nix 和 npm — 展开查看命令" width="96%" align="absmiddle"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.zh-CN.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.zh-CN.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.zh-CN.png"><img src="../assets/readme-downloads/pm-bar.zh-CN.png" alt="包管理器安装：Homebrew、Scoop、APT、AUR、Nix 和 npm，展开查看命令" width="96%" align="absmiddle"></picture></summary>
 
 <br>
 
@@ -112,7 +112,7 @@ brew trust PapilotAI/tap
 brew install --cask PapilotAI/tap/papilot
 ```
 
-<sub>未签名 — 首次启动请在「隐私与安全性」中允许（<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">详情</a>）。</sub>
+<sub>未签名，首次启动请在「隐私与安全性」中允许（<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">详情</a>）。</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/scoop-dark.svg"><img src="../assets/readme-icons/scoop.svg" width="16" height="16" align="absmiddle" alt=""></picture>&nbsp;**Windows · [Scoop](https://github.com/PapilotAI/scoop-bucket)**
 
@@ -132,7 +132,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/papilot.gpg] https://papilot.a
 sudo apt update && sudo apt install papilot
 ```
 
-<sub>签名软件源 — 指纹校验见 <a href="../apt.md">APT 指南</a>。</sub>
+<sub>签名软件源，指纹校验见 <a href="../apt.md">APT 指南</a>。</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/archlinux-dark.svg"><img src="../assets/readme-icons/archlinux.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Arch Linux · [AUR](../aur.md)**
 
@@ -140,7 +140,7 @@ sudo apt update && sudo apt install papilot
 paru -S papilot-bin
 ```
 
-<sub>也可使用 <code>makepkg -si</code> 构建 — 见 <a href="../aur.md">Arch 指南</a>。</sub>
+<sub>也可使用 <code>makepkg -si</code> 构建，见 <a href="../aur.md">Arch 指南</a>。</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/nixos-dark.svg"><img src="../assets/readme-icons/nixos.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Nix · [Flake](../nix.md)**
 
@@ -157,7 +157,7 @@ npm install -g papilot
 papilot demo
 ```
 
-<sub>需要 Node.js 22.22+ — 见 <a href="../guide.md#install-and-run">安装指南</a>。</sub>
+<sub>需要 Node.js 22.22+，见 <a href="../guide.md#install-and-run">安装指南</a>。</sub>
 
 </details>
 

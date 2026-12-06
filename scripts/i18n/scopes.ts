@@ -85,6 +85,7 @@ export function renderReadme(root: string, translations: Record<string, string>,
     );
   }
   const directory = 'docs/readme';
+  if (locale === 'zh-CN') fs.writeFileSync(path.join(root, 'README_CN.md'), result);
   fs.mkdirSync(path.join(root, directory), { recursive: true });
   fs.writeFileSync(path.join(root, directory, `README.${locale}.md`), readmeLinks(result, directory));
 }

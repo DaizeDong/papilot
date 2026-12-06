@@ -4,7 +4,7 @@
 
 <p>Annotate your PDF and review your agent’s edits on the typeset page. This fork adds a <a href="docs/writing-toolkit.md">writing toolkit</a> that checks the paper’s central claim, structure and wording.</p>
 
-<a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Online demo</a>&emsp;<a href="#get-started">Get started</a>&emsp;<a href="#agents">Agents</a>&emsp;<a href="#how-it-works">How it works</a>
+<a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Online Demo</a>&emsp;<a href="#get-started">Get Started</a>&emsp;<a href="#agents">Agents</a>&emsp;<a href="#how-it-works">How It Works</a>
 
 <!-- BEGIN BADGES -->
 [![License: MIT](https://img.shields.io/github/license/PapilotAI/papilot?style=flat&color=22c55e)](LICENSE)
@@ -16,7 +16,7 @@
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=flat&logo=discord&logoColor=white)](https://discord.gg/WdgZDDAvwj)
 <!-- END BADGES -->
 
-<p data-language-switcher><sub><a href="README.md">English</a>&emsp;<a href="docs/readme/README.zh-CN.md">简体中文</a>&emsp;<a href="docs/readme/README.zh-Hant.md">繁體中文</a>&emsp;<a href="docs/readme/README.ja.md">日本語</a>&emsp;<a href="docs/readme/README.ko.md">한국어</a>&emsp;<a href="docs/readme/README.de.md">Deutsch</a>&emsp;<a href="docs/readme/README.fr.md">Français</a>&emsp;<a href="docs/readme/README.es.md">Español</a>&emsp;<a href="docs/readme/README.pt.md">Português</a>&emsp;<a href="docs/readme/README.it.md">Italiano</a>&emsp;<a href="docs/readme/README.sv.md">Svenska</a></sub></p>
+<p data-language-switcher><sub><a href="README.md">English</a>&emsp;<a href="README_CN.md">简体中文</a>&emsp;<a href="docs/readme/README.zh-Hant.md">繁體中文</a>&emsp;<a href="docs/readme/README.ja.md">日本語</a>&emsp;<a href="docs/readme/README.ko.md">한국어</a>&emsp;<a href="docs/readme/README.de.md">Deutsch</a>&emsp;<a href="docs/readme/README.fr.md">Français</a>&emsp;<a href="docs/readme/README.es.md">Español</a>&emsp;<a href="docs/readme/README.pt.md">Português</a>&emsp;<a href="docs/readme/README.it.md">Italiano</a>&emsp;<a href="docs/readme/README.sv.md">Svenska</a></sub></p>
 
 </div>
 
@@ -85,7 +85,7 @@ Open Papilot on your phone or tablet over <a href="docs/guide.md#remote-access-w
 <a id="get-started"></a>
 <a id="downloads"></a>
 
-## Get started
+## Get Started
 
 <p align="center">
 <a href="https://papilot.ai/#download"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/assets/readme-downloads/mac-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-downloads/mac-dark.png"><source media="(max-width: 600px)" srcset="docs/assets/readme-downloads/mac-compact.png"><img src="docs/assets/readme-downloads/mac.png" alt="Download for macOS: Apple silicon and Intel, DMG, ZIP or Homebrew." width="49%"></picture></a>
@@ -95,7 +95,7 @@ Open Papilot on your phone or tablet over <a href="docs/guide.md#remote-access-w
 </p>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="docs/assets/readme-downloads/pm-bar-compact.png"><img src="docs/assets/readme-downloads/pm-bar.png" alt="Package managers: Homebrew, Scoop, APT, AUR, Nix and npm — show install commands" width="96%" align="absmiddle"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="docs/assets/readme-downloads/pm-bar-compact.png"><img src="docs/assets/readme-downloads/pm-bar.png" alt="Package managers: Homebrew, Scoop, APT, AUR, Nix and npm (show install commands)" width="96%" align="absmiddle"></picture></summary>
 
 <br>
 
@@ -107,7 +107,7 @@ brew trust PapilotAI/tap
 brew install --cask PapilotAI/tap/papilot
 ```
 
-<sub>Unsigned — allow in Privacy &amp; Security on first launch (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">details</a>).</sub>
+<sub>Unsigned. Allow in Privacy &amp; Security on first launch (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">details</a>).</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-icons/scoop-dark.svg"><img src="docs/assets/readme-icons/scoop.svg" width="16" height="16" align="absmiddle" alt=""></picture>&nbsp;**Windows · [Scoop](https://github.com/PapilotAI/scoop-bucket)**
 
@@ -127,7 +127,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/papilot.gpg] https://papilot.a
 sudo apt update && sudo apt install papilot
 ```
 
-<sub>Signed repo — verify fingerprint in the <a href="docs/apt.md">APT guide</a>.</sub>
+<sub>Signed repository. Verify fingerprint in the <a href="docs/apt.md">APT guide</a>.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-icons/archlinux-dark.svg"><img src="docs/assets/readme-icons/archlinux.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Arch Linux · [AUR](docs/aur.md)**
 
@@ -135,7 +135,7 @@ sudo apt update && sudo apt install papilot
 paru -S papilot-bin
 ```
 
-<sub>Or build with <code>makepkg -si</code> — see the <a href="docs/aur.md">Arch guide</a>.</sub>
+<sub>Or build with <code>makepkg -si</code> (see the <a href="docs/aur.md">Arch guide</a>).</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-icons/nixos-dark.svg"><img src="docs/assets/readme-icons/nixos.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Nix · [Flake](docs/nix.md)**
 
@@ -152,7 +152,7 @@ npm install -g papilot
 papilot demo
 ```
 
-<sub>Requires Node.js 22.22+ — see the <a href="docs/guide.md#install-and-run">install guide</a>.</sub>
+<sub>Requires Node.js 22.22+ (see the <a href="docs/guide.md#install-and-run">install guide</a>).</sub>
 
 </details>
 
@@ -160,7 +160,7 @@ papilot demo
 
 <a id="agents"></a>
 
-## Works with your agent
+## Works with Your Agent
 
 <p align="center">
   <a href="docs/guide.md#agents">
@@ -177,7 +177,7 @@ papilot demo
 
 <a id="how-it-works"></a>
 
-## How it works
+## How It Works
 
 <p align="center">
   <picture>

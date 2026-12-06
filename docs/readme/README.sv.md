@@ -16,7 +16,7 @@
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=flat&logo=discord&logoColor=white)](https://discord.gg/WdgZDDAvwj)
 <!-- END BADGES -->
 
-<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="README.zh-CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
+<p data-language-switcher><sub><a href="../../README.md">English</a>&emsp;<a href="../../README_CN.md">简体中文</a>&emsp;<a href="README.zh-Hant.md">繁體中文</a>&emsp;<a href="README.ja.md">日本語</a>&emsp;<a href="README.ko.md">한국어</a>&emsp;<a href="README.de.md">Deutsch</a>&emsp;<a href="README.fr.md">Français</a>&emsp;<a href="README.es.md">Español</a>&emsp;<a href="README.pt.md">Português</a>&emsp;<a href="README.it.md">Italiano</a>&emsp;<a href="README.sv.md">Svenska</a></sub></p>
 
 </div>
 
@@ -47,7 +47,7 @@ Markera en mening eller rama in en ekvation eller en figur och skriv vad som ska
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-showcase/why-review-dark.png"><img src="../assets/readme-showcase/why-review.png" alt="En ändring som visas färdigtypsatt, före och efter, med Godkänn, Avvisa och Kommentera." width="100%"></picture><br>
 <b>Granska varje ändring färdigtypsatt</b><br>
-Varje redigering visas som före och efter direkt i PDF:en. Godkänn, avvisa eller kommentera den – ingenting hamnar i din artikel förrän du har godkänt det.
+Varje redigering visas som före och efter direkt i PDF:en. Godkänn, avvisa eller kommentera den, ingenting hamnar i din artikel förrän du har godkänt det.
 </td>
 </tr>
 <tr>
@@ -99,7 +99,7 @@ Varje uppgift körs i ett eget Git-arbetsträd, åtskilt från dina filer. Att c
 </p>
 
 <details>
-<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.png"><img src="../assets/readme-downloads/pm-bar.png" alt="Pakethanterare: Homebrew, Scoop, APT, AUR, Nix och npm — visa installationskommandon" width="96%" align="absmiddle"></picture></summary>
+<summary><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact-dark.png"><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-downloads/pm-bar-dark.png"><source media="(max-width: 600px)" srcset="../assets/readme-downloads/pm-bar-compact.png"><img src="../assets/readme-downloads/pm-bar.png" alt="Pakethanterare: Homebrew, Scoop, APT, AUR, Nix och npm, visa installationskommandon" width="96%" align="absmiddle"></picture></summary>
 
 <br>
 
@@ -111,7 +111,7 @@ brew trust PapilotAI/tap
 brew install --cask PapilotAI/tap/papilot
 ```
 
-<sub>Osignerad — tillåt i Integritet och säkerhet vid första start (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">detaljer</a>).</sub>
+<sub>Osignerad, tillåt i Integritet och säkerhet vid första start (<a href="https://github.com/PapilotAI/homebrew-tap#gatekeeper-note">detaljer</a>).</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/scoop-dark.svg"><img src="../assets/readme-icons/scoop.svg" width="16" height="16" align="absmiddle" alt=""></picture>&nbsp;**Windows · [Scoop](https://github.com/PapilotAI/scoop-bucket)**
 
@@ -131,7 +131,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/papilot.gpg] https://papilot.a
 sudo apt update && sudo apt install papilot
 ```
 
-<sub>Signerat arkiv — verifiera fingeravtryck i <a href="../apt.md">APT-guiden</a>.</sub>
+<sub>Signerat arkiv, verifiera fingeravtryck i <a href="../apt.md">APT-guiden</a>.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/archlinux-dark.svg"><img src="../assets/readme-icons/archlinux.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Arch Linux · [AUR](../aur.md)**
 
@@ -139,7 +139,7 @@ sudo apt update && sudo apt install papilot
 paru -S papilot-bin
 ```
 
-<sub>Eller bygg med <code>makepkg -si</code> — se <a href="../aur.md">Arch-guiden</a>.</sub>
+<sub>Eller bygg med <code>makepkg -si</code>, se <a href="../aur.md">Arch-guiden</a>.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../assets/readme-icons/nixos-dark.svg"><img src="../assets/readme-icons/nixos.svg" width="15" height="15" align="absmiddle" alt=""></picture>&nbsp;**Nix · [Flake](../nix.md)**
 
@@ -156,7 +156,7 @@ npm install -g papilot
 papilot demo
 ```
 
-<sub>Kräver Node.js 22.22+ — se <a href="../guide.md#install-and-run">installationsguiden</a>.</sub>
+<sub>Kräver Node.js 22.22+, se <a href="../guide.md#install-and-run">installationsguiden</a>.</sub>
 
 </details>
 
