@@ -738,6 +738,320 @@ function claimDrift(c: ForkCtx): void {
   }
 }
 
+/* Captions of all floats, shared by NR-25 and NR-27. */
+interface FloatView { caption?: string }
+
+function captionsOf(c: ForkCtx): string[] {
+  const out: string[] = [];
+  const fs = (c.doc as unknown as { floats?: unknown } | null)?.floats;
+  if (Array.isArray(fs)) {
+    for (const f of fs as (FloatView | null)[]) {
+      if (f && typeof f.caption === 'string' && f.caption.trim()) out.push(f.caption);
+    }
+  }
+  if (out.length > 0) return out;
+  for (const sec of sectionsOf(c)) {
+    const text = typeof sec.text === 'string' ? sec.text : '';
+    for (let k = text.indexOf('\\caption'); k >= 0; k = text.indexOf('\\caption', k + 1)) {
+      const cap = captionOf(text.slice(k));
+      if (cap) out.push(cap);
+    }
+  }
+  return out;
+}
+
+/* NR-25: parenthetical asides stacked in one sentence, one caption or one paragraph. */
+// Principle 5: two asides in one sentence or caption is a cluster; a single aside is human variation.
+const ASIDES_PER_UNIT = 2;
+// Principle 5: a paragraph where most of at least three sentences carry an aside is a habit.
+const ASIDE_PARA_MIN_SENTENCES = 3;
+const ASIDE_PARA_SHARE = 0.5;
+// Principle 5: an aside is a phrase or a clause, so it needs two real words; shorter groups are labels, symbols or abbreviations.
+const ASIDE_MIN_WORDS = 2;
+// Principle 5: a short group carrying a number is a unit, a count or a reference (5 ms, Table 2, n of 12).
+const ASIDE_SHORT_WORDS = 4;
+// Principle 5: a short group naming plot marks or panels is a figure legend, which works like a figure reference.
+const ASIDE_LEGEND_WORDS = 3;
+// Principle 5: a short group of capitalized names is a citation key or a named system, which never counts.
+const ASIDE_NAME_WORDS = 4;
+// Principle 5: a short noun phrase after a term ("the discount factor", "trees per hectare") glosses it, so it is a definition.
+const GLOSS_MAX_WORDS = 6;
+// Principle 5: after a symbol or variable even a longer noun phrase only says what the symbol is.
+const GLOSS_SYMBOL_MAX_WORDS = 12;
+// Principle 5: when half the tokens are single letters, Greek letters or subscripted names the group is math.
+const MATH_TOKEN_SHARE = 0.5;
+// Principle 5: members of a list are short phrases split by commas or conjunctions.
+const LIST_MEMBER_MAX_WORDS = 3;
+// Principles 3 and 5: a noun phrase this long with no gloss cue steps out of the sentence as a side fact.
+const NP_ASIDE_MIN_WORDS = 5;
+const ASIDE_NAME_GLUE = /^(?:and|of|the|for|de|van|von|der|et|al)$/;
+// Principle 5: citations (author-year, et al., bracketed numbers) never count.
+const ASIDE_CITE = /\bet al\b|\b(?:19|20)\d\d[a-z]?\b|^\[[^\]]*\]$/i;
+// Principle 5: pointers to figures, sections, other work or omitted material are references.
+const ASIDE_POINTER = /^(?:see|cf\b|compare|details in|as in|as shown in|as defined in)\b/i;
+const ASIDE_NOTE = /\b(?:not shown|omitted|in the appendix|supplementary)\b/i;
+// Principle 5: a group that names, abbreviates or denotes a term is a definition.
+const ASIDE_DEFINES = /\b(?:known as|called|denoted|denotes?|indexes|termed|short for|stands for|refers to|abbreviated|hereafter|henceforth)\b/i;
+// Principle 5: e.g./i.e. groups are definitions or example lists unless they carry a clause of their own.
+const ASIDE_EXAMPLE = /^(?:e\.\s?g\.|i\.\s?e\.|that is|for example|for instance|namely|respectively|resp\.)[,:]?\s*/i;
+// Principle 5: operators, relations and TeX leftovers mean math that survived into the plain text.
+const ASIDE_MATH = /[=<>^_\\{}|~\u00b1\u2264\u2265\u2248\u0370-\u03ff\u2200-\u22ff]|[+*/-]\s*\d/;
+const GREEK_NAME = /^(?:alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega)$/i;
+const ASIDE_LEGEND = /\b(?:red|blue|green|orange|purple|pink|brown|black|gr[ae]y|yellow|dashed|dotted|solid|shaded|lines?|curves?|bars?|markers?|dots?|panels?|rows?|columns?|top|bottom|left|right|middle|center|inset|higher|lower)\b/i;
+// Principle 5: "top row: ours" labels a panel of the figure, which is a legend.
+const ASIDE_PANEL = /^(?:(?:top|bottom|left|right|middle|center|upper|lower)\s+)?(?:panels?|rows?|columns?|top|bottom|left|right|middle|center|inset|[a-h])\s*:/i;
+const ACRONYM_WORD = /^[A-Za-z]*[A-Z][A-Za-z]*[A-Z][A-Za-z0-9-]*$/;
+// Principle 5: cues that a group gives a unit, an index or a measure of the term before it.
+const GLOSS_CUE = /\b(?:per|indexed by|in units of|measured in|expressed in|units? of|number of|fraction of|share of|proportion of)\b/i;
+const GLOSS_START = /^(?:the|a|an|one|each|our|its|their)\b/i;
+const PARTICIPLE_START = /^[a-z]+ed\b/i;
+// Principles 3 and 5: an aside steps out of the sentence with a remark, a hedge or a qualification.
+const HEDGE_RE = /\b(?:although|though|but|which|whose|whereas|while|unless|arguably|presumably|surprisingly|unsurprisingly|notably|admittedly|honestly|frankly|interestingly|ironically|curiously|oddly|predictably|unfortunately|fortunately|perhaps|possibly|probably|likely|roughly|mostly|largely|usually|often|typically|sometimes|rarely|hardly|somewhat|especially|particularly|mainly|partly|even|still|not|never|at least|in practice|in our experience|as expected|of course|by the way|caveat|crucially|importantly|obviously)\b/i;
+const ASIDE_LEAD = /^(?:and|or|but|plus|also|yet|so|if|when)\b/i;
+const LIST_SPLIT = /\s*(?:,|;|\/|\band\b|\bor\b)\s*/i;
+
+interface ParenGroup { inner: string; left: string }
+
+function closeParen(s: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+// Top-level parenthesized groups. A group glued to a word, f(x) or foo(bar), is math or code (principle 5).
+function parenGroups(s: string): ParenGroup[] {
+  const out: ParenGroup[] = [];
+  for (let i = s.indexOf('('); i >= 0; i = s.indexOf('(', i + 1)) {
+    const end = closeParen(s, i);
+    if (end < 0) break;
+    const prev = i > 0 ? s.charAt(i - 1) : ' ';
+    if (!/[A-Za-z0-9_\]]/.test(prev)) out.push({ inner: s.slice(i + 1, end), left: s.slice(Math.max(0, i - 40), i) });
+    i = end;
+  }
+  return out;
+}
+// A finite clause; a participle that opens the group ("indexed by k") is a gloss, not a clause.
+function finiteClause(t: string): boolean {
+  if (AUX_RE.test(t) || NEG_AUX_RE.test(t) || PRONOUN_VERB_RE.test(t) || COMMON_VERB_RE.test(t)) return true;
+  return ED_RE.test(t.replace(PARTICIPLE_START, ''));
+}
+// Principle 5: math that survived into the plain text (variables, Greek letters, subscripted names) never counts.
+function isMathRun(t: string): boolean {
+  if (ASIDE_MATH.test(t)) return true;
+  const toks = t
+    .split(/[\s,;]+/)
+    .map((w) => w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''))
+    .filter((w) => w !== '');
+  if (toks.length === 0) return false;
+  const mathy = toks.filter(
+    (w) => (/^[A-Za-z]$/.test(w) && !/^[aAI]$/.test(w)) || GREEK_NAME.test(w) || /^[A-Za-z]+\d+$|^\d+[A-Za-z]$/.test(w),
+  ).length;
+  return mathy / toks.length >= MATH_TOKEN_SHARE;
+}
+// Principle 5: a run of short members split by commas or conjunctions is a list or an enumeration of a group.
+function isMemberList(t: string): boolean {
+  if (!/,|;|\/|\band\b|\bor\b/i.test(t)) return false;
+  const parts = t.split(LIST_SPLIT).map((x) => x.trim()).filter((x) => x !== '');
+  if (parts.length < 2) return false;
+  return parts.every((x) => wordCount(x) <= LIST_MEMBER_MAX_WORDS && !finiteClause(x) && !HEDGE_RE.test(x));
+}
+// Principle 5: the word before the group is a symbol, a variable or an abbreviation the group explains.
+function symbolAnchor(left: string): boolean {
+  const m = /(\S+)\s*$/.exec(left);
+  const w = (m?.[1] ?? '').replace(/[.,;:]+$/, '');
+  if (!w) return false;
+  return (
+    (/^[A-Za-z]$/.test(w) && !/^[aAI]$/.test(w)) ||
+    /[\u0370-\u03ff]/.test(w) ||
+    GREEK_NAME.test(w) ||
+    /^[A-Za-z]+[_\d][A-Za-z0-9_]*$/.test(w) ||
+    ACRONYM_WORD.test(w)
+  );
+}
+// Principle 5: a gloss says what a symbol or term is, what it is indexed by or what unit it carries.
+function isGloss(t: string, left: string, n: number): boolean {
+  if (finiteClause(t) || HEDGE_RE.test(t) || ASIDE_LEAD.test(t)) return false;
+  if (symbolAnchor(left) && n <= GLOSS_SYMBOL_MAX_WORDS) return true;
+  if (n <= GLOSS_SYMBOL_MAX_WORDS && GLOSS_CUE.test(t)) return true;
+  return n <= GLOSS_MAX_WORDS && (GLOSS_START.test(t) || PARTICIPLE_START.test(t));
+}
+function isAside(inner: string, left: string): boolean {
+  const t = inner.replace(/\s+/g, ' ').trim();
+  // Principle 5: numbers, units, symbols and quotations open with something other than a letter.
+  if (!/^[A-Za-z]/.test(t)) return false;
+  if (isMathRun(t)) return false;
+  const words = t
+    .split(' ')
+    .map((w) => w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ''))
+    .filter((w) => /[A-Za-z]{2,}/.test(w));
+  if (words.length < ASIDE_MIN_WORDS) return false;
+  // Principle 5: a group made only of abbreviations defines them at first use.
+  if (words.every((w) => ACRONYM_WORD.test(w))) return false;
+  if (
+    words.length <= ASIDE_NAME_WORDS &&
+    words.some((w) => /^[A-Z]/.test(w)) &&
+    words.every((w) => /^[A-Z]/.test(w) || ASIDE_NAME_GLUE.test(w))
+  ) return false;
+  if (ASIDE_CITE.test(t) || ASIDE_POINTER.test(t) || ASIDE_NOTE.test(t) || ASIDE_DEFINES.test(t)) return false;
+  if (/\d/.test(t) && words.length <= ASIDE_SHORT_WORDS) return false;
+  if ((words.length <= ASIDE_LEGEND_WORDS && ASIDE_LEGEND.test(t)) || ASIDE_PANEL.test(t)) return false;
+  const ex = ASIDE_EXAMPLE.exec(t);
+  if (ex && !hasVerb(t.slice(ex[0].length))) return false;
+  if (isMemberList(t) || isGloss(t, left, words.length)) return false;
+  // Principles 3 and 5: judge the role; a clause, a hedge or a long side phrase steps out of the sentence.
+  return finiteClause(t) || HEDGE_RE.test(t) || ASIDE_LEAD.test(t) || words.length >= NP_ASIDE_MIN_WORDS;
+}
+function asideCount(c: ForkCtx, latex: string): number {
+  return parenGroups(cleanText(c, latex)).filter((g) => isAside(g.inner, g.left)).length;
+}
+function parentheticalAsides(c: ForkCtx): void {
+  const done = new Set<string>();
+  for (const p of parasOf(c)) {
+    // Principle 5: lists never count.
+    if (pv(p).list) continue;
+    const ss = sentsOf(c, p);
+    let carrying = 0;
+    let first: Sent | undefined;
+    let flagged = false;
+    for (const s of ss) {
+      const n = asideCount(c, s.latex || s.plain);
+      if (n === 0) continue;
+      carrying++;
+      if (!first) first = s;
+      if (n >= ASIDES_PER_UNIT && !done.has(s.plain)) {
+        done.add(s.plain);
+        c.emit(p, s.plain, `${n} parenthetical asides in one sentence`);
+        flagged = true;
+      }
+    }
+    // Principle 5: a sentence finding already covers its paragraph; setup paragraphs list settings in parentheses.
+    if (flagged || !first || isSetup(c, p) || ss.length < ASIDE_PARA_MIN_SENTENCES) continue;
+    if (carrying / ss.length > ASIDE_PARA_SHARE && !done.has(first.plain)) {
+      done.add(first.plain);
+      c.emit(p, first.plain, `${carrying} of ${ss.length} sentences carry a parenthetical aside`);
+    }
+  }
+  if (dv(c).passage === true) return;
+  for (const cap of captionsOf(c)) {
+    const n = asideCount(c, cap);
+    if (n < ASIDES_PER_UNIT) continue;
+    const quote = plainOf(c, cap).replace(/\s+/g, ' ').trim();
+    if (!quote || done.has(quote)) continue;
+    done.add(quote);
+    c.emit(null, quote, `${n} parenthetical asides in one caption`, { match: quote });
+  }
+}
+
+/* NR-27: the same statistics phrase repeated across captions and result sentences. */
+// Principle 5: one statement of a statistics convention is human variation; three captions repeating it is a habit.
+const STAT_MIN_CAPTIONS = 3;
+// Principle 5: "most result sentences" needs at least this many repeats before it can be a habit.
+const STAT_MIN_RESULT_SENTENCES = 3;
+// Principle 5: "most" is a share of result sentences only, so a long paper does not dilute the habit.
+const STAT_RESULT_SHARE = 0.5;
+// Principle 5: the same phrase in two or more captions and again in result prose recurs just as much.
+const STAT_MIN_COMBINED = 4;
+const STAT_COMBINED_MIN_CAPTIONS = 2;
+// Principle 5: a fragment too short to be a sentence does not count toward the share of result sentences.
+const STAT_MIN_SENTENCE_WORDS = 4;
+// Principle 3: the habit lives in the shape of the phrase, so each kind is matched structurally and any
+// confidence level, dispersion name, seed count or p threshold falls into the same kind:
+// confidence intervals, mean plus or minus a dispersion, averaged over runs, significance, error-bar notes.
+const STAT_KINDS: RegExp[] = [
+  /\b\d{2}(?:\.\d+)?\s*(?:%|percent)\s+(?:[a-z-]+\s+)?(?:ci|cis|confidence intervals?|confidence bands?|credible intervals?)(?![a-z])|\bconfidence intervals?(?![a-z])/i,
+  /\bmean\s*(?:\u00b1|and|with)\s*(?:the\s+|one\s+|1\s+)?(?:std|stdev|standard deviations?|s\.\s?d\.?|sd|standard errors?|s\.\s?e\.?(?:m\.?)?|sem|se)(?![a-z])|\u00b1\s*(?:one\s+|1\s+)?(?:std|stdev|standard deviations?|s\.\s?d\.?|sd|standard errors?|s\.\s?e\.?(?:m\.?)?|sem)(?![a-z])/i,
+  /\b(?:averaged|average|mean|median|aggregated)\s+(?:over|across|of)\s+(?:\d+|two|three|four|five|six|seven|eight|nine|ten|twenty)\s+(?:independent\s+|random\s+|different\s+)?(?:seeds|runs|trials|repetitions|repeats)(?![a-z])/i,
+  /\bstatistically significant(?:ly)?(?![a-z])|\bsignificant at the \d+(?:\.\d+)?\s*%\s+level\b|\bp(?:-values?)?\s*(?:<|<=|\u2264)\s*0?\.(?:0\d*|1)(?!\d)/i,
+  /\b(?:error bars?|shaded (?:regions?|areas?|bands?)|whiskers)\s+(?:[a-z]+\s+){0,2}?(?:show|shows|denote|denotes|indicate|indicates|represent|represents|correspond to|corresponds to|mark|marks|depict|depicts|give|gives|are|is)(?![a-z])/i,
+];
+// Principle 5: share is judged over result prose; the abstract, introduction, setup and conclusion state a
+// convention or a claim, not a run of results.
+const STAT_RESULT_TITLE = /\b(?:results?|experiments?|evaluations?|ablations?|analys[ie]s|findings|comparisons?)\b/i;
+const STAT_RESULT_ROLES = ['results', 'discussion'];
+const STAT_NON_RESULT_ROLES = ['abstract', 'summary', 'intro', 'related', 'method', 'setup', 'limitations', 'conclusion'];
+interface StatHit { p: Para | null; quote: string; phrase: string }
+
+// Principle 5: display math, citations and code never count; inline \pm, \% and \leq are kept as symbols so a
+// statistics phrase reads the same whether it is typed in LaTeX or in plain text.
+function statText(latex: string): string {
+  return latex
+    .replace(/(^|[^\\])%[^\n]*/g, '$1')
+    .replace(MATH_ENV, ' ')
+    .replace(CITE_CMD, ' ')
+    .replace(/\\texttt\{[^}]*\}/g, ' ')
+    .replace(/\\(?:pm|mp)(?![A-Za-z])/g, ' \u00b1 ')
+    .replace(/\+\/-/g, ' \u00b1 ')
+    .replace(/\\%/g, '%')
+    .replace(/\\(?:leq|le|leqslant)(?![A-Za-z])/g, ' <= ')
+    .replace(/\\(?:textless|lt)(?![A-Za-z])/g, ' < ')
+    .replace(/\\[A-Za-z]+\*?/g, ' ')
+    .replace(/[{}$~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function statPhrases(text: string): (string | null)[] {
+  return STAT_KINDS.map((re) => {
+    const m = re.exec(text);
+    return m ? m[0] : null;
+  });
+}
+function statQuote(plain: string, text: string, phrase: string): string {
+  return plain.toLowerCase().indexOf(phrase.toLowerCase()) >= 0 ? plain : text;
+}
+function isResultPara(c: ForkCtx, p: Para): boolean {
+  if (pv(p).list || isSetup(c, p) || isBackMatter(c, p)) return false;
+  const role = roleOf(c, p);
+  if (STAT_NON_RESULT_ROLES.indexOf(role) >= 0) return false;
+  return STAT_RESULT_ROLES.indexOf(role) >= 0 || STAT_RESULT_TITLE.test(sectionOf(c, p).title ?? '');
+}
+function statBoilerplate(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const capHits: StatHit[][] = STAT_KINDS.map(() => []);
+  const sentHits: StatHit[][] = STAT_KINDS.map(() => []);
+  for (const cap of captionsOf(c)) {
+    const text = statText(cap);
+    const plain = plainOf(c, cap).replace(/\s+/g, ' ').trim();
+    statPhrases(text).forEach((ph, k) => {
+      if (ph) capHits[k]?.push({ p: null, quote: statQuote(plain, text, ph), phrase: ph });
+    });
+  }
+  let resultSents = 0;
+  for (const p of parasOf(c)) {
+    if (!isResultPara(c, p)) continue;
+    for (const s of sentsOf(c, p)) {
+      if (wordCount(s.plain) < STAT_MIN_SENTENCE_WORDS) continue;
+      resultSents++;
+      const text = statText(s.latex || s.plain);
+      statPhrases(text).forEach((ph, k) => {
+        if (ph) sentHits[k]?.push({ p, quote: statQuote(s.plain, text, ph), phrase: ph });
+      });
+    }
+  }
+  const done = new Set<string>();
+  for (let k = 0; k < STAT_KINDS.length; k++) {
+    const caps = capHits[k] ?? [];
+    const sents = sentHits[k] ?? [];
+    const share = resultSents > 0 ? sents.length / resultSents : 0;
+    let why = '';
+    if (caps.length >= STAT_MIN_CAPTIONS) why = `${caps.length} captions`;
+    else if (sents.length >= STAT_MIN_RESULT_SENTENCES && share > STAT_RESULT_SHARE) why = `${sents.length} of ${resultSents} result sentences`;
+    else if (caps.length >= STAT_COMBINED_MIN_CAPTIONS && caps.length + sents.length >= STAT_MIN_COMBINED) {
+      why = `${caps.length} captions and ${sents.length} result sentences`;
+    }
+    const first = caps[0] ?? sents[0];
+    // Principle 6: one finding per repeated unit, so a caption carrying two statistics phrases is reported once.
+    if (!why || !first || done.has(first.quote)) continue;
+    done.add(first.quote);
+    c.emit(first.p, first.quote, `the same statistics phrase repeats in ${why}`, { match: first.phrase });
+  }
+}
+
 /* Every impl runs behind a guard so unusual input can never break a level run. */
 function safe(f: ForkImpl): ForkImpl {
   return (c: ForkCtx): void => {
@@ -772,10 +1086,10 @@ export const FORK_IMPLS: Record<string, ForkImpl> = {
   summaryJargon: safe(summaryJargon),
   // ST-13: the central claim worded differently in the abstract, the end of the introduction and the conclusion.
   claimDrift: safe(claimDrift),
-  // NR-25: sentences and captions stacked with parenthetical asides. Not implemented yet.
-  parentheticalAsides() {},
+  // NR-25: sentences and captions stacked with parenthetical asides (glosses, lists, math and citations exempt).
+  parentheticalAsides: safe(parentheticalAsides),
   // NR-26: a sentence that opens in formal register and slides into casual speech. Not implemented yet.
   registerDrift() {},
-  // NR-27: the same statistics phrase ("95% CI") repeated in every caption. Not implemented yet.
-  statBoilerplate() {},
+  // NR-27: the same statistics phrase ("95% CI") repeated across captions or most result sentences.
+  statBoilerplate: safe(statBoilerplate),
 };

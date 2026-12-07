@@ -108,9 +108,9 @@ Thirteen rules of this fork catch habits of generated prose that word lists miss
 | NR-24 | narration | `numbersWithoutClaim` | Sentences or paragraphs that list many numbers with no sentence saying what they show; a conclusion paragraph with four or more numbers. Setup sections are exempt. |
 | ST-12 | story | `summaryJargon` | A term or symbol the body defines (`we define`, `we call`, `\emph{}` with a definition cue, `we denote by $x$`) that the abstract or TL;DR uses without explaining it. |
 | ST-13 | story | `claimDrift` | The central claim stated with different numbers, a different subject or a different strength in the abstract, the end of the introduction and the conclusion. |
-| NR-25 | narration | `parentheticalAsides` | Sentences and captions with two or more parenthetical asides, or paragraphs where most sentences carry one. Citations, references, units, math and abbreviation definitions are ignored. Not implemented yet. |
+| NR-25 | narration | `parentheticalAsides` | Sentences and captions with two or more parenthetical asides, or paragraphs where most sentences carry one. Citations, references, units, math, member lists, abbreviation definitions and glosses that say what a symbol or term is (its meaning, index or unit) are ignored; an aside counts when it steps out of the sentence with a clause, a hedge or a long side phrase. |
 | NR-26 | narration | `registerDrift` | Two or more sentences in a paragraph or section that open in formal register and slide into casual speech. Not implemented yet. |
-| NR-27 | narration | `statBoilerplate` | The same statistics phrase ("95% CI") repeated in three or more captions or most result sentences beyond one statement of the convention. Not implemented yet. |
+| NR-27 | narration | `statBoilerplate` | The same statistics phrase ("95% CI") repeated in three or more captions or most result sentences beyond one statement of the convention. Each phrase kind (confidence intervals, mean plus or minus a dispersion, averages over seeds or runs, significance thresholds, error-bar notes) is matched by its shape, so the level, the dispersion name and the seed count may vary. |
 
 Every passage rewrite and diagnosis prompt lists these rules with the others of their level, so the model checks them as well.
 
