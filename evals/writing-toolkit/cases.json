@@ -614,10 +614,12 @@
   {
    "id": "vis_semicolon_p3",
    "class": "semicolon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Solvent Effects on the Hydrolysis of Activated Esters}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Overview}\nWe measured hydrolysis rates of four activated esters in six solvent mixtures at 25\\,$^\\circ$C. Reactions were followed by UV absorbance at 400 nm, and every run was repeated three times.\n\n\\section{Rate Trends}\nRates rose steadily as the water fraction increased; the nitrophenyl ester responded most strongly. The rate constants for the two fluorinated esters were nearly identical in pure acetonitrile, which indicates that polarity has little influence on the uncatalyzed pathway.\n\n\\section{Mechanistic Discussion}\nThe pattern fits a stepwise mechanism with a tetrahedral intermediate. Added buffer accelerated the reaction in the water-rich mixtures; the same buffer had no visible effect below 40\\% water. This points to general base catalysis that only becomes available when enough water is present to organize the transition state.\n\nEyring plots gave activation enthalpies between 52 and 61 kJ/mol for all four esters. The entropy terms were negative in every case; the magnitude grew with water content, as expected for a more ordered transition state. We did not attempt to separate solvent reorganization from specific hydrogen bonding.\n\n\\end{document}\n",
-   "marker": null
+   "marker": null,
+   "note": "one semicolon per paragraph and two per section: below the habit threshold of the class definition, so a control",
+   "max_fp": 4
   },
   {
    "id": "vis_colon_p1",
