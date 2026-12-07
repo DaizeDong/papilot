@@ -4,6 +4,8 @@
 \usepackage{hyperref}
 \definecolor{errc}{HTML}{D62728}
 \newcommand{\method}{\textsc{AcmeRoute}\xspace}
+\newcommand{\errword}[1]{\textcolor{errc}{#1}}
+\newcommand{\legendentry}[2]{\textcolor{#1}{\rule{1ex}{1ex}}~#2}
 
 \begin{document}
 
@@ -41,5 +43,21 @@ The error bars show the 95\% CI. Every run reports a 95\% CI. The 95\% CI again 
 
 \subsection{ablations}
 Fig.~\ref{fig:latency} showed that latency falls ... as $T_{opt}$ grows, where $argmax$ picks the expert.
+
+% Each case below is a place where an earlier version corrupted the text: citation keys, labels and URLs must survive
+% the glossary, "analyses" is a plural noun, the first sentence of the next paragraph is two clauses, colored words
+% and color arguments must not be wrapped again, and an abbreviation definition is not an aside.
+\subsection{analyses of the cache}
+\label{sec:deepseek-v3}
+Prior analyses~\cite{deepseek-v3,acmeroute} modeled the cache as a queue, see \href{https://example.com/kv-cache}{the project page}.
+Colors mark labs, a dashed or dotted line marks the baseline, and Figure~\ref{fig:cache} shows the accuracy, latency, and memory.
+Failures are shown in \errword{red} and the oracle in \textcolor{errc}{red}, with \legendentry{black}{baseline} as the key.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{cache.pdf}
+  \caption{\textbf{Cache Hit Rate.} Hit rate of each Mixture-of-Experts (MoE) router for Qwen3 (8B) and DeepSeek-V3 (base).}
+  \label{fig:cache}
+\end{figure}
 
 \end{document}

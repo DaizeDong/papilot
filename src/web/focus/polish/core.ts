@@ -3,9 +3,12 @@
  * A source file (LaTeX, Markdown or HTML) is read into a Doc: the raw text,
  * a same-length "prose mask" in which everything that is not running text
  * (comments, math, code, command names, reference keys, URLs, braces) is
- * blanked to spaces, and the structural pieces the checks need (paragraphs,
- * headings, captions, floats, tables, lists, references). Every position is
- * an offset into the raw text, so a fix is a plain text edit. */
+ * blanked to spaces, the protected spans (citations, refs, labels, URLs,
+ * code, math, macro arguments, table syntax, already-styled runs) that no
+ * prose check may report on or edit, and the structural pieces the checks
+ * need (paragraphs, headings, captions, floats, tables, lists, references).
+ * Every position is an offset into the raw text, so a fix is a plain text
+ * edit. */
 
 export type Format = 'latex' | 'markdown' | 'html';
 export type Level = 'auto-fix' | 'auto-check' | 'checklist';
@@ -17,6 +20,10 @@ export interface Finding {
   id: string; line: number; col: number; pos: number; message: string; excerpt: string;
   /** Edits that fix the finding; applied together or not at all. */
   fix?: Edit[]; fixed?: boolean;
+  /** false when the edit could change meaning: it is shown, never applied. */
+  safe?: boolean;
+  /** Set by polish(): whether --fix applies this finding's edits. */
+  apply?: boolean;
 }
 export interface Cell extends Span { text: string }
 export interface Row extends Span { cells: Cell[]; header: boolean; ruleBefore: boolean }
@@ -34,11 +41,16 @@ export interface Heading extends Span { level: number; text: string; runIn: bool
 export interface ListBlock extends Span { items: Span[]; kind: string }
 export interface RefUse extends Span { key: string }
 export interface Styled extends Span { kind: 'bold' | 'italic' | 'underline' | 'color' | 'sc' | 'code' }
+/** Text no prose check may report on or edit. 'content' spans (citation
+ *  keys, refs, labels, URLs, code, math, macro arguments, styled runs) hide
+ *  findings and edits; 'syntax' spans (command names, table pipes, the
+ *  preamble) only block edits. */
+export interface Protected extends Span { kind: 'content' | 'syntax' }
 
 export interface Doc {
   format: Format; src: string; mask: string; body: Span; preamble: string;
   paragraphs: Span[]; headings: Heading[]; captions: Caption[]; floats: Float[]; tables: Table[];
-  lists: ListBlock[]; refs: RefUse[]; math: Span[]; styled: Styled[];
+  lists: ListBlock[]; refs: RefUse[]; math: Span[]; styled: Styled[]; protected: Protected[];
   /** LaTeX only: every command with its argument spans. */
   cmds: Cmd[]; appendixAt?: number; labels: Map<string, number>;
   macros: Map<string, string>; colorDefs: Map<string, string>;
@@ -111,6 +123,21 @@ export function lineCol(starts: number[], pos: number) {
   return { line: lo + 1, col: pos - starts[lo] + 1 };
 }
 
+/** Per-run edits that turn `orig` (at `start`) into `fixed` of the same
+ *  length, so an edit touches only the characters that change. */
+export function diffEdits(start: number, orig: string, fixed: string): Edit[] {
+  if (orig.length !== fixed.length) return [{ start, end: start + orig.length, text: fixed }];
+  const out: Edit[] = [];
+  for (let i = 0; i < orig.length; i++) {
+    if (orig[i] === fixed[i]) continue;
+    let j = i;
+    while (j < orig.length && orig[j] !== fixed[j]) j++;
+    out.push({ start: start + i, end: start + j, text: fixed.slice(i, j) });
+    i = j;
+  }
+  return out;
+}
+
 export const within = (spans: Span[], pos: number) => spans.some(s => pos >= s.start && pos < s.end);
 export const spanOf = (spans: Span[], pos: number) => spans.find(s => pos >= s.start && pos < s.end);
 
@@ -151,7 +178,10 @@ function cap(w: string) { return w.replace(/^([^A-Za-z]*)([a-z])/, (_, p, c) => 
 export function titleCase(text: string, keep: Set<string> = new Set()): string {
   const tokens = text.split(/(\s+)/);
   const words = tokens.map((t, i) => ({ t, i })).filter(x => x.t && !/^\s+$/.test(x.t));
-  const firstI = words[0]?.i, lastI = words[words.length - 1]?.i;
+  // A leading section number ("1.", "3.2", "A.1", "IV.") is not the first word.
+  let lead = 0;
+  while (lead < words.length - 1 && SECTION_NO.test(words[lead].t)) lead++;
+  const firstI = words[lead]?.i, lastI = words[words.length - 1]?.i;
   let afterColon = false;
   for (const { t, i } of words) {
     const bare = t.replace(/^[("'“‘[]+|[)"'”’\].,;:!?]+$/g, '');
@@ -172,9 +202,13 @@ export function titleCase(text: string, keep: Set<string> = new Set()): string {
   }
   return tokens.join('');
 }
+const SECTION_NO = /^(?:\d+(?:\.\d+)*[.):]?|[A-Z](?:\.\d+)+[.):]?|[A-Z][.):]|[IVXLC]+[.):]|§\d[\d.]*)$/;
 /** 'title', 'sentence' or 'mixed' for a short label; 'either' if it cannot tell. */
 export function caseOf(text: string, keep: Set<string> = new Set()): 'title' | 'sentence' | 'mixed' | 'either' {
-  const words = text.split(/\s+/).map(w => w.replace(/^[("'“‘[]+|[)"'”’\].,;:!?]+$/g, '')).filter(Boolean);
+  const raw = text.split(/\s+/).filter(Boolean);
+  let lead = 0;
+  while (lead < raw.length - 1 && SECTION_NO.test(raw[lead])) lead++;
+  const words = raw.slice(lead).map(w => w.replace(/^[("'“‘[]+|[)"'”’\].,;:!?]+$/g, '')).filter(Boolean);
   let up = 0, low = 0;
   words.forEach((w, i) => {
     if (i === 0 || frozen(w, keep) || SMALL.has(w.toLowerCase()) || !/^[A-Za-z]/.test(w)) return;
@@ -222,8 +256,10 @@ export const VARIETY: [string, string][] = [
   ['parameterise', 'parameterize'], ['parameterised', 'parameterized'], ['parametrisation', 'parametrization'], ['tokenise', 'tokenize'],
   ['tokeniser', 'tokenizer'], ['tokenisation', 'tokenization'], ['tokenised', 'tokenized'], ['quantisation', 'quantization'],
   ['quantised', 'quantized'], ['minimise', 'minimize'], ['minimises', 'minimizes'], ['maximise', 'maximize'], ['maximises', 'maximizes'],
+  // No pair whose British form is also a valid American word: "analyses" is
+  // the plural of "analysis" in both varieties, so it is never rewritten.
   ['utilise', 'utilize'], ['utilises', 'utilizes'], ['utilisation', 'utilization'], ['analyse', 'analyze'], ['analysed', 'analyzed'],
-  ['analyses', 'analyzes'], ['behaviour', 'behavior'], ['behaviours', 'behaviors'], ['colour', 'color'], ['colours', 'colors'],
+  ['behaviour', 'behavior'], ['behaviours', 'behaviors'], ['colour', 'color'], ['colours', 'colors'],
   ['favour', 'favor'], ['neighbour', 'neighbor'], ['neighbours', 'neighbors'], ['neighbourhood', 'neighborhood'], ['centre', 'center'],
   ['recognise', 'recognize'], ['summarise', 'summarize'], ['summarised', 'summarized'], ['characterise', 'characterize'],
   ['visualise', 'visualize'], ['visualisation', 'visualization'], ['initialise', 'initialize'], ['initialised', 'initialized'],

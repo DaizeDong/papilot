@@ -1,16 +1,20 @@
 /* Detail polish: reads a Markdown or HTML source into a Doc (see core.ts).
- * Code, math, tags, URLs and emphasis markers are blanked from the prose
- * mask; figures and tables are found from their "Figure N" / "Table N"
- * captions, pipe tables and <table> elements. */
-import { blank, trimSpan, type Caption, type Cell, type Doc, type Float, type Format, type Heading, type ListBlock, type Row,
-  type Span, type Styled, type Table } from './core.ts';
+ * Code, math, tags, URLs, citations ([@key], \cite{key}), labels and refs,
+ * raw LaTeX command arguments and emphasis markers are blanked from the
+ * prose mask and recorded as protected spans; figures and tables are found
+ * from their "Figure N" / "Table N" captions, pipe tables and <table>
+ * elements. */
+import { blank, trimSpan, type Caption, type Cell, type Doc, type Float, type Format, type Heading, type ListBlock, type Protected,
+  type Row, type Span, type Styled, type Table } from './core.ts';
+import { HIDE_ALL, HIDE_FIRST, STYLE_KIND, colorMacros, scanCommands } from './latex.ts';
 
 const CAPTION_LINE = /^[ \t]*(?:\*\*|\*|__|_)?(Figure|Fig\.|Table|Tab\.)\s+(\d+)\s*[.:|]/i;
 
 export function parseMarkup(src: string, format: Format): Doc {
   const mask = src.split('');
-  const code: Span[] = [], math: Span[] = [], styled: Styled[] = [];
-  const hide = (s: number, e: number, into?: Span[]) => { blank(mask, s, e); into?.push({ start: s, end: e }); };
+  const code: Span[] = [], math: Span[] = [], styled: Styled[] = [], prot: Protected[] = [];
+  const hide = (s: number, e: number, into?: Span[]) => { blank(mask, s, e); into?.push({ start: s, end: e }); prot.push({ start: s, end: e, kind: 'content' }); };
+  const syntax = (s: number, e: number) => { blank(mask, s, e); prot.push({ start: s, end: e, kind: 'syntax' }); };
 
   const fm = /^---\n[\s\S]*?\n---\n/.exec(src);
   if (fm) hide(0, fm[0].length);
@@ -24,36 +28,65 @@ export function parseMarkup(src: string, format: Format): Doc {
   for (const m of src.matchAll(/!\[[^\]]*\]\([^)]*\)/g)) if (!inCode(m.index!)) hide(m.index!, m.index! + m[0].length);
   for (const m of src.matchAll(/\]\(([^)]*)\)/g)) if (!inCode(m.index!)) hide(m.index!, m.index! + m[0].length);
   for (const m of src.matchAll(/^\s*\[[^\]]+\]:\s+\S.*$/gm)) hide(m.index!, m.index! + m[0].length);
-  for (const m of src.matchAll(/<https?:[^>]+>|https?:\/\/[^\s)<>"']+/g)) if (!inCode(m.index!)) hide(m.index!, m.index! + m[0].length);
+  for (const m of src.matchAll(/<https?:[^>]+>|https?:\/\/[^\s)<>"']+|\bwww\.[A-Za-z0-9-]+\.[^\s)<>"']+/g)) if (!inCode(m.index!)) hide(m.index!, m.index! + m[0].length);
+  // Citations, footnote marks, reference-style link labels and attribute
+  // blocks: [@key; @other, p. 3], @key, [^1], [text][label], {#sec:x}.
+  for (const m of src.matchAll(/\[[^\]\[\n]*(?<![\w.])-?@[A-Za-z0-9_][^\]\[\n]*\]|(?<![\w.@\\])-?@[A-Za-z0-9_](?:[\w:#$%&+?<>~\/-]|\.(?=\w))*|\[\^[^\]\s]+\]|\]\[[^\]\n]*\]|\{[#.@][^}\n]*\}/g))
+    if (!inCode(m.index!)) hide(m.index!, m.index! + m[0].length);
+  // Raw LaTeX in the post (MathJax or pandoc sources): command names are
+  // syntax; reference keys, labels, URLs, colors and options are protected;
+  // text arguments stay prose. Commands inside math are already hidden.
+  const plain = mask.join('');
+  const coloring = colorMacros(plain);
+  for (const c of scanCommands(plain)) {
+    if (math.some(s => c.start >= s.start && c.start < s.end)) continue;
+    syntax(c.start, c.start + 1 + c.name.length);
+    const hideN = HIDE_ALL.has(c.name) ? Infinity : HIDE_FIRST[c.name] ?? 0;
+    let n = 0;
+    for (const a of c.args) {
+      if (a.opt || n++ < hideN) hide(a.start - 1, a.end + 1);
+      else { syntax(a.start - 1, a.start); syntax(a.end, a.end + 1); }
+    }
+    const brace = c.args.filter(a => !a.opt);
+    if ((STYLE_KIND[c.name] === 'color' || coloring.has(c.name)) && brace.length) {
+      const a = brace[brace.length - 1];
+      styled.push({ start: a.start, end: a.end, kind: 'color' });
+      prot.push({ start: a.start, end: a.end, kind: 'content' });
+    }
+  }
   // Styled runs.
   const runs: [RegExp, Styled['kind']][] = [
     [/\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*|__(?=\S)([\s\S]+?)(?<=\S)__/g, 'bold'],
     [/(?<![*\w])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![*\w])|(?<![_\w])_(?=\S)([^_\n]+?)(?<=\S)_(?![_\w])/g, 'italic'],
     [/<(b|strong)\b[^>]*>([\s\S]*?)<\/\1>/gi, 'bold'], [/<(i|em)\b[^>]*>([\s\S]*?)<\/\1>/gi, 'italic'],
     [/<(u|ins)\b[^>]*>([\s\S]*?)<\/\1>/gi, 'underline'],
-    [/<(span|font|mark)\b[^>]*(?:color|class=["'][^"']*(?:hl|color))[^>]*>([\s\S]*?)<\/\1>/gi, 'color'],
+    // Any span, font or mark carrying a style, class or color attribute is
+    // already styled; its text is never wrapped again.
+    [/<(span|font|mark)\b[^>]*\b(?:style|class|color)\s*=[^>]*>([\s\S]*?)<\/\1>/gi, 'color'],
+    [/<mark\b[^>]*>([\s\S]*?)<\/mark>/gi, 'color'],
   ];
   for (const [re, kind] of runs) for (const m of src.matchAll(re)) {
     if (inCode(m.index!)) continue;
     styled.push({ start: m.index!, end: m.index! + m[0].length, kind });
+    if (kind === 'color') prot.push({ start: m.index!, end: m.index! + m[0].length, kind: 'content' });
     if (!m[0].startsWith('<')) {
       const d = m[0].startsWith('**') || m[0].startsWith('__') ? 2 : 1;
       blank(mask, m.index!, m.index! + d); blank(mask, m.index! + m[0].length - d, m.index! + m[0].length);
     }
   }
-  for (const m of src.matchAll(/<\/?[A-Za-z][^>]*>/g)) if (!inCode(m.index!)) blank(mask, m.index!, m.index! + m[0].length);
+  for (const m of src.matchAll(/<\/?[A-Za-z][^>]*>/g)) if (!inCode(m.index!)) syntax(m.index!, m.index! + m[0].length);
   for (const m of src.matchAll(/&[a-z]+;|&#\d+;/g)) blank(mask, m.index!, m.index! + m[0].length);
   // Markdown structure characters at line starts.
   for (const m of src.matchAll(/^[ \t]*(#{1,6}[ \t]|>[ \t]?|[-*+][ \t]|\d+[.)][ \t])/gm)) if (!inCode(m.index!)) blank(mask, m.index!, m.index! + m[0].length);
 
   const doc: Doc = {
     format, src, mask: mask.join(''), body: { start: 0, end: src.length }, preamble: '', paragraphs: [], headings: [], captions: [],
-    floats: [], tables: [], lists: [], refs: [], math, styled, cmds: [], labels: new Map(), macros: new Map(), colorDefs: new Map(),
+    floats: [], tables: [], lists: [], refs: [], math, styled, protected: prot, cmds: [], labels: new Map(), macros: new Map(), colorDefs: new Map(),
   };
 
   // Paragraphs (blank-line blocks, or HTML block elements).
   let p = 0;
-  const splitter = format === 'html' ? /\n[ \t]*\n\s*|<\/?(?:p|div|section|h[1-6]|li|ul|ol|table|tr|figure|figcaption|blockquote)\b[^>]*>/gi : /\n[ \t]*\n\s*/g;
+  const splitter = format === 'html' ? /\n[ \t\r]*\n\s*|<\/?(?:p|div|section|h[1-6]|li|ul|ol|table|tr|figure|figcaption|blockquote)\b[^>]*>/gi : /\n[ \t\r]*\n\s*/g;
   for (const m of src.matchAll(splitter)) {
     const end = m.index!;
     if (doc.mask.slice(p, end).trim()) doc.paragraphs.push(trimSpan(src, p, end));
@@ -63,7 +96,7 @@ export function parseMarkup(src: string, format: Format): Doc {
   doc.paragraphs = doc.paragraphs.filter(s => !code.some(c => s.start >= c.start && s.end <= c.end));
 
   // Headings.
-  for (const m of src.matchAll(/^(#{1,6})[ \t]+(.+?)[ \t#]*$/gm)) {
+  for (const m of src.matchAll(/^(#{1,6})[ \t]+(.+?)[ \t#\r]*$/gm)) {
     if (inCode(m.index!)) continue;
     const s = m.index! + m[0].indexOf(m[2]);
     doc.headings.push({ start: s, end: s + m[2].length, level: m[1].length, text: m[2], runIn: false });
@@ -81,7 +114,7 @@ export function parseMarkup(src: string, format: Format): Doc {
 
   // Captions and floats.
   const lines: Span[] = [];
-  { let s = 0; for (const l of src.split('\n')) { lines.push({ start: s, end: s + l.length }); s += l.length + 1; } }
+  { let s = 0; for (const l of src.split('\n')) { lines.push({ start: s, end: s + l.length - (l.endsWith('\r') ? 1 : 0) }); s += l.length + 1; } }
   const addCaption = (start: number, end: number, kindWord: string, num: string, anchor: number) => {
     const kind = /^tab/i.test(kindWord) ? 'table' : 'figure';
     const fl: Float = { kind, start: anchor, end, graphics: [], subfigures: 0, number: num, label: `${kind}:${num}` };
@@ -125,24 +158,30 @@ export function parseMarkup(src: string, format: Format): Doc {
     const head = src.slice(lines[i].start, lines[i].end), sep = src.slice(lines[i + 1].start, lines[i + 1].end);
     if (!/\|/.test(head) || !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(sep) || inCode(lines[i].start)) continue;
     const rows: Row[] = [];
+    // A row is split on unescaped pipes outside code spans. The leading and
+    // trailing pipes are delimiters, not cell borders: nothing after the
+    // closing pipe is a cell.
     const rowOf = (l: Span, header: boolean): Row => {
+      const pipes: number[] = [];
+      let inTick = false;
+      for (let k = l.start; k < l.end; k++) {
+        if (src[k] === '`') inTick = !inTick;
+        else if (src[k] === '|' && src[k - 1] !== '\\' && !inTick) pipes.push(k);
+      }
+      for (const k of pipes) syntax(k, k + 1);
       const text = src.slice(l.start, l.end);
+      const first = l.start + (text.length - text.trimStart().length), last = l.start + text.trimEnd().length;
+      const bounds = [pipes[0] === first ? first : first - 1, ...pipes.filter(k => k !== first && k !== last - 1), pipes[pipes.length - 1] === last - 1 ? last - 1 : last];
       const cells: Cell[] = [];
-      let from = l.start, inTick = false;
-      const lead = /^\s*\|/.exec(text);
-      if (lead) from = l.start + lead[0].length;
-      for (let k = from; k <= l.end; k++) {
-        const ch = src[k];
-        if (ch === '`') inTick = !inTick;
-        if ((ch === '|' && src[k - 1] !== '\\' && !inTick) || k === l.end) {
-          const sp = trimSpan(src, from, k);
-          if (!(k === l.end && from >= l.end)) cells.push({ ...sp, text: src.slice(sp.start, sp.end) });
-          from = k + 1;
-        }
+      for (let k = 0; k + 1 < bounds.length; k++) {
+        const sp = trimSpan(src, bounds[k] + 1, bounds[k + 1]);
+        cells.push({ ...sp, text: src.slice(sp.start, sp.end) });
       }
       return { start: l.start, end: l.end, cells, header, ruleBefore: false };
     };
+    syntax(lines[i + 1].start, lines[i + 1].end);
     rows.push(rowOf(lines[i], true));
+
     let j = i + 2;
     for (; j < lines.length && /\|/.test(src.slice(lines[j].start, lines[j].end)) && src.slice(lines[j].start, lines[j].end).trim(); j++) rows.push(rowOf(lines[j], false));
     const tb: Table = { start: lines[i].start, end: lines[j - 1].end, rows };

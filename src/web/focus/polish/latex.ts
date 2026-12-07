@@ -1,11 +1,11 @@
 /* Detail polish: reads a LaTeX source into a Doc (see core.ts). The parse is
  * a scanner, not a TeX engine: it finds commands and their brace arguments,
  * environments, math and tables well enough for source-level checks. */
-import { blank, matchBrace, trimSpan, type Caption, type Cell, type Cmd, type Doc, type Float, type Heading, type ListBlock,
-  type RefUse, type Row, type Span, type Styled, type Table } from './core.ts';
+import { COLOR_WORDS, blank, matchBrace, trimSpan, type Caption, type Cell, type Cmd, type Doc, type Float, type Heading, type ListBlock,
+  type Protected, type RefUse, type Row, type Span, type Styled, type Table } from './core.ts';
 
 /** Commands whose arguments are not running text. */
-const HIDE_ALL = new Set(['label', 'ref', 'cref', 'Cref', 'autoref', 'eqref', 'pageref', 'nameref', 'subref', 'cpageref', 'crefrange', 'Crefrange',
+export const HIDE_ALL = new Set(['label', 'ref', 'cref', 'Cref', 'autoref', 'eqref', 'pageref', 'nameref', 'subref', 'cpageref', 'crefrange', 'Crefrange',
   'cite', 'citep', 'citet', 'citealp', 'citealt', 'citeauthor', 'citeyear', 'citenum', 'nocite', 'parencite', 'textcite', 'autocite',
   'url', 'includegraphics', 'input', 'include', 'bibliography', 'bibliographystyle', 'usepackage', 'RequirePackage', 'documentclass',
   'definecolor', 'colorlet', 'color', 'cellcolor', 'rowcolor', 'columncolor', 'pagecolor', 'begin', 'end', 'hspace', 'vspace',
@@ -16,11 +16,11 @@ const HIDE_ALL = new Set(['label', 'ref', 'cref', 'Cref', 'autoref', 'eqref', 'p
   'newtheorem', 'theoremstyle', 'raggedright', 'tag', 'thanks', 'affiliation', 'email', 'orcid', 'printbibliography',
   'addbibresource', 'diagbox', 'icmltitlerunning']);
 /** Commands whose first N brace arguments are not text (the rest are). */
-const HIDE_FIRST: Record<string, number> = { textcolor: 1, colorbox: 1, fcolorbox: 2, href: 1, multicolumn: 2, multirow: 2,
+export const HIDE_FIRST: Record<string, number> = { textcolor: 1, colorbox: 1, fcolorbox: 2, href: 1, multicolumn: 2, multirow: 2,
   resizebox: 2, scalebox: 1, raisebox: 1, makebox: 0, parbox: 1, subfigure: 1, minipage: 1, hyperref: 0, tabularx: 2, makecell: 0 };
 const VERBATIM = /\\begin\{(verbatim|Verbatim|lstlisting|minted|comment|tikzpicture|axis|filecontents\*?|algorithmic)\}[\s\S]*?\\end\{\1\}/g;
 const MATH_ENV = /\\begin\{(equation|align|gather|multline|eqnarray|flalign|alignat|math|displaymath|split)(\*?)\}[\s\S]*?\\end\{\1\2\}/g;
-const STYLE_KIND: Record<string, Styled['kind']> = {
+export const STYLE_KIND: Record<string, Styled['kind']> = {
   textbf: 'bold', bf: 'bold', bfseries: 'bold', mathbf: 'bold', bm: 'bold', boldsymbol: 'bold', best: 'bold', first: 'bold',
   underline: 'underline', uline: 'underline', uuline: 'underline', ul: 'underline', second: 'underline', underbar: 'underline',
   emph: 'italic', textit: 'italic', it: 'italic', itshape: 'italic', em: 'italic', textsl: 'italic', mathit: 'italic',
@@ -42,8 +42,21 @@ function stripComments(src: string) {
   return s.join('');
 }
 
+/** Commands that set their argument in a color: user macros whose body
+ *  colors text (\newcommand{\red}[1]{\textcolor{red}{#1}}) and commands
+ *  named after a color word or a defined color. */
+export function colorMacros(text: string): Set<string> {
+  const out = new Set<string>(COLOR_WORDS);
+  for (const m of text.matchAll(/\\definecolor\s*\{([A-Za-z]+)\}/g)) out.add(m[1]);
+  for (const m of text.matchAll(/\\(?:(?:re|provide|new)command\*?\s*\{?\\([A-Za-z]+)\}?\s*(?:\[\d\])?(?:\[[^\]]*\])?\s*|def\s*\\([A-Za-z]+)[^{]*)\{/g)) {
+    const open = m.index! + m[0].length - 1, close = matchBrace(text, open);
+    if (close > 0 && /\\(textcolor|color|colorbox|fcolorbox|hl|hlc|sethlcolor|cellcolor|highlight)\b/.test(text.slice(open, close))) out.add(m[1] ?? m[2]);
+  }
+  return out;
+}
+
 /** Every command in the (comment-free) text with its argument spans. */
-function scanCommands(text: string): Cmd[] {
+export function scanCommands(text: string): Cmd[] {
   const out: Cmd[] = [];
   const re = /\\([A-Za-z@]+)\*?/g;
   let m: RegExpExecArray | null;
@@ -133,13 +146,20 @@ function columnsOf(spec: string) {
 export function parseLatex(src: string): Doc {
   const clean = stripComments(src);
   const mask = clean.split('');
+  const prot: Protected[] = [];
+  for (let i = 0; i < src.length; i++) if (src[i] !== clean[i]) {
+    let j = i;
+    while (j < src.length && src[j] !== clean[j]) j++;
+    prot.push({ start: i, end: j, kind: 'content' }); i = j;
+  }
   const beginDoc = clean.search(/\\begin\{document\}/), endDoc = clean.search(/\\end\{document\}/);
   const body: Span = { start: beginDoc >= 0 ? beginDoc + '\\begin{document}'.length : 0, end: endDoc >= 0 ? endDoc : clean.length };
   blank(mask, 0, body.start); blank(mask, body.end, clean.length);
+  prot.push({ start: 0, end: body.start, kind: 'syntax' }, { start: body.end, end: clean.length, kind: 'syntax' });
   const preamble = clean.slice(0, Math.max(0, beginDoc));
 
   const verbatim: Span[] = [];
-  for (const m of clean.matchAll(VERBATIM)) { verbatim.push({ start: m.index!, end: m.index! + m[0].length }); blank(mask, m.index!, m.index! + m[0].length); }
+  for (const m of clean.matchAll(VERBATIM)) { verbatim.push({ start: m.index!, end: m.index! + m[0].length }); blank(mask, m.index!, m.index! + m[0].length); prot.push({ start: m.index!, end: m.index! + m[0].length, kind: 'content' }); }
   const math: Span[] = [];
   for (const m of clean.matchAll(MATH_ENV)) math.push({ start: m.index!, end: m.index! + m[0].length });
   const inSpans = (spans: Span[], i: number) => spans.some(s => i >= s.start && i < s.end);
@@ -163,16 +183,18 @@ export function parseLatex(src: string): Doc {
     }
   }
   math.sort((a, b) => a.start - b.start);
-  for (const s of math) blank(mask, s.start, s.end);
+  for (const s of math) { blank(mask, s.start, s.end); prot.push({ ...s, kind: 'content' }); }
 
   const cmds = scanCommands(clean);
+  const coloring = colorMacros(clean);
   const styled: Styled[] = [];
   for (const c of cmds) {
-    const kind = STYLE_KIND[c.name];
+    const userColor = !STYLE_KIND[c.name] && coloring.has(c.name);
+    const kind = STYLE_KIND[c.name] ?? (userColor ? 'color' : undefined);
     const brace = c.args.filter(a => !a.opt);
     if (kind) {
       if (brace.length && !['color', 'bf', 'it', 'em', 'bfseries', 'itshape', 'scshape', 'ttfamily'].includes(c.name)) {
-        const a = brace[c.name === 'textcolor' || c.name === 'colorbox' ? 1 : c.name === 'fcolorbox' ? 2 : 0] ?? brace[brace.length - 1];
+        const a = userColor ? brace[brace.length - 1] : brace[c.name === 'textcolor' || c.name === 'colorbox' ? 1 : c.name === 'fcolorbox' ? 2 : 0] ?? brace[brace.length - 1];
         styled.push({ start: a.start, end: a.end, kind });
       } else {
         // Declaration form: {\bf ...}, {\color{x} ...}, or to the end of the group.
@@ -187,15 +209,22 @@ export function parseLatex(src: string): Doc {
       }
     }
     if (c.start < body.start || c.start >= body.end) continue;
-    blank(mask, c.start, c.start + 1 + c.name.length + (clean[c.start + 1 + c.name.length] === '*' ? 1 : 0));
+    const nameEnd = c.start + 1 + c.name.length + (clean[c.start + 1 + c.name.length] === '*' ? 1 : 0);
+    blank(mask, c.start, nameEnd);
+    prot.push({ start: c.start, end: nameEnd, kind: 'syntax' });
     const hideN = HIDE_ALL.has(c.name) ? Infinity : HIDE_FIRST[c.name] ?? 0;
     let n = 0;
     for (const a of c.args) {
       blank(mask, a.start - 1, a.start); blank(mask, a.end, a.end + 1);
-      if (a.opt || n++ < hideN) blank(mask, a.start, a.end);
+      if (a.opt || n++ < hideN) { blank(mask, a.start, a.end); prot.push({ start: a.start - 1, end: a.end + 1, kind: 'content' }); }
+      else prot.push({ start: a.start - 1, end: a.start, kind: 'syntax' }, { start: a.end, end: a.end + 1, kind: 'syntax' });
     }
   }
-  for (const m of clean.slice(body.start, body.end).matchAll(/\\begin\{[^}]*\}\s*(\[[^\]]*\])/g)) blank(mask, body.start + m.index!, body.start + m.index! + m[0].length);
+  for (const s of styled) if (s.kind === 'color') prot.push({ ...s, kind: 'content' });
+  for (const m of clean.slice(body.start, body.end).matchAll(/\\begin\{[^}]*\}\s*(\[[^\]]*\])/g)) {
+    blank(mask, body.start + m.index!, body.start + m.index! + m[0].length);
+    prot.push({ start: body.start + m.index!, end: body.start + m.index! + m[0].length, kind: 'content' });
+  }
   // Escapes and leftovers.
   for (let i = body.start; i < body.end; i++) {
     const ch = mask[i];
@@ -205,12 +234,13 @@ export function parseLatex(src: string): Doc {
 
   const doc: Doc = {
     format: 'latex', src, mask: mask.join(''), body, preamble, paragraphs: [], headings: [], captions: [], floats: [], tables: [],
-    lists: [], refs: [], math, styled, cmds, labels: new Map(), macros: new Map(), colorDefs: new Map(),
+    lists: [], refs: [], math, styled, protected: prot, cmds,
+ labels: new Map(), macros: new Map(), colorDefs: new Map(),
   };
 
   // Paragraphs: blank-line separated, inside the body.
   let p = body.start;
-  for (const m of clean.slice(body.start, body.end).matchAll(/\n[ \t]*\n\s*/g)) {
+  for (const m of clean.slice(body.start, body.end).matchAll(/\n[ \t\r]*\n\s*/g)) {
     const end = body.start + m.index!;
     if (clean.slice(p, end).trim()) doc.paragraphs.push(trimSpan(clean, p, end));
     p = end + m[0].length;

@@ -1,6 +1,6 @@
 /* Detail polish: entry point. polish() reads a LaTeX, Markdown or HTML
  * source, runs every source-level check in the pass order of rules.json,
- * applies the safe fixes when asked, and lists the rules that need the
+ * applies the fixes that cannot change meaning when asked, and lists the rules that need the
  * rendered PDF, the plot scripts or a person, with the places to look. */
 import rulesFile from './rules.json';
 import { lineCol, lineStarts, type Doc, type Edit, type Finding, type Format, type Level, type Options } from './core.ts';
@@ -30,6 +30,7 @@ export function polish(src: string, format: Format, opts: Options = {}, applyFix
     if (seen.has(k)) return false;
     seen.add(k); return true;
   }).sort((a, b) => (RULE.get(a.id)?.pass ?? 99) - (RULE.get(b.id)?.pass ?? 99) || a.pos - b.pos);
+  for (const f of findings) if (f.fix?.length) f.apply = applies(src, f);
   const result: PolishResult = { doc, findings, checklist: checklist(doc), applied: 0 };
   if (applyFixes) {
     const { text, applied } = applyEdits(src, findings);
@@ -38,8 +39,23 @@ export function polish(src: string, format: Format, opts: Options = {}, applyFix
   return result;
 }
 
-/** Applies each finding's edits as a group, skipping groups that overlap an
- *  edit already taken. Earlier passes win. */
+/** Case rules: an edit that only capitalizes is applied; one that lowercases
+ *  a word ("Plan A" -> "Plan a") is suggested. */
+const CASE_RULES = new Set(['DP-50', 'DP-98', 'DP-102', 'DP-103']);
+const capitalizes = (orig: string, text: string) => orig.length === text.length && [...orig].every((ch, i) => ch === text[i] || ch.toUpperCase() === text[i]);
+
+/** --fix is conservative: a finding's edits are applied only when the rule
+ *  is auto-fix in rules.json, the check did not mark the edit unsafe, and,
+ *  for case rules, the edit only capitalizes. Everything else is reported
+ *  with its suggested edit. docs/detail-polish.md lists the rules. */
+function applies(src: string, f: Finding) {
+  if (RULE.get(f.id)?.level !== 'auto-fix' || f.safe === false) return false;
+  if (CASE_RULES.has(f.id)) return f.fix!.every(e => capitalizes(src.slice(e.start, e.end), e.text));
+  return true;
+}
+
+/** Applies each applicable finding's edits as a group, skipping groups that
+ *  overlap an edit already taken. Earlier passes win. */
 export function applyEdits(src: string, findings: Finding[]) {
   const taken: Edit[] = [];
   // Replacements may not overlap; an insertion may sit at either end of a
@@ -48,7 +64,7 @@ export function applyEdits(src: string, findings: Finding[]) {
     || (a.start === a.end && a.start > b.start && a.start < b.end) || (b.start === b.end && b.start > a.start && b.start < a.end);
   let applied = 0;
   for (const f of findings) {
-    if (!f.fix?.length) continue;
+    if (!f.fix?.length || !f.apply) continue;
     if (f.fix.some(e => taken.some(t => clash(e, t)))) continue;
     taken.push(...f.fix); f.fixed = true; applied++;
   }

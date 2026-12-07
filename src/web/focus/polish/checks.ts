@@ -1,16 +1,32 @@
 /* Detail polish: the source-level checks. Each check reports findings by
  * rule id (see rules.json and docs/detail-polish.md); a finding may carry
- * the edits that fix it. Fixes are only offered where the rewrite cannot
- * change meaning: typography, spacing, markers, casing, punctuation. */
+ * the edits that fix it. An edit marked unsafe (it could change meaning) is
+ * only suggested; index.ts decides which edits --fix applies.
+ *
+ * Protected spans (citations, refs, labels, URLs, code, math, macro
+ * arguments, table syntax, styled runs; see core.ts) are enforced here, in
+ * add(), for every rule except the few in MARKUP_RULES that inspect markup
+ * on purpose: a finding that starts inside protected content is dropped,
+ * and so is a finding whose edit would touch any protected span. */
 import {
   BASE_LATEX_COLORS, COLOR_WORDS, INFORMAL, METRIC_DOWN, METRIC_UP, NUMBER_WORDS, STATS, STYLES, TYPOS, VARIETY,
-  caseOf, cellNumber, cellPlain, lineCol, lineStarts, missingKind, sentences, titleCase, within,
+  caseOf, cellNumber, cellPlain, diffEdits, lineCol, lineStarts, missingKind, sentences, titleCase, within,
   type Caption, type Doc, type Edit, type Finding, type Float, type Options, type Span, type Style, type Table,
 } from './core.ts';
 
+/** Rules about tables, floats, math, preamble, links and the log: they
+ *  report on (and some edit) markup by design, so protection does not apply. */
+const MARKUP_RULES = new Set(['DP-02', 'DP-03', 'DP-05', 'DP-07', 'DP-10', 'DP-15', 'DP-18', 'DP-19', 'DP-20', 'DP-21', 'DP-22',
+  'DP-23', 'DP-24', 'DP-25', 'DP-28', 'DP-32', 'DP-33', 'DP-34', 'DP-35', 'DP-36', 'DP-37', 'DP-38', 'DP-40', 'DP-41', 'DP-43',
+  'DP-44', 'DP-46', 'DP-47', 'DP-51', 'DP-53', 'DP-54', 'DP-56', 'DP-57', 'DP-58', 'DP-59', 'DP-62', 'DP-71', 'DP-73', 'DP-74',
+  'DP-75', 'DP-77', 'DP-78', 'DP-82', 'DP-96', 'DP-99', 'DP-100', 'DP-105', 'DP-108', 'DP-109', 'DP-110', 'DP-111', 'DP-112',
+  'DP-115', 'DP-116', 'DP-118', 'DP-119', 'DP-120', 'DP-125', 'DP-132', 'DP-134', 'DP-135', 'DP-137', 'DP-139', 'DP-140',
+  'DP-142', 'DP-144', 'DP-145']);
+
 export interface Ctx {
   doc: Doc; opts: Options; style: Style; out: Finding[]; keep: Set<string>; latex: boolean;
-  add(id: string, start: number, end: number, message: string, fix?: Edit | Edit[]): void;
+  /** `safe: false` marks an edit that could change meaning: it is suggested, never applied. */
+  add(id: string, start: number, end: number, message: string, fix?: Edit | Edit[], safe?: boolean): void;
   prose(start: number, end: number): boolean;
   styledAt(pos: number, kind: string): boolean;
   sents: Span[];
@@ -20,15 +36,26 @@ export function makeCtx(doc: Doc, opts: Options): Ctx {
   const starts = lineStarts(doc.src);
   const keep = new Set<string>();
   const g = opts.glossary;
-  for (const name of Array.isArray(g) ? g : Object.keys(g ?? {})) for (const w of name.split(/\s+/)) keep.add(w);
+  // Names keep their casing: a one-word name as written ("pandas"), and in a
+  // longer name the words with capitals or digits ("KV" in "KV cache", not "cache").
+  for (const name of Array.isArray(g) ? g : Object.keys(g ?? {})) {
+    const words = name.split(/\s+/);
+    for (const w of words) if (words.length === 1 || /[A-Z0-9]/.test(w)) keep.add(w);
+  }
   const sents: Span[] = [];
   for (const p of doc.paragraphs) sents.push(...sentences(doc.mask, p.start, p.end));
+  const touches = (e: Edit) => doc.protected.some(p => e.start === e.end ? e.start > p.start && e.start < p.end : e.start < p.end && p.start < e.end);
   const ctx: Ctx = {
     doc, opts, style: STYLES[doc.format], out: [], keep, latex: doc.format === 'latex', sents,
-    add(id, start, end, message, fix) {
+    add(id, start, end, message, fix, safe) {
+      const edits = fix ? (Array.isArray(fix) ? fix : [fix]) : undefined;
+      if (!MARKUP_RULES.has(id)) {
+        if (doc.protected.some(p => p.kind === 'content' && start >= p.start && start < p.end)) return;
+        if (edits?.some(touches)) return;
+      }
       const { line, col } = lineCol(starts, start);
       const ex = doc.src.slice(start, Math.max(end, start + 1)).replace(/\s+/g, ' ').trim();
-      ctx.out.push({ id, line, col, pos: start, message, excerpt: ex.length > 90 ? ex.slice(0, 87) + '...' : ex, fix: fix ? (Array.isArray(fix) ? fix : [fix]) : undefined });
+      ctx.out.push({ id, line, col, pos: start, message, excerpt: ex.length > 90 ? ex.slice(0, 87) + '...' : ex, fix: edits, safe: safe === false ? false : undefined });
     },
     prose: (s, e) => s >= doc.body.start && e <= doc.body.end && doc.mask.slice(s, e) === doc.src.slice(s, e),
     styledAt: (pos, kind) => doc.styled.some(x => x.kind === kind && pos >= x.start && pos < x.end),
@@ -64,6 +91,9 @@ export function colorWords(c: Ctx) {
       const s = span.start + m.index!, e = s + m[0].length;
       if (seen.has(s)) continue; seen.add(s);
       if (!c.prose(s, e) || c.styledAt(s, 'color') || inHeading(d, s)) continue;
+      // A color name that is a macro or attribute argument, not a word of
+      // the sentence: {black}, [black], color=black, color:black, black!50.
+      if (/[{[=:!]\s*$/.test(d.src.slice(Math.max(0, s - 2), s)) || /^\s*[}\]!]/.test(d.src.slice(e, e + 2))) continue;
       const after = d.src.slice(e, e + 20);
       if (/^-[A-Za-z]/.test(after) || /^\s+(team|teaming|hat|herring|tape|card|carpet|flag)\b/i.test(after)) continue;
       if (/^\s+(list|set|tokens?|region|zone|words?)\b/i.test(after)) {
@@ -324,7 +354,7 @@ export function tables(c: Ctx) {
       if (c.latex && /\\multicolumn|\\multirow|\\makecell|\\rotatebox|\\diagbox/.test(cell.text)) continue;
       if (!/^[A-Za-z][A-Za-z .,'&-]*$/.test(cell.text) || cell.text.length < 2) continue;
       const fixed = titleCase(cell.text, c.keep);
-      if (fixed !== cell.text) c.add('DP-98', cell.start, cell.end, `Header "${cell.text}" is not in Title Case.`, { start: cell.start, end: cell.end, text: fixed });
+      if (fixed !== cell.text) c.add('DP-98', cell.start, cell.end, `Header "${cell.text}" is not in Title Case.`, diffEdits(cell.start, cell.text, fixed));
     }
   }
   if (glyphs.size > 1) for (const [k, pos] of [...glyphs.entries()].slice(1)) c.add('DP-28', pos, pos + 1, `Check marks come from ${glyphs.size} sources (${[...glyphs.keys()].join(', ')}); this one is "${k}". Use one macro.`);
@@ -353,7 +383,7 @@ export function captions(c: Ctx) {
       const lt = d.src.slice(cap.lead.start, cap.lead.end), k = caseOf(lt, c.keep);
       if (want === 'title') {
         const fixed = titleCase(lt, c.keep);
-        if (fixed !== lt) c.add('DP-50', cap.lead.start, cap.lead.end, `Caption title "${lt}" is not in Title Case.`, { start: cap.lead.start, end: cap.lead.end, text: fixed });
+        if (fixed !== lt) c.add('DP-50', cap.lead.start, cap.lead.end, `Caption title "${lt}" is not in Title Case.`, diffEdits(cap.lead.start, lt, fixed));
       } else if (want === 'sentence' && (k === 'title' || k === 'mixed') && lt.split(/\s+/).length > 2) c.add('DP-50', cap.lead.start, cap.lead.end, `Caption title "${lt}" is not in sentence case.`);
     }
     // DP-51 final period.
@@ -383,7 +413,7 @@ export function captions(c: Ctx) {
     const ss = sentences(d.mask, cap.start, cap.end);
     if (ss.length > 5) c.add('DP-59', cap.start, cap.end, `Caption has ${ss.length} sentences; keep 2 to 4 and point to the details.`);
     for (const s of ss) {
-      const groups = parens(d.mask.slice(s.start, s.end)).filter(g => !/^\s*$|^[a-h]$|^[ivx]+$|^(left|right|top|bottom|middle|upper|lower|dashed|solid|dotted)$/i.test(g.trim())
+      const groups = asides(d.mask.slice(s.start, s.end)).filter(g => !/^(left|right|top|bottom|middle|upper|lower|dashed|solid|dotted)$/i.test(g.trim())
         && !new RegExp(`^\\s*(light |dark )?(${COLOR_WORDS.join('|')})\\s*$`, 'i').test(g));
       if (groups.length > 1) c.add('DP-60', s.start, s.end, `${groups.length} parenthetical asides in one caption sentence; keep at most one.`);
     }
@@ -403,13 +433,27 @@ export function captions(c: Ctx) {
   }
 }
 
-/** Top-level parenthesized groups of a text. */
-function parens(text: string) {
+/** Top-level parenthesized groups of a text that read as asides. A group of
+ *  one token is not an aside: an abbreviation being defined ("Mixture of
+ *  Experts (MoE)"), part of a name ("Qwen3 (8B)", "f(x)"), a year, a panel
+ *  key. Nor is the expansion right after an abbreviation ("MoE (Mixture of
+ *  Experts)"), or a group that hugs the previous word. */
+function asides(text: string) {
   const out: string[] = [];
   let depth = 0, from = 0;
   for (let i = 0; i < text.length; i++) {
     if (text[i] === '(') { if (depth++ === 0) from = i + 1; }
-    else if (text[i] === ')' && depth > 0 && --depth === 0) out.push(text.slice(from, i));
+    else if (text[i] === ')' && depth > 0 && --depth === 0) {
+      const g = text.slice(from, i).trim(), before = text.slice(0, from - 1);
+      if (!g || !/\s/.test(g)) continue;
+      if (/\S$/.test(before)) continue;
+      const prev = /(\S+)\s*$/.exec(before)?.[1] ?? '';
+      if (/^[A-Za-z0-9-]*[A-Z][A-Za-z0-9-]*[A-Z][A-Za-z0-9-]*$/.test(prev) && !/[a-z]{4,}/.test(prev.replace(/-/g, ''))) {
+        const initials = g.split(/[\s-]+/).filter(w => /^[A-Za-z]/.test(w) && !/^(of|the|and|for|to|in|on|a|an|with|by)$/i.test(w)).map(w => w[0].toUpperCase()).join('');
+        if (initials.length >= 2 && prev.toUpperCase().replace(/[^A-Z]/g, '').startsWith(initials.slice(0, 2))) continue;
+      }
+      out.push(g);
+    }
   }
   return out;
 }
@@ -708,7 +752,7 @@ export function typography(c: Ctx) {
   const lowK = suffix.filter(m => m[2] === 'k'), upK = suffix.filter(m => m[2] === 'K');
   if (lowK.length && upK.length) for (const m of (lowK.length > upK.length ? upK : lowK)) {
     const at = m.index! + m[1].length, want = lowK.length > upK.length ? 'k' : 'K';
-    c.add('DP-34', m.index!, m.index! + m[0].length, `"${m[0]}" mixes with "${m[1]}${want}"; use one thousands suffix.`, { start: at, end: at + 1, text: want });
+    c.add('DP-34', m.index!, m.index! + m[0].length, `"${m[0]}" mixes with "${m[1]}${want}"; use one thousands suffix.`, { start: at, end: at + 1, text: want }, false);
   }
   if (/\bGB\b/.test(d.mask)) fixRe('DP-34', /(?<=\d\s?)Gb\b/g, () => '"Gb" next to "GB"; use one unit spelling.');
   // DP-42 approximate values.
@@ -738,8 +782,11 @@ export function typography(c: Ctx) {
     const s = m.index!, isMath = d.math.some(x => s >= x.start && s < x.end);
     if (c.prose(s, s + 3) || (c.latex && isMath)) c.add('DP-144', s, s + 3, 'Three periods; use a proper ellipsis.', { start: s, end: s + 3, text: c.latex ? (isMath ? '\\dots' : '\\dots{}') : st.ellipsis });
   }
-  fixRe('DP-144', /\b([A-Za-z]+)([ \t~]+|[ \t]*\n[ \t]*)\1\b/gi, m => `Repeated word "${m[1]}".`, m => ({ start: m.index! + m[1].length, end: m.index! + m[0].length, text: '' }), 'mask',
-    m => !/^(that|had|is|bye|can|do|so|very|no|yes|ha|go|knock|tut)$/i.test(m[1]) && m[0].length > m[1].length);
+  for (const m of re(d.mask, /\b([A-Za-z]+)([ \t~]+|[ \t]*\n[ \t]*)\1\b/gi)) {
+    const s = m.index!, e = s + m[0].length;
+    if (!c.prose(s, e) || /^(that|had|is|bye|can|do|so|very|no|yes|ha|go|knock|tut)$/i.test(m[1]) || m[0].length <= m[1].length) continue;
+    c.add('DP-144', s, e, `Repeated word "${m[1]}".`, { start: s + m[1].length, end: e, text: '' }, false);
+  }
   fixRe('DP-144', /([A-Za-z0-9)])([ \t]+)([,;:]|\.(?=\s|$))/g, m => `Space before "${m[3]}".`, m => ({ start: m.index! + m[1].length, end: m.index! + m[1].length + m[2].length, text: '' }), 'src',
     m => !inTable(d, m.index!) && !/^\s*\d/.test(src.slice(m.index! + m[0].length, m.index! + m[0].length + 2)));
   // DP-128 compound modifiers.
@@ -760,7 +807,21 @@ export function typography(c: Ctx) {
       c.add('DP-143', h.m.index!, h.m.index! + h.m[0].length, `"${h.m[0]}" mixes ${toUs ? 'British' : 'American'} spelling into ${toUs ? 'American' : 'British'} text.`, { start: h.m.index!, end: h.m.index! + h.m[0].length, text: want });
     }
   }
-  const serial = re(d.mask, /\b\w+, \w+(?: \w+)?, (and|or) \w+/g).length, noSerial = re(d.mask, /\b\w+, \w+(?: \w+)? (and|or) \w+/g);
+  // A list "A, B and C" has parallel items. "Colors mark labs, a dashed or
+  // dotted line marks ..." is two clauses joined by a comma: the second
+  // part opens with a determiner or pronoun the first item lacks, or the
+  // first part is an introductory word.
+  const DET = /^(a|an|the|this|that|these|those|we|it|they|he|she|i|you|one|which|who|where|when|while|but|so|as|if|our|its|their|his|her|my|your|each|every|both|all|there|here|then|thus|yet|some|many|most|no)$/i;
+  const INTRO = /^(however|moreover|furthermore|thus|therefore|hence|first|second|third|finally|also|here|then|now|yes|no|instead|still|overall|specifically|similarly|meanwhile|otherwise|indeed|besides|again|today|later|consequently|accordingly|notably|instead|unlike|like|given|so|yet|but|and|or|in|on|at|for|by|with|from|after|before|since|because|although|though|while|when|if)$/i;
+  const listy = (m: RegExpMatchArray) => {
+    const [, a, b] = m;
+    if (INTRO.test(a) || /ly$/i.test(a) || /^\d+$/.test(a)) return false;
+    const prev = /(\w+)\W*$/.exec(d.mask.slice(Math.max(0, m.index! - 20), m.index!))?.[1] ?? '';
+    if (DET.test(b) && prev.toLowerCase() !== b.toLowerCase()) return false;
+    return true;
+  };
+  const serial = re(d.mask, /\b(\w+), (\w+)(?: \w+)?, (and|or) \w+/g).filter(listy).length;
+  const noSerial = re(d.mask, /\b(\w+), (\w+)(?: \w+)? (and|or) \w+/g).filter(listy);
   if (serial && noSerial.length) for (const m of noSerial.slice(0, 5)) c.add('DP-143', m.index!, m.index! + m[0].length, 'List without the serial comma, while other lists use it.');
 }
 
@@ -819,7 +880,7 @@ export function headings(c: Ctx) {
     const k = caseOf(h.text, c.keep);
     if (want === 'title') {
       const fixed = titleCase(h.text, c.keep);
-      if (fixed !== h.text) c.add('DP-102', h.start, h.end, `Heading "${h.text}" is not in Title Case.`, { start: h.start, end: h.end, text: fixed });
+      if (fixed !== h.text) c.add('DP-102', h.start, h.end, `Heading "${h.text}" is not in Title Case.`, diffEdits(h.start, h.text, fixed));
     } else if (want === 'sentence' && (k === 'title' || k === 'mixed') && h.text.split(/\s+/).length > 2) c.add('DP-102', h.start, h.end, `Heading "${h.text}" is not in sentence case.`);
     const words = d.mask.slice(h.start, h.end).trim().split(/\s+/).filter(Boolean).length;
     if (words > 8 || /\(/.test(d.mask.slice(h.start, h.end))) c.add('DP-105', h.start, h.end, `Heading is ${words} words${/\(/.test(h.text) ? ' with a parenthesis' : ''}; shorten it and move the detail into the first sentence.`);
@@ -837,7 +898,8 @@ export function headings(c: Ctx) {
     if (rule !== 'sentence') {
       const body = h.text.replace(/[.:]\s*$/, '');
       const k = caseOf(body, c.keep);
-      if (k === 'sentence' || k === 'mixed') { const fixed = titleCase(body, c.keep); if (fixed !== body) c.add('DP-103', h.start, h.start + body.length, `Run-in head "${body}" is not in Title Case.`, { start: h.start, end: h.start + body.length, text: fixed }); }
+      if (k === 'sentence' || k === 'mixed') { const fixed = titleCase(body, c.keep); if (fixed !== body) c.add('DP-103', h.start, h.start + body.length, `Run-in head "${body}" is not in Title Case.`, diffEdits(h.start, body, fixed)); }
+
     }
   }
   // DP-137 hierarchy.
@@ -958,7 +1020,7 @@ export function hygiene(c: Ctx) {
   // DP-60 parenthesis density in prose, DP-26 row positions, DP-126 sentence starts, DP-127 tense.
   for (const s of c.sents) {
     if (inCaption(d, s.start) || inTable(d, s.start)) continue;
-    const g = parens(d.mask.slice(s.start, s.end)).filter(x => x.trim() && !/^[a-h]$|^[ivx]+$/i.test(x.trim()));
+    const g = asides(d.mask.slice(s.start, s.end));
     if (g.length >= 3) c.add('DP-60', s.start, s.end, `${g.length} parenthetical asides in one sentence; fold them into the sentence or drop them.`);
   }
   for (const m of re(d.mask, /\b(the )?(first|second|third|fourth|last|top|bottom|penultimate) row\b|\brows? (above|below)\b|\b(second|third|fourth) (row|line) from the (top|bottom)\b/gi))

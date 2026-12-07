@@ -16,15 +16,15 @@ node --import tsx scripts/detail-polish.mts post.md --colors colors.json --gloss
 | Option | What it does |
 |---|---|
 | `--colors colors.json` | Maps a color word to the color it should be printed in: `{ "red": "#D62728", "light blue": "#9ECAE1" }`. A value can also be a LaTeX color name or a CSS color. Without a map, color words are only reported. |
-| `--glossary names.json` | The canonical spelling of model, method and term names: `["DeepSeek-V3", "KV cache"]`, or `{ "KV cache": ["KV-Cache", "kv-cache"] }` to list known variants. Variants that differ only in hyphens, spaces or case are found without listing them. |
+| `--glossary names.json` | The canonical spelling of model, method and term names: `["DeepSeek-V3", "KV cache"]`, or `{ "KV cache": ["KV-Cache", "kv-cache"] }` to list known variants. Variants that differ only in hyphens, spaces or case are found without listing them. Variants are reported with the canonical spelling as a suggestion; they are never rewritten. |
 | `--case title\|sentence\|majority` | House rule for headings, table header labels and bold caption leads. Default `title` (Chicago Title Case). `majority` follows what most of the document already does. |
 | `--log paper.log` | Compiler log for unresolved references and overfull lines. For a `.tex` input, a `.log` beside it is read automatically. |
-| `--fix` | Writes `<name>.polished.<ext>` next to the input with every safe fix applied. The input itself is never changed. |
+| `--fix` | Writes `<name>.polished.<ext>` next to the input with the fixes that cannot change meaning applied (see [When --fix Applies a Fix](#when---fix-applies-a-fix)). The input itself is never changed. |
 | `--out report.md` | Writes a Markdown report: findings grouped by rule, then the checklist. |
 
-The terminal output is one line per finding: `line:col rule-id [fix] message`. `[fix]` means the finding has a safe fix; with `--fix` it reads `[fixed]` once applied. Fixes are applied as groups per finding; when two fixes touch the same text, the one from the earlier pass wins and the other is left for the next run.
+The terminal output is one line per finding: `line:col rule-id [fix] message`. `[fix]` means the finding has a safe fix; with `--fix` it reads `[fixed]` once applied. `[suggest]` means the finding carries an edit that could change meaning; the edit is printed after the message and never applied. Fixes are applied as groups per finding; when two fixes touch the same text, the one from the earlier pass wins and the other is left for the next run.
 
-In code, `polish(source, format, options, applyFixes)` from `src/web/focus/polish/index.ts` returns the parsed document, the findings (each with `id`, `line`, `col`, `message`, `excerpt` and an optional `fix`), the checklist and, when asked, the fixed text. `renderReport` in `report.ts` turns a result into the Markdown report.
+In code, `polish(source, format, options, applyFixes)` from `src/web/focus/polish/index.ts` returns the parsed document, the findings (each with `id`, `line`, `col`, `message`, `excerpt`, an optional `fix` and `apply`, which says whether `--fix` applies it), the checklist and, when asked, the fixed text. `renderReport` in `report.ts` turns a result into the Markdown report.
 
 ## Module Layout
 
@@ -42,13 +42,25 @@ In code, `polish(source, format, options, applyFixes)` from `src/web/focus/polis
 
 Every check works on a "prose mask": a copy of the source in which math, code, command names, reference keys, URLs and markup are blanked to spaces, so a pattern only ever matches running text and every position still points into the original file. That is what makes the fixes plain text edits.
 
+Both parsers also record protected spans: citation keys (`[@key]`, `@key`, `\cite{key}`), refs and labels (`\ref{}`, `\label{}`, `{#sec:x}`), URLs and link targets, code, math, the non-text arguments of LaTeX commands (also raw LaTeX inside Markdown, such as `\definecolor{black}`), table syntax (pipes and separator rows), HTML tags and runs that are already colored (`\textcolor`, a user macro whose body colors its argument, `<span style=...>` or `<span class=...>`). `add()` in `checks.ts` enforces them for every rule except the table, float, math, preamble, link and log rules listed in `MARKUP_RULES`, which inspect markup on purpose: a finding that starts inside protected content is dropped, and so is a finding whose edit would touch any protected span.
+
 ## What Is Fixed, Checked or Listed
 
-- **Fixed** (`auto-fix`): checked from source and repaired in the fixed copy: DP-01, 14, 18, 19, 21, 34, 36, 37, 42, 50, 51, 52, 56, 58, 78, 79, 80, 81, 82, 84, 85, 86, 87, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 102, 103, 120, 122, 123, 124, 125, 127, 128, 138, 139, 143, 144. Some fix only part of what they check; `fixNote` in rules.json says which part.
-- **Checked** (`auto-check`): found from source, left to the author: DP-02, 03, 05, 07, 08, 09, 10, 15, 16, 20, 22, 23, 24, 25, 26, 28, 32, 33, 35, 38, 40, 41, 43, 44, 46, 47, 53, 54, 57, 59, 60, 62, 71, 73, 74, 75, 77, 88, 89, 105, 108, 109, 110, 111, 112, 115, 116, 117, 118, 119, 126, 132, 134, 135, 137, 140, 142, 145.
+- **Fixed** (`auto-fix`): checked from source and repaired in the fixed copy: DP-01, 14, 18, 19, 21, 34, 42, 50, 51, 58, 79, 80, 81, 82, 84, 92, 93, 94, 95, 96, 98, 102, 103, 120, 122, 123, 124, 125, 138, 139, 143, 144. Some fix only part of what they check; `fixNote` in rules.json says which part.
+- **Checked** (`auto-check`): found from source, left to the author: DP-02, 03, 05, 07, 08, 09, 10, 15, 16, 20, 22, 23, 24, 25, 26, 28, 32, 33, 35, 36, 37, 38, 40, 41, 43, 44, 46, 47, 52, 53, 54, 56, 57, 59, 60, 62, 71, 73, 74, 75, 77, 78, 85, 86, 87, 88, 89, 91, 97, 99, 100, 105, 108, 109, 110, 111, 112, 115, 116, 117, 118, 119, 126, 127, 128, 132, 134, 135, 137, 140, 142, 145. DP-36, 37, 52, 56, 78, 85, 86, 87, 91, 97, 99, 100, 127 and 128 print a suggested edit that is never applied.
 - **Listed** (`checklist`): need the rendered PDF, the plot scripts or judgment; the report lists each with the figures, tables, captions or headings to inspect: DP-04, 06, 11, 12, 13, 17, 27, 29, 30, 31, 39, 45, 48, 49, 55, 61, 63, 64, 65, 66, 67, 68, 69, 70, 72, 76, 83, 90, 101, 104, 106, 107, 113, 114, 121, 129, 130, 131, 133, 136, 141.
 
-A fix is offered only where the rewrite cannot change what the paper says: typography, spacing, markers, casing and punctuation. Changing numbers (rounding, recomputing the best cell), rewording sentences and filling missing data are always left to the author. Markdown and HTML get the same checks where the rule applies to them; preamble, macro, label and math-source rules are LaTeX only.
+Markdown and HTML get the same checks where the rule applies to them; preamble, macro, label and math-source rules are LaTeX only.
+
+## When --fix Applies a Fix
+
+`--fix` is conservative: an edit is applied only when it cannot change what the text says. `applies()` in `index.ts` holds the policy, and it has three parts:
+
+1. The rule is `auto-fix` in rules.json. A rule whose edit could change meaning is `auto-check` and only suggests its edit: rewriting a name from the glossary (a variant can be a repository id or a quoted string), correcting a typo (a near-miss can be another word), filling or unifying missing-value markers (a blank or "N/A" can mean something different from "--"), inferring a metric direction, changing tense, upright subscripts (a subscript can be an index), unifying two glyphs (they can be two symbols), turning a word into a macro, and renumbering appendix floats.
+2. The check did not mark the edit unsafe. Within auto-fix rules, mixed k/K suffixes (DP-34) and repeated words (DP-144) are suggested only.
+3. For the case rules (DP-50, 98, 102, 103), the edit only capitalizes. An edit that would lowercase a word, such as "Plan A" to "Plan a", is suggested.
+
+What is applied, then: typographic marks (multiplication sign, en dash, minus sign, curly quotes, ellipsis), spacing and ties, "e.g.," and "et al.", word ranges ("from 4 to 9"), reference names ("Fig." to the majority form), `\eqref`, booktabs rules and `@{}`, label after caption, final periods of captions and list items, footnote punctuation, microtype and widow penalties, coloring a color word (DP-01, with `--colors`), setting a marker word in its marker (DP-14), capitalization, and one spelling variety (DP-143, never for a word valid in both varieties, such as "analyses"). None of these edits may touch a protected span.
 
 ## Pass Order
 
@@ -122,8 +134,8 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 | DP-33 | Right- or decimal-align numbers; left-align text. | `{lll}` for scores → `{lrr}` or siunitx `S` | Check |
 | DP-34 | One style for large numbers and suffixes, no bare comma in math. | `$12,000$`; "32k" and "32K" → `$12{,}000$`; "32K" | Fix |
 | DP-35 | Print ± spread small and muted, and say in the caption what it is. | full-size "71.2 ± 0.4", caption silent → small gray ±0.4, "std over 3 seeds" | Check |
-| DP-36 | One missing-value marker, no blank cells. | "-", "N/A" and a blank in one table → "--" everywhere | Fix |
-| DP-37 | Every metric header carries ↑ or ↓, or the caption says which way is better. | "Latency" → "Latency ↓" | Fix |
+| DP-36 | One missing-value marker, no blank cells. | "-", "N/A" and a blank in one table → "--" everywhere | Check |
+| DP-37 | Every metric header carries ↑ or ↓, or the caption says which way is better. | "Latency" → "Latency ↓" | Check |
 | DP-38 | Bold marks the true best in each column (lowest for ↓ metrics), never a whole row. | bold on 70.4 while 71.2 is higher → bold on 71.2 | Check |
 | DP-39 | Show gains as small deltas beside the key number, not as extra columns. | a separate Δ column → "71.2 (+1.3)" in small type | List |
 | DP-40 | Mark numbers from a different protocol and define the mark. | "(65.0)" with no note → "Parentheses: trained on the test domain." | Check |
@@ -148,15 +160,15 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 | DP-49 | A caption reads alone: metrics, units, abbreviations and marking convention. | an abbreviation defined only in Section 4 → expanded in the caption | List |
 | DP-50 | Caption titles follow one case rule. | "**main results on the benchmark.**" → "**Main Results on the Benchmark.**" | Fix |
 | DP-51 | Every caption ends with a period; none is cut off. | "Latency per router" → "Latency per router." | Fix |
-| DP-52 | Spell-check captions and headings, which checkers often skip. | "Comparsion of routers" → "Comparison of routers" | Fix |
+| DP-52 | Spell-check captions and headings, which checkers often skip. | "Comparsion of routers" → "Comparison of routers" | Check |
 | DP-53 | Panel keys match the figure and come in parallel pairs. | "Upper: ... Down: ..." → "Top: ... Bottom: ..." | Check |
 | DP-54 | Result captions say what the error bars or bands are. | shaded bands, caption silent → "Bands: 95% bootstrap intervals." | Check |
 | DP-55 | Captions of parallel floats follow one template. | each benchmark table phrased differently → "Accuracy on {task}." | List |
-| DP-56 | Caption size and spacing are set once in the preamble. | `\footnotesize` inside each caption → one `\captionsetup` | Fix |
+| DP-56 | Caption size and spacing are set once in the preamble. | `\footnotesize` inside each caption → one `\captionsetup` | Check |
 | DP-57 | Table captions sit on one side of the table throughout. | half above, half below → all above (or all below, per venue) | Check |
 | DP-58 | `\label` comes after `\caption`. | `\label{tab:x}\caption{...}` → `\caption{...}\label{tab:x}` | Fix |
 | DP-59 | Captions stay at two to four sentences and point to the details. | an eight-sentence caption → three sentences and "Details in Appendix B." | Check |
-| DP-60 | At most one parenthetical per caption sentence; panel and color keys do not count. | "Loss (train) of each run (seed 1) (log scale)" → "Training loss of each run on a log scale." | Check |
+| DP-60 | At most one parenthetical per caption sentence; panel and color keys, abbreviation definitions such as "Mixture-of-Experts (MoE)" and one-token name parts such as "Qwen3 (8B)" do not count. | "Loss (train) of each run (seed 1) (log scale)" → "Training loss of each run on a log scale." | Check |
 
 ### G. Figures and Teasers
 
@@ -184,7 +196,7 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 | DP-75 | Numbers in the text match the table they cite. | "reaches 71.3 (Table 2)" while Table 2 says 71.2 → the same number | Check |
 | DP-76 | Small figures sit beside their paragraph rather than centered with empty margins. | a half-width plot centered alone → `wrapfigure` | List |
 | DP-77 | Few negative `\vspace` hacks; spacing is fixed globally. | 40 `\vspace{-3mm}` → compact caption and list settings | Check |
-| DP-78 | Appendix floats get their own numbering. | "Table 14" in the appendix → "Table A.2" | Fix |
+| DP-78 | Appendix floats get their own numbering. | "Table 14" in the appendix → "Table A.2" | Check |
 
 ### I. Cross-References and Citations
 
@@ -201,9 +213,9 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 
 | ID | Rule | Example (bad → good) | Level |
 |---|---|---|---|
-| DP-85 | Every method, dataset and model name is a macro, never typed literally. | "AcmeRoute" in the body with `\method` defined → `\method{}` | Fix |
-| DP-86 | One spelling per term, everywhere. | "KV-cache" and "KV cache" → "KV cache" | Fix |
-| DP-87 | Proper names use their official casing. | "Deepseek-v3", "Vllm" → "DeepSeek-V3", "vLLM" | Fix |
+| DP-85 | Every method, dataset and model name is a macro, never typed literally. | "AcmeRoute" in the body with `\method` defined → `\method{}` | Check |
+| DP-86 | One spelling per term, everywhere. | "KV-cache" and "KV cache" → "KV cache" | Check |
+| DP-87 | Proper names use their official casing. | "Deepseek-v3", "Vllm" → "DeepSeek-V3", "vLLM" | Check |
 | DP-88 | Expand each abbreviation once, at first use, then use the short form. | "MoE" in Section 1, expanded in Section 3 → expanded at first use | Check |
 | DP-89 | Counts that recur live in one macro. | "512 prompts" in the abstract, "513 prompts" later → one `\nprompts` | Check |
 | DP-90 | Prompts and placeholder tokens have one style. | prompts sometimes italic, sometimes quoted → monospace throughout | List |
@@ -212,21 +224,21 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 
 | ID | Rule | Example (bad → good) | Level |
 |---|---|---|---|
-| DP-91 | Small caps for system names, monospace for literals, each used consistently. | `\textsc{Router}` in one place, plain "Router" in another → small caps throughout | Fix |
+| DP-91 | Small caps for system names, monospace for literals, each used consistently. | `\textsc{Router}` in one place, plain "Router" in another → small caps throughout | Check |
 | DP-92 | Factors and sizes use a real multiplication sign. | "3x faster", "512x512" → "3× faster", "512×512" | Fix |
 | DP-93 | En dash for numeric ranges; arrows for translation directions. | "pages 4-9", "En-De" → "pages 4–9", "En→De" | Fix |
 | DP-94 | Typographic quotes, balanced. | `"greedy"` → “greedy” (``greedy'' in LaTeX) | Fix |
 | DP-95 | "e.g." and "i.e." are always followed by a comma. | "e.g. a router" → "e.g., a router" | Fix |
 | DP-96 | Load microtype and keep the font setup deliberate. | no microtype → `\usepackage{microtype}` | Fix |
-| DP-97 | F$_1$, not F1; fractions and long integers are formatted. | "F1", "45000" → "F$_1$", "45,000" | Fix |
+| DP-97 | F$_1$, not F1; fractions and long integers are formatted. | "F1", "45000" → "F$_1$", "45,000" | Check |
 | DP-98 | List items start capitalized; labels and table headers follow the house case. | "accuracy" header, "- first item" → "Accuracy", "- First item" | Fix |
 
 ### L. Math Notation
 
 | ID | Rule | Example (bad → good) | Level |
 |---|---|---|---|
-| DP-99 | Operators are declared and word subscripts are upright. | `$T_{opt}$`, `$argmax$` → `$T_{\mathrm{opt}}$`, `$\operatorname*{arg\,max}$` | Fix |
-| DP-100 | One notation system and one glyph per symbol. | `\epsilon` and `\varepsilon` both used → one of them | Fix |
+| DP-99 | Operators are declared and word subscripts are upright. | `$T_{opt}$`, `$argmax$` → `$T_{\mathrm{opt}}$`, `$\operatorname*{arg\,max}$` | Check |
+| DP-100 | One notation system and one glyph per symbol. | `\epsilon` and `\varepsilon` both used → one of them | Check |
 | DP-101 | Symbol-heavy papers give an early notation table. | many symbols defined in passing → a table of symbol, shape, meaning | List |
 
 ### M. Headings and Structure
@@ -283,8 +295,8 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 | DP-124 | Hyphen joins words, en dash marks bare ranges, "from/between" ranges use words, em dashes are avoided. | "from 4-9 layers", "the gain---large---holds" → "from 4 to 9 layers", "the gain is large and holds" | Fix |
 | DP-125 | Displays are punctuated as part of the sentence. | a blank line before "where", no comma at the display's end → no blank line, "...b," | Fix |
 | DP-126 | Spell out small numbers consistently; never start a sentence with a numeral or symbol. | "3 seeds" and "three seeds"; "$k$ controls ..." → "three seeds"; "The value $k$ controls ..." | Check |
-| DP-127 | Present tense for what floats show and what the paper does. | "Table 2 showed" → "Table 2 shows" | Fix |
-| DP-128 | Hyphenate compound modifiers before a noun, never after an -ly adverb. | "highly-sparse layer", "long context model" → "highly sparse layer", "long-context model" | Fix |
+| DP-127 | Present tense for what floats show and what the paper does. | "Table 2 showed" → "Table 2 shows" | Check |
+| DP-128 | Hyphenate compound modifiers before a noun, never after an -ly adverb. | "highly-sparse layer", "long context model" → "highly sparse layer", "long-context model" | Check |
 | DP-129 | Legend order matches the visual order of the series, in every figure. | alphabetical legend over curves in the opposite order → top-to-bottom order | List |
 | DP-130 | Axis labels carry quantity, unit and scale. | an unlabeled axis with "1e6" in the corner → "Tokens (Millions)" | List |
 | DP-131 | All plots share one style file and are sized to the column. | one plot at 14pt labels squeezed small, another at 6pt → one style | List |
@@ -305,4 +317,4 @@ Levels: **Fix** = auto-fix, **Check** = auto-check, **List** = checklist. Exampl
 
 ## Limits
 
-The checks read source, not the typeset page. They do not see where floats actually land, how wide a table renders or whether a color is legible; those rules are in the checklist. Pattern checks can misfire on unusual sources (a color word that names a product, a heading word that is a lowercase brand), so read each finding before accepting its fix; the fixed copy sits beside the input for a diff. Brands that keep lowercase belong in the glossary so case rules leave them alone.
+The checks read source, not the typeset page. They do not see where floats actually land, how wide a table renders or whether a color is legible; those rules are in the checklist. Pattern checks can misfire on unusual sources (a color word that names a product, a heading word that is a lowercase brand), so read each finding before accepting its fix; the fixed copy sits beside the input for a diff. `examples/detail-polish/` holds synthetic cases for the corruptions earlier versions made (citation keys renamed by the glossary, a marker appended after a table's closing pipe, "analyses" rewritten, a comma between clauses taken for a list, "A" lowercased after a section number, a colored word wrapped twice); a run on them should leave every one of those places unchanged. Brands that keep lowercase belong in the glossary so case rules leave them alone.
