@@ -94,7 +94,7 @@ Three story checks trace the headline numbers: ST-D34 compares numbers in the ti
 
 ## Fork Detectors
 
-Ten rules of this fork catch habits of generated prose that word lists miss. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
+Ten rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
 
 | Rule | Level | Detector | What It Flags |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ Ten rules of this fork catch habits of generated prose that word lists miss. The
 
 Every passage rewrite and diagnosis prompt lists these rules with the others of their level, so the model checks them as well.
 
-`evals/writing-toolkit/` holds a synthetic eval set for these detectors: positive cases for each failure class and human-style control documents, all invented for the eval. `python -m pytest evals/writing-toolkit` runs it. A positive case that a detector misses is reported as xfail, and a control fails when it draws more findings of these rules than it did when the set was frozen. `python evals/writing-toolkit/score.py evals/writing-toolkit/cases.json` prints recall per class and the share of flagged controls. It needs `npm install` in the checkout (a git worktree borrows the main checkout's `node_modules`).
+`evals/writing-toolkit/` holds a synthetic eval set for these detectors: positive cases for each failure class and human-style control documents, all invented for the eval. `python -m pytest evals/writing-toolkit` runs it. A positive case that a detector misses is reported as xfail. A control fails when it draws more findings of these rules than it did when the set was frozen, and is reported as xfail by `test_control_quiet` while it draws any. Cases follow the philosophy: a single semicolon or a single claim colon is a control, not a positive (principle 5), and the `vis_*` cases were generated from the philosophy and the rule definitions alone. `python evals/writing-toolkit/score.py evals/writing-toolkit/cases.json` prints recall per class and the share of flagged controls. It needs `npm install` in the checkout (a git worktree borrows the main checkout's `node_modules`).
 
 ## In the Focus View
 

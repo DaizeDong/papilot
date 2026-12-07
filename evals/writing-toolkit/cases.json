@@ -1,5 +1,5 @@
 {
- "about": "Synthetic eval set for the fork's writing-toolkit detectors. All text is invented for this eval.",
+ "about": "Synthetic eval set for the fork's writing-toolkit detectors. All text is invented for this eval. Cases follow docs/writing-philosophy.md; vis_* cases were generated from that file and the class definitions alone.",
  "class_rules": {
   "rhythm": [
    "NR-18",
@@ -94,34 +94,42 @@
   {
    "id": "semicolon_p1",
    "class": "semicolon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Robustness of Image Classifiers to Sensor Noise}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWe evaluate the classifier on five noise levels drawn from the camera model. Precision holds steady across all five splits; recall drops sharply on the noisiest one. The drop is concentrated in small objects.\n\n\\end{document}\n",
-   "marker": "recall drops sharply on the noisiest one"
+   "marker": null,
+   "max_fp": 1,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "semicolon_p2",
    "class": "semicolon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Tokenizers for Low-Resource Scripts}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nThe tokenizer handles Latin scripts well; it struggles with Thai and Khmer, where words are not separated by spaces. A dictionary pass before tokenization recovers part of the gap.\n\n\\end{document}\n",
-   "marker": "it struggles with Thai and Khmer"
+   "marker": null,
+   "max_fp": 0,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "semicolon_p3",
    "class": "semicolon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Warm Starts in Hyperparameter Search}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWarm starts help small models; large models gain little from them. We think the large models simply reach a good region quickly from any start.\n\n\\end{document}\n",
-   "marker": "large models gain little from them"
+   "marker": null,
+   "max_fp": 0,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "semicolon_p4",
    "class": "semicolon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Why Our Cache Made Things Slower}\n\\begin{document}\n\\maketitle\n\n\\section{What Happened}\n\nWe expected the cache to cut page loads in half. We expected the opposite of what we got; the data disagreed with every one of our guesses. Most requests were unique, so the cache only added a lookup.\n\n\\end{document}\n",
-   "marker": "the data disagreed with every one of our guesses"
+   "marker": null,
+   "max_fp": 1,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "semicolon_n1",
@@ -152,10 +160,12 @@
   {
    "id": "colon_p2",
    "class": "colon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Prefetching for Object Storage}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWith the prefetcher enabled, latency drops sharply: fewer requests ever reach the disk. The effect is largest for sequential scans.\n\n\\end{document}\n",
-   "marker": "latency drops sharply"
+   "marker": null,
+   "max_fp": 0,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "colon_p3",
@@ -168,10 +178,12 @@
   {
    "id": "colon_p4",
    "class": "colon",
-   "kind": "positive",
+   "kind": "control",
    "split": "visible",
    "doc": "\\documentclass{article}\n\\title{Measuring Bias in Resume Screening}\n\\begin{document}\n\\maketitle\n\n\\section{Conclusion}\n\nOur finding is narrow but robust: the effect survives every ablation we tried. It does not tell us how screeners behave outside the lab.\n\n\\end{document}\n",
-   "marker": "Our finding is narrow but robust"
+   "marker": null,
+   "max_fp": 1,
+   "note": "single occurrence; a control under principle 5 of docs/writing-philosophy.md"
   },
   {
    "id": "colon_n1",
@@ -558,6 +570,381 @@
    "doc": "\\documentclass{article}\n\\title{Notes from Teaching an Intro Statistics Course Online}\n\\begin{document}\n\\maketitle\n\n\\textbf{TL;DR.} Students who met in small online groups once a week passed at a higher rate than those who studied alone, and the groups cost almost nothing to run.\n\nLast spring I taught introductory statistics to about three hundred students, all online. I tried one small change halfway through the term and tracked what happened.\n\n\\section{The Change}\n\nStudents could opt into a weekly video call with four or five classmates. There was no teacher in the call, only a short worksheet to work through together.\n\n\\section{What Happened}\n\nAbout a third of the class joined a group. Of those, 82% passed the final exam, compared with 64% of students who studied alone. The students who joined were probably more motivated to begin with, so the gap overstates the effect of the groups themselves.\n\n\\section{What I Would Do Again}\n\nI would offer the groups from the first week next time, since several students told me they wished they had found one earlier.\n\n\\end{document}\n",
    "marker": null,
    "max_fp": 0
+  },
+  {
+   "id": "vis_rhythm_p1",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Seasonal Range Expansion in Alpine Marmots}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nAlpine marmots hibernate for seven months each year. They emerge in spring with depleted fat reserves. They forage close to the burrow during early weeks. They extend their range as the vegetation recovers. They return to the burrow before the afternoon storms. They store little food beyond what the body carries. They depend on short summers for all of their growth.\n\n\\section{Methods}\nWe fitted GPS collars to 24 adult marmots across three valleys in the Sarnen range. Collars logged one position every ten minutes between May and September, and we discarded fixes with poor satellite geometry. Home range was estimated with kernel density contours at the 95\\% level.\n\n\\section{Results}\nMean range grew from 0.8 hectares in May to 2.3 hectares in August. Animals in the northern valley expanded faster, probably because snow melted earlier there. Females with litters stayed closer to the burrow than males throughout the season, and this gap did not close even in the warmest weeks.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_rhythm_p2",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Latency Budgets for Reactive Bin Picking}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study how quickly a robotic cell can react once a part is touched. A pick-and-place pipeline built from off-the-shelf components completes a full cycle in 310 ms.\n\\end{abstract}\n\n\\section{Pipeline Design}\nThe gripper closes within forty milliseconds of contact. The wrist rotates within forty milliseconds of the grasp. The arm lifts within forty milliseconds of the rotation. The camera captures within forty milliseconds of the lift. The planner updates within forty milliseconds of the capture. The conveyor advances within forty milliseconds of the update.\n\n\\section{Evaluation}\nWe ran 1,200 cycles on a mixed bin of bolts, washers and plastic clips. Successful picks reached 94.1\\%, and most failures came from clips that slid out of the gripper during the lift. Replacing the soft fingertips with a ridged pair cut those failures by roughly a third, which suggests that the mechanical stage matters more than further tuning of the planner.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_rhythm_p3",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Peer Feedback Routines in Introductory Statistics Courses}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe compare three peer feedback routines in a first statistics course with 410 students and report effects on exam scores and on the quality of written explanations.\n\\end{abstract}\n\n\\section{Setting and Data}\nStudents in six tutorial groups were assigned at random to weekly written feedback, oral feedback or no peer feedback. Exam scores came from the common final, and explanation quality was rated blind by two instructors on a four-point scale.\n\n\\section{Discussion}\n\\textbf{Written Feedback.} Students who exchanged written comments improved their explanation ratings by 0.6 points over the control groups. The gain was largest for students who began with weak ratings, and it appeared by week four.\n\n\\textbf{Oral Feedback.} Oral exchanges produced smaller gains on the rating scale but raised attendance in the tutorial sessions. Several tutors noted that quieter students spoke more often when paired with a single partner.\n\n\\textbf{Control Groups.} Students without peer feedback improved only slightly on both measures. Their ratings rose by 0.1 points across the term, which is within the rater noise we estimated.\n\n\\textbf{Limits.} The study ran for one term at one institution, so we cannot say whether the pattern holds for larger cohorts.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_semicolon_p1",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Housing Rents After a Light Rail Extension}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nRents near the new stations rose sharply within a year of opening; vacancy fell to its lowest level in a decade; landlords asked for larger deposits at the same time. Households that had signed leases earlier were shielded for a while; those on short contracts absorbed the full increase. This paper measures how much of the rise reflects the line itself and how much reflects a citywide trend.\n\n\\section{Data}\nWe use 18,400 listings from 2019 to 2024 across two metropolitan areas. Each listing records the asking rent, the floor area and the distance to the nearest station. Listings within 800 meters of a station form the treated group, and listings between 2 and 4 kilometers away form the comparison group.\n\n\\section{Results}\nTreated rents rose 11.2\\% more than comparison rents over the first two years. The effect was stronger for small apartments than for family units; the gap between the two types widened in the second year. Controlling for building age reduced the estimate only slightly.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_semicolon_p2",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Developers Read Unfamiliar Error Messages}\n\\begin{document}\n\\maketitle\n\n\\section{Background}\nDevelopers meet new error messages every week, and most of them resolve the problem without leaving the editor. Prior work has focused on message wording. We ask instead what developers look at first.\n\n\\section{Study}\nWe recorded eye movements of 31 developers who debugged three short programs. Participants scanned the line number before the message text; they skipped the stack trace when it ran longer than ten frames; they returned to the code before finishing the sentence they were reading. Experienced participants did all three more often than novices, and they also solved the tasks faster.\n\nWe also asked each participant to think aloud. Several said they treated the message as a hint rather than a diagnosis; others said they ignored it unless the first guess failed. Transcripts were coded by two authors with an agreement of 0.82.\n\n\\section{Implications}\nTool designers should place the line number and the failing expression near each other. Longer explanations belong behind an expandable control, since most readers never reach them. We leave a controlled test of this layout to future work.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_semicolon_p3",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Solvent Effects on the Hydrolysis of Activated Esters}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Overview}\nWe measured hydrolysis rates of four activated esters in six solvent mixtures at 25\\,$^\\circ$C. Reactions were followed by UV absorbance at 400 nm, and every run was repeated three times.\n\n\\section{Rate Trends}\nRates rose steadily as the water fraction increased; the nitrophenyl ester responded most strongly. The rate constants for the two fluorinated esters were nearly identical in pure acetonitrile, which indicates that polarity has little influence on the uncatalyzed pathway.\n\n\\section{Mechanistic Discussion}\nThe pattern fits a stepwise mechanism with a tetrahedral intermediate. Added buffer accelerated the reaction in the water-rich mixtures; the same buffer had no visible effect below 40\\% water. This points to general base catalysis that only becomes available when enough water is present to organize the transition state.\n\nEyring plots gave activation enthalpies between 52 and 61 kJ/mol for all four esters. The entropy terms were negative in every case; the magnitude grew with water content, as expected for a more ordered transition state. We did not attempt to separate solvent reorganization from specific hydrogen bonding.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_colon_p1",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Urban Heat Estimates from Rooftop Sensors}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe compare air temperature records from 140 rooftop sensors with a reference network of ground stations in a mid-sized coastal city. Rooftop sensors report summer nights that are 2.4 K warmer on average.\n\\end{abstract}\n\n\\section{Introduction}\nCitizen weather networks are growing quickly and many cities now use them to map urban heat. If the rooftop readings are biased, heat maps built from them will exaggerate the risk in dense districts and mislead planning decisions.\n\n\\section{Findings}\nWhy do the rooftop sensors disagree so strongly with the ground stations? The reason is simple: the sensors sat on south-facing roofs, where tar and metal flashing re-radiate heat long after sunset. When we restricted the comparison to the 38 sensors on shaded or green roofs, the night-time gap shrank to 0.5 K. Daytime differences were smaller and did not depend on roof type.\n\nWe therefore recommend that network operators record roof material and orientation as part of the sensor metadata. A simple correction based on those two fields removed about 70\\% of the bias in our sample, and it can be applied without changing any hardware.\n\n\\end{document}\n",
+   "marker": "The reason is simple"
+  },
+  {
+   "id": "vis_colon_p2",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Final Vowels and Tense Marking in a Fictional Dialect Corpus}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nThis paper examines how speakers of the Ardan dialect mark past tense when the final vowel is reduced. The dialect has attracted attention because its tense system seems to survive heavy phonetic erosion.\n\n\\section{Corpus and Method}\nWe analyze 62 hours of recorded conversation from 48 speakers in four villages. Each verb token was labeled for tense and for vowel duration, and two annotators resolved disagreements by discussion.\n\n\\section{Results}\nSpeakers rarely drop the final vowel in careful speech: it carries the tense marker and listeners rely on it. Fast speech behaves differently: the vowel shortens until tense is carried by pitch alone. Younger speakers showed the pitch pattern in 71\\% of fast-speech tokens, while speakers over sixty showed it in only 29\\%. Vowel duration alone predicted tense with an accuracy of 0.64 in fast speech, and adding pitch raised this to 0.88.\n\n\\section{Conclusion}\nThe Ardan tense system does not depend on a single cue. Pitch takes over from vowel length when speakers speed up, and the shift is further along in the younger generation.\n\n\\end{document}\n",
+   "marker": "Speakers rarely drop the final vowel in careful speech"
+  },
+  {
+   "id": "vis_colon_p3",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Missed Appointments After a Scheduling System Change}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nA regional clinic network saw missed appointments rise from 9\\% to 15\\% over one quarter. We trace the increase and describe how it was reversed.\n\\end{abstract}\n\n\\section{Background}\nThe network serves roughly 22,000 patients across five sites. Missed visits delay treatment and leave clinician time unused, so the rise prompted an internal review. Staff first suspected a seasonal illness wave, then a change in the patient mix at the largest site.\n\n\\section{Investigation}\nWe compared missed-visit rates by site, by clinician and by appointment type. None of these splits explained the increase, and rates rose at all five sites in the same month. The answer turned out to be mundane: the clinic had changed its scheduling software, and the new version sent reminder messages in the wrong time zone. Patients received their reminders at three in the morning and most of them never read them.\n\nOnce the time zone setting was corrected, missed visits fell back to 10\\% within six weeks. A follow-up survey of 300 patients confirmed that the late-night messages were the main complaint.\n\n\\end{document}\n",
+   "marker": "The answer turned out to be mundane"
+  },
+  {
+   "id": "vis_contrast_p1",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Gaze-Guided Reading Aids for Dense Technical Documentation}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe built a reading aid that highlights the line a reader is most likely to need next, using eye-tracking from a standard webcam. In a study with 24 developers, the aid shortened the time to locate an API parameter in long reference pages.\n\\end{abstract}\n\n\\section{Introduction}\nReference documentation for large libraries often runs to hundreds of pages, and developers rarely read it from the top. They arrive with a half-formed question, scan for a familiar token, and leave as soon as they find something that looks right. Webcam gaze estimation has become accurate enough to observe this behavior without special hardware, which makes it possible to adapt the page while the reader is still on it.\n\n\\section{Discussion}\nThe aid is not a replacement for careful reading but a way to pace it. Participants did not skim less; they skimmed with a destination. The highlighted line worked as an anchor rather than a summary, and readers treated it that way: after each detour into a neighboring section, they returned to the highlighted line before continuing. Instead of scanning headings for the third or fourth time, they used the anchor as a place to resume. We designed the reader to follow attention, not to direct it, and the interviews suggest that participants understood it in these terms.\n\nSeveral participants described a change in how they trusted the page. One developer said she stopped worrying about losing her place, and another said he used the anchor to remember which example he had already rejected. These comments came without prompting, and they match the logged behavior of returning to the anchor after leaving it.\n\nThe main limitation is calibration drift over long sessions. After about forty minutes, the estimated gaze position wandered enough that the highlight sometimes landed one line away from the intended target, and several participants said they ignored it until it was recalibrated.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_contrast_p2",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Seasonal Snowpack Memory in Alpine Catchments}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe examine how late-winter snowpack depth influences summer streamflow in 18 alpine catchments. Using a simple storage model fitted to gauge records, we show that catchments with deeper soils retain snowmelt signals well into August.\n\\end{abstract}\n\n\\section{Background}\nAlpine rivers depend on snowmelt, and water managers need to know how long a wet winter will keep the channels full. Most operational forecasts use a regression on peak snow water equivalent, which gives a single seasonal total and says little about timing.\n\n\\section{Interpretation of the Storage Model}\nThe fitted storage term is not a property of the snow but of the ground beneath it. Catchments with thick glacial till released water slowly, while thin-soiled ridges drained within weeks. Memory in these basins comes from subsurface storage rather than from the snowpack itself, so the same winter can produce very different Augusts in neighboring valleys.\n\nThis reading changes what a forecast should measure. Instead of tracking snow depth alone, a useful forecast must also describe soil depth and bedrock permeability. A model that treats every catchment as a bucket of equal size will overpredict summer flow in thin-soiled basins and underpredict it in deep ones.\n\nWe checked this explanation against two catchments where soil surveys were available. In both, the recession constant followed the mapped till thickness closely, and the residuals showed no trend with elevation or aspect. We therefore treat soil storage as the main control on summer recession in this region, and we recommend that operational forecasts add a simple soil term before adding more snow variables.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_contrast_p3",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Catalyst Poisoning in Palladium Cross-Coupling Under Continuous Flow}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nContinuous-flow reactors promise steadier cross-coupling yields than batch vessels, but catalyst activity often fades during long runs. We trace the fade to sulfur impurities in one commercial boronic acid lot and show that a short guard column restores activity.\n\\end{abstract}\n\n\\section{Results}\nWe ran a Suzuki coupling between an aryl bromide and a boronic acid in a packed-bed reactor with a supported palladium catalyst. Conversion started high and fell steadily over the first six hours when the boronic acid came from lot B, whereas lot A gave a flat profile throughout. Elemental analysis of the spent catalyst showed sulfur deposits only in the lot B runs.\n\n\\section{Discussion}\nThe fade is not a sign of palladium leaching but of surface poisoning. Leached metal would appear downstream, and we found none in the effluent. The deactivation also behaves like a titration rather than a decay: activity dropped in proportion to the amount of impurity delivered, not in proportion to time on stream. A fixed bed would therefore be consumed at a rate set by feed quality, and feed quality is something a lab can control.\n\nThis suggests treating the guard column as a consumable instead of a design flaw in the catalyst. A short bed of scavenger resin upstream removed the sulfur species and restored the lot A profile with lot B feed. Rather than screening ever more robust catalysts, a group working with variable reagent lots can protect the catalyst it already has. We expect the same logic to hold for other sulfur-sensitive couplings, though we have tested only this one.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_narrator_p1",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Peer Tutoring Schedules and Course Completion in Community Colleges}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study whether scheduling peer tutoring sessions in the first three weeks of a term changes course completion in introductory algebra. Across 31 sections, students offered early sessions finished the course more often than students offered sessions after the first exam.\n\\end{abstract}\n\n\\section{Results}\nWe randomized sections to early or late tutoring and tracked completion at the end of the term. Sections with early tutoring had a completion rate of 74 percent, while late-tutoring sections reached 66 percent. The difference held after adjusting for placement scores and for the number of part-time students in each section.\n\nTwo observations stand out. Attendance in the early condition was steady across the term, while attendance in the late condition rose sharply before the second exam and then fell away. Students who attended at least three early sessions rarely withdrew.\n\nThis section separates the two effects. The first is a direct benefit of tutoring on problem-solving skill. The second is a habit effect, in which students who start early keep coming back. Because the late condition offered the same number of sessions, the habit effect accounts for most of the gap, and the skill effect is small by comparison.\n\nOne case remains puzzling. A single evening section showed no benefit from early tutoring at all, even though its attendance matched the other early sections. The instructor reported that most of its students already worked with a private tutor, which may explain the null result, but we could not verify this.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_narrator_p2",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Latency Tail Behavior in Multi-Tenant Key-Value Stores}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nTail latency in shared key-value stores is dominated by a small number of heavy tenants. We present a admission scheme that caps the compaction debt a single tenant can impose, and show that it reduces 99.9th percentile read latency by more than a third on a production-like trace.\n\\end{abstract}\n\n\\section{Evaluation}\nWe replayed a 12-hour trace from a shared cluster onto a testbed of six storage nodes. The baseline allowed every tenant to write at full speed and let background compaction catch up. Our scheme throttled a tenant once its pending compaction bytes crossed a per-tenant budget.\n\nTwo observations stand out here. Median latency barely moved under either configuration, so the benefit is confined to the tail. Throttled tenants did see longer write latency, but only the three heaviest writers were affected.\n\nThe next part says where to look in the latency plots. Readers should compare the upper right of each curve, since that is where stalls from compaction appear. In the baseline, stalls cluster at the moments when two large tenants flush at once. With the budget in place, these stalls become shorter and are spread over more of the run.\n\nA final point deserves attention. The budget value mattered less than we expected: halving it changed the 99.9th percentile by under five percent. This suggests that operators can pick a conservative value without extensive tuning, although we have only tested a single hardware configuration and a single workload family.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_narrator_p3",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Dialect Contact and Vowel Merger in Two Coastal Fishing Towns}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe analyze recordings of 56 speakers from two neighboring fishing towns to ask whether the low back vowels have merged. Younger speakers in the larger town show a near-complete merger, while speakers in the smaller town keep a measurable distinction.\n\\end{abstract}\n\n\\section{Analysis}\nWe measured the first and second formants of the vowels in the words \\textit{cot} and \\textit{caught} at the midpoint of each vowel and normalized values within speaker. A merger was defined as an overlap of the two distributions that a classifier could not separate above chance.\n\nThe distinction survives in the smaller town for speakers over forty, and it has weakened sharply for those under thirty. In the larger town, even the oldest group shows partial overlap, and the youngest group shows none.\n\nThis section shows what the two towns have in common. Both display the same direction of change, with the vowels moving toward each other, and both show women leading men by a few years. The pattern fits a story in which the larger town acts as a source of the change and the smaller town follows with a delay.\n\nOne speaker in the smaller town remains hard to place. She grew up in the larger town, moved at age twelve, and keeps the distinction in careful speech but merges in casual speech. We return to her case below, since her pattern is unlike that of any other speaker in the sample, and the explanation we offer is tentative.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_prose_table_p1",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Comparing Grasp Planners for Cluttered Bin Picking}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe compare four grasp planners on a bin-picking task with overlapping, partly occluded objects. The learned planners handled occlusion better, but the analytic planner remained more reliable for rigid, simple shapes.\n\\end{abstract}\n\n\\section{Comparison of Planners}\nWe evaluated each planner on the same set of object piles and observed how it behaved under different conditions. Table~\\ref{tab:planners} summarizes our observations after several hundred trials per planner.\n\n\\begin{table}[t]\n\\centering\n\\caption{Qualitative Behavior of Four Grasp Planners}\n\\label{tab:planners}\n\\begin{tabular}{lll}\n\\toprule\nPlanner & Strength & Weakness \\\\\n\\midrule\nAnalytic & works well on simple rigid shapes & fails when objects overlap heavily \\\\\nPoint-cloud network & copes with partial views & sometimes grasps the wrong object \\\\\nDepth-image network & recovers quickly after a failed grasp & needs careful camera placement \\\\\nHybrid & combines both kinds of cues & slow to compute on large piles \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\nThe differences follow from what each planner assumes about the scene. The analytic planner reasons about contact geometry and therefore needs a clean view of each object. The learned planners absorb noise during training and degrade more gracefully when the view is incomplete.\n\nThe hybrid planner is attractive in principle, but its computation time grows with the number of visible objects, which limits its use in fast production lines. We expect that distilling the hybrid planner into a single network could remove most of this cost, and we leave that for future work.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_prose_table_p2",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Barriers to Adopting Telehealth Follow-Up in Rural Clinics}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe interviewed staff at nine rural clinics about why telehealth follow-up visits remained rare after a regional rollout. Connectivity mattered, but workflow and trust problems were at least as important.\n\\end{abstract}\n\n\\section{Findings}\nInterviews lasted about an hour and were coded by two researchers. We grouped the barriers into patient-side, clinic-side, and system-side categories. Table~\\ref{tab:barriers} gives a representative remark from each group.\n\n\\begin{table}[t]\n\\centering\n\\caption{Barriers to Telehealth Follow-Up by Source}\n\\label{tab:barriers}\n\\begin{tabular}{lp{4.2cm}p{4.2cm}}\n\\toprule\nSource & Typical Barrier & Typical Response \\\\\n\\midrule\nPatient & unreliable home internet and little privacy at home & offer a private room at the clinic \\\\\nClinic & no time set aside for video visits & block a fixed afternoon each week \\\\\nSystem & billing rules that are hard to follow & assign one staff member to learn them \\\\\nPhysician & worry about missing physical signs & use video only for stable conditions \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\nMost clinics had already tried at least one of these responses, and the ones that worked were cheap and local. The clinic that blocked a weekly afternoon reported the steadiest use, because patients and staff both knew when video visits would happen.\n\nWe were surprised by how often physicians raised concerns about missing physical signs. In clinics where one physician had used video for a few stable patients and seen no harm, other physicians became more willing to try it, which suggests that early local examples matter more than training sessions.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_prose_table_p3",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Tariff Pass-Through in Small Import-Dependent Retailers}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study how small retailers adjust shelf prices after a tariff change on imported kitchenware. Pass-through was incomplete in the short run and depended on how retailers managed supplier relationships.\n\\end{abstract}\n\n\\section{Retailer Strategies}\nWe interviewed owners of 22 small shops and sorted their pricing behavior into four strategies. The strategies differ in how quickly prices respond and in what the owners say they are protecting.\n\n\\begin{table}[h]\n\\centering\n\\caption{Retailer Pricing Strategies After the Tariff}\n\\label{tab:strategies}\n\\begin{tabular}{lll}\n\\toprule\nStrategy & Pricing Behavior & Owner's Stated Reason \\\\\n\\midrule\nAbsorb & hold prices for several months & keep regular customers loyal \\\\\nPass through & raise prices right away & avoid losing money on old stock \\\\\nSubstitute & switch to domestic suppliers & reduce exposure to future changes \\\\\nBundle & raise prices only on sets & hide the increase from shoppers \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\nThe absorb strategy was most common among shops with long-standing customers, and it rarely lasted beyond the next reorder. Owners who chose to pass through immediately tended to run thin margins and stock that turned over slowly.\n\nThe substitute strategy deserves a closer look because it changes the supply chain rather than the price. Shops that switched suppliers often paid more per unit, but they described the higher cost as insurance. Whether this insurance pays off depends on tariff policy over the next few years, which we cannot observe.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_number_list_p1",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Nutrient Uptake in Hydroponic Lettuce Under Variable Light}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe grew hydroponic lettuce under five light regimes and measured nutrient uptake and leaf mass. Results were consistent across two cultivars.\n\\end{abstract}\n\n\\section{Introduction}\nHydroponic lettuce is a common crop in controlled-environment agriculture, and growers adjust lighting to balance yield against electricity cost. Nutrient solutions are usually kept constant even when light changes, which may waste fertilizer.\n\n\\section{Results}\nWe harvested plants after 28 days and weighed fresh leaf mass. Under the lowest light regime, mean fresh mass was 41 g, nitrogen uptake was 0.8 g per plant, potassium uptake was 1.1 g, phosphorus uptake was 0.2 g, and calcium uptake was 0.5 g. Under the highest regime, mean fresh mass was 96 g, nitrogen uptake was 1.9 g, potassium uptake was 2.6 g, phosphorus uptake was 0.4 g, and calcium uptake was 1.0 g.\n\nThe medium regimes fell between these values. At 14 hours of light, fresh mass was 68 g and nitrogen uptake was 1.3 g. At 16 hours, fresh mass was 83 g and nitrogen uptake was 1.6 g. Electrical conductivity of the solution at harvest ranged from 1.2 to 1.9 mS per cm across regimes, and pH drifted from 5.8 to 6.4.\n\n\\section{Methods Note}\nAll plants were grown in the same chamber on adjacent shelves, with positions rotated weekly. Solution was replaced every seven days, and uptake was computed from the difference in ion concentration between fresh and spent solution.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_number_list_p2",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Model Compression for On-Device Speech Recognition}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe compress a streaming speech recognizer for deployment on low-power phones using pruning, quantization, and distillation. Word error rate and latency were measured on two public test sets.\n\\end{abstract}\n\n\\section{Evaluation}\nThe uncompressed model has 142 million parameters and reaches a word error rate of 5.1 percent on the clean set and 11.8 percent on the noisy set, with a median latency of 310 ms. After 50 percent pruning, the error rates were 5.3 and 12.2 percent, the parameter count fell to 71 million, and latency was 240 ms. With 8-bit quantization added, the error rates were 5.4 and 12.5 percent, the model occupied 71 MB, and latency was 170 ms. With 4-bit quantization instead, the error rates were 6.0 and 13.9 percent, the model occupied 36 MB, and latency was 150 ms.\n\nDistillation from the full model into a 40 million parameter student gave error rates of 5.9 and 13.1 percent at 120 ms. Combining distillation with 8-bit quantization gave 6.1 and 13.4 percent at 90 ms and 40 MB. Energy per utterance on the test phone was 1.9 J for the original model, 1.2 J after pruning, 0.8 J after 8-bit quantization, and 0.5 J for the distilled and quantized model.\n\n\\section{Setup Details}\nAll measurements used the same phone, with the screen off and the radio disabled. Each configuration was run three times and averaged.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_number_list_p3",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Early Warning Scores for Sepsis in Emergency Departments}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe develop and validate an early warning score for sepsis using routine vital signs and laboratory values from four emergency departments.\n\\end{abstract}\n\n\\section{Methods}\nWe extracted records for adult patients who presented with suspected infection. Vital signs, white cell counts, and lactate were recorded at triage and again after two hours. Missing values were imputed with the median from the same hospital. The data were split by hospital, with three used for development and one held out.\n\n\\section{Results}\nThe score identified sepsis within six hours of arrival for most cases that were later confirmed, and the calibration curve stayed close to the diagonal across risk strata.\n\n\\section{Conclusion}\nWe developed an early warning score for sepsis from routine data. The score reached an area under the curve of 0.87 in development and 0.83 in the held-out hospital, with a sensitivity of 81 percent and a specificity of 74 percent at the chosen threshold. Median time to alert was 2.4 hours, compared with 4.1 hours for clinician recognition, and the positive predictive value was 19 percent. The alert fired for 11 percent of all presenting patients, and 3 percent of alerted patients died within 48 hours without a documented sepsis diagnosis. Prospective evaluation is planned at the four sites.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_forward_ref_p1",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Uneven Carbon Recovery in Burned Foothill Forest Soils}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nWildfire changes what a forest soil can store. After a burn, the organic layer thins, microbial communities shift, and carbon that took decades to accumulate can leave in a single season. Recovery is rarely even. Across the nine sites, topsoil carbon returned to its pre-fire level within fifteen years at only two, and the slowest sites were still below half of their original stock after thirty. This spread matters for regional budgets, because most carbon models assume a single recovery curve for a whole biome.\n\nWe ask what explains the spread. Slope, burn severity and the mix of regrowing species are all plausible candidates, and earlier work has argued for each of them separately. We find that the density of surviving root networks predicts recovery time better than any of the three.\n\n\\section{Study Sites and Methods}\nWe sampled nine sites in the northern foothills, chosen to span a range of burn severity and elevation. Each site burned once between 1990 and 2008, and none had been logged afterward. At every site we took thirty soil cores to a depth of 30 cm along three transects. Carbon content was measured by dry combustion, and root density was estimated from washed fine-root mass.\n\nPre-fire carbon stocks were not measured directly. We reconstructed them from adjacent unburned stands of the same slope and aspect, which is the usual practice but adds uncertainty that we propagate through all later estimates.\n\n\\section{Results}\nRoot density at the time of the burn explained 68\\% of the variance in recovery time. Burn severity added little once root density was in the model, which suggests that severity matters mainly through the roots it kills.\n\n\\end{document}\n",
+   "marker": "the nine sites"
+  },
+  {
+   "id": "vis_forward_ref_p2",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Staggered Refresh Scheduling for Sharded Key-Value Stores}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nCache invalidation storms are a common source of tail latency in sharded key-value stores. When many entries expire together, the backing database receives a burst of reads that it cannot absorb, and the slowest requests wait behind the burst. Operators usually respond by adding jitter to expiry times, which helps but gives no guarantee about how much load the database will see in any one second.\n\nWe propose a scheduler that refreshes entries ahead of expiry and spreads the refreshes so that database load stays under a configured ceiling. On a production trace from a large messaging service, it lowers p99 latency by 14\\% compared with the probe we introduce below, and by 31\\% compared with fixed-interval refresh. The scheduler needs no change to clients and adds under two percent of memory overhead.\n\n\\section{Background}\nA sharded store partitions keys across nodes by hash. Each node holds a cache in front of a shared database, and entries carry a time-to-live. Refresh-ahead schemes renew an entry shortly before its time-to-live ends so that readers rarely see a miss.\n\n\\section{Baselines}\nWe compare against two baselines. The first renews every entry at a fixed fraction of its time-to-live. The second is an adaptive probe that samples a small share of keys each second, estimates the current database load from their response times, and delays refreshes when the estimate is high. The probe is cheap to run, but its load estimate lags behind sudden changes, which is the weakness our scheduler addresses by tracking queue depth at the database directly.\n\n\\end{document}\n",
+   "marker": "the probe we introduce below"
+  },
+  {
+   "id": "vis_forward_ref_p3",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Who Cuts Back When Power Prices Spike}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nWhen electricity prices spike, some households cut their use sharply while others barely change. Utilities have long treated this as noise around an average elasticity, and demand forecasts are built on that average. We argue that the difference is systematic and that it comes mainly from rationing slack. Households with little rationing slack have nothing left to give up when the price rises, so their demand looks inelastic even when they are very sensitive to cost.\n\nThis matters for policy. A surcharge aimed at peak hours will raise revenue from low-slack households without changing their behavior, and it will shift the load only among households that were already flexible. Using smart-meter records from 41,000 households over three winters, we find that the bottom quartile of rationing slack accounts for 62\\% of surcharge payments but only 11\\% of the peak reduction.\n\n\\section{Measuring Slack}\nWe define the rationing slack as the share of monthly consumption a household could drop without giving up heating or refrigeration. We estimate it from the gap between a household's usage on its coldest, most expensive days and its usage on mild days of similar tariff, after removing appliances that run on fixed cycles.\n\nThis definition has limits. A household that already lives frugally shows low slack even if it would respond to a large price change, and we cannot separate that case from a household with genuinely fixed needs. We discuss the bias this introduces in the robustness section.\n\n\\section{Data}\nThe records cover three winters and include hourly readings, tariff schedules and a postal-area income index. Households that moved during the period were dropped, which removed about six percent of the sample.\n\n\\end{document}\n",
+   "marker": "rationing slack"
+  },
+  {
+   "id": "vis_summary_jargon_p1",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Resuming Work After Notification Interruptions in Mixed Chat and Document Tasks}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nKnowledge workers switch between chat windows and documents dozens of times a day, and each switch can leave work half finished. In a field study of 86 office workers, those carrying high interruption debt took 2.3 times longer to resume their original task after a notification. A lightweight reminder bar that lists open subtasks cut the delay by a fifth, with the largest gains for the most heavily loaded users.\n\\end{abstract}\n\n\\section{Introduction}\nInterruptions are well known to cost time, but most studies count only the length of the interruption itself. The time a person needs to find their place again is harder to observe and is often larger. We instrumented the editors and chat clients of 86 workers for four weeks and logged every notification, every window switch and every edit.\n\nOur main finding is that the cost of resuming depends heavily on how much unfinished work a person has open when the notification arrives. People with few open items return to their task in seconds. People with many open items often start a different task first and return only after several minutes.\n\n\\section{Measures}\nWe define the interruption debt as the number of unfinished subtasks a user has left open when a new notification arrives. A subtask counts as open if the user has edited its document within the previous ten minutes and has not saved or closed it. We computed the debt at the moment of each notification and grouped users into terciles.\n\nResumption time is the interval between the notification and the next edit in the original document. Cases where the user never returned during the session were excluded, which removed 4\\% of the events.\n\n\\section{Reminder Bar}\nThe reminder bar sat at the edge of the editor and listed the open subtasks in order of last edit. Half of the participants had it during the second two weeks of the study.\n\n\\end{document}\n",
+   "marker": "interruption debt"
+  },
+  {
+   "id": "vis_summary_jargon_p2",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Early Failure of Zinc-Air Cells Under Fast Cycling}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nZinc-air cells promise cheap grid storage, but they often fail within a few hundred cycles. In a study of 120 laboratory cells, failure was rare below the plating cliff and nearly universal above it. Pulsing the current near the cliff extended mean cell life from 310 to 740 cycles at a small cost in round-trip efficiency.\n\\end{abstract}\n\n\\section{Introduction}\nThe main failure mode in rechargeable zinc cells is dendrite growth. Thin zinc spikes grow during charging, cross the separator and short the cell. Electrolyte additives slow the process, but none removes it, and the practical question for designers is how hard a cell can be pushed before the spikes take over.\n\nWe built 120 coin cells with identical electrodes and varied the charging potential in small steps. Each cell was cycled until its capacity fell to 80\\% of the starting value, and we imaged the zinc surface every fifty cycles.\n\n\\section{Defining the Threshold}\nDendrite mass does not rise smoothly with potential. It stays low over a wide range and then grows quickly. We call the potential at which dendrite mass first doubles within one hour of charging the \\emph{plating cliff}. We located it for each electrolyte batch by a short ramp test on spare cells, and the value varied by about 40 mV between batches.\n\nBecause the cliff shifts with electrolyte purity, every cell in the main experiment was assigned a charging potential relative to its own batch cliff rather than an absolute voltage. This made cells from different batches comparable and removed most of the batch-to-batch scatter in lifetime.\n\n\\section{Pulsed Charging}\nPulses of 200 ms at the cliff potential, followed by 800 ms of rest, let zinc ions redistribute between pulses. Cells charged this way grew visibly smoother deposits in the images.\n\n\\end{document}\n",
+   "marker": "plating cliff"
+  },
+  {
+   "id": "vis_summary_jargon_p3",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Adaptive Grip Force for Soft Fruit Picking}\n\\begin{document}\n\\maketitle\n\n\\textbf{TL;DR.} A gripper with more grip slack drops fewer strawberries. Tuning grip slack to ripeness cut bruising from 9\\% to 4\\% on a packing line, at the price of a 6\\% slower pick rate.\n\n\\section{Introduction}\nSoft fruit is hard to pick by machine. A gripper that closes too gently drops the fruit, and one that closes too firmly leaves bruises that show up days later in the shop. Growers currently rely on human pickers for most strawberries for exactly this reason.\n\nWe built a two-finger gripper with a pressure sensor in each fingertip and tested it on 3,200 strawberries across four ripeness grades. The controller picks a closing force from a short table indexed by the ripeness reading of a color camera.\n\n\\section{Controller Design}\nThe controller first closes the fingers until contact is detected. It then applies extra force on top of the contact level, and we call this extra closing force the grip slack. A larger slack holds the fruit more securely during the lift but raises the pressure on the skin. We tuned the slack separately for each ripeness grade by sweeping it over ten values and recording drops and bruises.\n\nRipe fruit needed the least slack, roughly a third of the value that worked for unripe fruit, because its skin bruises at lower pressure. A single slack value chosen for the whole line performed worse than the per-grade table on every measure we recorded.\n\n\\section{Evaluation}\nBruising was scored by an independent grader after two days of storage. The per-grade controller bruised 4\\% of fruit, against 9\\% for a fixed-force baseline, and the drop rate stayed under one percent in both cases. Pick time per fruit rose from 2.1 to 2.2 seconds because the controller waits for the pressure reading to settle.\n\n\\end{document}\n",
+   "marker": "grip slack"
+  },
+  {
+   "id": "vis_claim_drift_p1",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Weekly Peer Tutoring and Failure Rates in Introductory Statistics}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nIntroductory statistics has one of the highest failure rates among required university courses. We ran a controlled trial of weekly peer tutoring across 12 course sections and 1,450 students. Tutoring cut the failure rate by 40\\%, from 22\\% to about 13\\%. The effect was present for first-generation students and for continuing students alike.\n\\end{abstract}\n\n\\section{Introduction}\nStudents who fail a gateway course are much more likely to leave the university, so even small gains in pass rates can matter for retention. Institutions have tried office hours, online homework systems and supplemental instruction, with mixed evidence. Peer tutoring is cheap and easy to scale, but few trials have randomized it at the section level.\n\nWe randomly assigned 6 of 12 sections to receive a weekly one-hour tutoring session led by a trained upper-level student. The other six sections received the usual support. Instructors, exams and grading rubrics were shared across all sections.\n\nOur central result is that weekly peer tutoring cut the failure rate by 40\\% across the twelve sections, with similar gains in every demographic group we examined.\n\n\\section{Design}\nFailure was defined as a final grade below C minus. Attendance at tutoring was voluntary, and about 58\\% of students in tutored sections attended at least half of the sessions. We analyze all students by assignment, regardless of attendance.\n\n\\section{Conclusion}\nIn this trial, weekly peer tutoring reduced introductory statistics failures by about a quarter, and the benefit was concentrated among students who attended regularly. Because the program costs little, we recommend that departments with high failure rates adopt it and track attendance closely.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_claim_drift_p2",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Earlier Ice Breakup on Alpine Lakes Since 1990}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe analyze satellite and ground records for 58 alpine lakes between 1990 and 2024. Ice breakup now comes nine days earlier than it did at the start of the record. Rising spring air temperature accounts for most of this advance, and the relationship holds across elevations from 1,800 to 3,100 meters.\n\\end{abstract}\n\n\\section{Introduction}\nLake ice is a sensitive indicator of regional climate. It controls when sunlight reaches the water, when oxygen mixes downward and when migratory birds find open shoreline. Breakup dates have been studied intensively in lowland lakes, but alpine lakes are poorly sampled because they are remote and often covered by cloud in spring.\n\nWe assembled breakup dates for 58 lakes from optical and radar imagery, checked against gauge photographs at 11 lakes. We then compared the dates with gridded temperature, precipitation and snow-depth records.\n\nOur main finding is that breakup has advanced by nine days since 1990 and that rising spring air temperature explains most of the advance.\n\n\\section{Data}\nBreakup was defined as the first day on which more than half of the lake surface was open water. Satellite passes were available every three to six days, so we interpolated between the last ice-covered and first open scene. The resulting dates agreed with the photographs to within two days at all 11 reference lakes.\n\n\\section{Conclusion}\nBreakup on alpine lakes now arrives nine days earlier than in 1990. The advance is driven mainly by thinner winter snow cover from shifting precipitation patterns, with air temperature playing only a minor role. Monitoring programs should therefore track snow depth alongside temperature when they interpret changes in lake ice.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_claim_drift_p3",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Evening Dosing of Antihypertensive Medication in Older Adults}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nTiming of blood pressure medication is often left to patient convenience. In a randomized crossover trial of 214 adults aged 65 or older with treated hypertension, evening dosing consistently lowered morning systolic pressure by 6 mmHg relative to morning dosing. The reduction appeared in every subgroup defined by age, sex and drug class.\n\\end{abstract}\n\n\\section{Introduction}\nBlood pressure follows a daily rhythm, and the early-morning surge is linked to strokes and heart attacks. A pill taken at breakfast may have worn off by the following dawn, which is when protection is most needed. Small studies have suggested that moving the dose to the evening helps, but they were short and mostly unblinded.\n\nWe enrolled 214 older adults who were already taking a once-daily medication and assigned them in random order to six weeks of morning dosing and six weeks of evening dosing, with a two-week washout in between. Pressure was recorded by a wearable cuff every thirty minutes for 24 hours at the end of each period.\n\nOur central result is that evening dosing consistently lowered morning systolic pressure by 6 mmHg, with no increase in nighttime dizziness or falls.\n\n\\section{Methods}\nParticipants kept their usual drug and dose, and only the clock time of the pill changed. Analysts were blinded to the dosing order. Morning pressure was the mean reading between 6 and 9 a.m.\n\n\\section{Conclusion}\nIn this trial, evening dosing may slightly lower morning systolic pressure, by roughly 6 mmHg, in some older adults. The finding is encouraging but modest, and larger trials should confirm it before guidelines change.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis_general_n1",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Partner Loss in Small Alpine Meadows: Evidence for a Pollinator Network Threshold}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nSmall meadows appear to hold fewer pollinator partners per plant than large ones, but the size of the loss and the area where it begins are unclear. We surveyed 24 alpine meadows over three summers and found that mean partner count per plant falls by 31\\% in meadows smaller than 2 ha. We call this drop the partner cliff, meaning the sharp decline in partners per plant below a critical meadow area. The cliff appears in every summer and persists after controlling for plant richness.\n\\end{abstract}\n\n\\section{Introduction}\nAlpine meadows are patchy habitats, and roads, grazing and ski runs have cut many of them into fragments (Brandvold, 2016). Earlier surveys counted species per meadow but rarely followed individual plants. Our central result is that mean partner count per plant falls by 31\\% in meadows smaller than 2 ha, which we call the partner cliff. Section 2 describes the survey, Section 3 reports the results, and Section 4 discusses what the cliff implies for meadow restoration.\n\n\\section{Experimental Setup}\n\\textbf{Sites.} We selected 24 meadows between 1,900 and 2,400 m, of which 11 were smaller than 2 ha.\n\n\\textbf{Sampling.} Each meadow was watched for 20 minutes per plant on 12 plants, three times per summer, from 2023 to 2025.\n\n\\textbf{Partners.} A partner is any insect taxon that touched the reproductive parts of a focal plant at least once.\n\n\\section{Results}\nSmall meadows lose nearly a third of their partners per plant. Mean partner count was 5.2 in meadows of at least 2 ha and 3.6 in smaller ones, a drop of 31\\%. The drop was similar in each year, as Table 1 shows. Plant richness differed little between the two groups; the median was 17 species in large meadows and 16 in small ones.\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lrrr}\n\\hline\nYear & Large Meadows & Small Meadows & Drop (\\%) \\\\\n\\hline\n2023 & 5.1 & 3.6 & 29 \\\\\n2024 & 5.4 & 3.6 & 33 \\\\\n2025 & 5.1 & 3.5 & 31 \\\\\n\\hline\n\\end{tabular}\n\\caption{Mean Partners per Plant by Meadow Size}\n\\end{table}\n\n\\section{Conclusion}\nAcross 24 meadows and three summers, mean partner count per plant fell by 31\\% in meadows smaller than 2 ha. This partner cliff suggests that restoration should aim first at joining meadows that sit just under the 2 ha line.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis_general_n2",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Regional Place-Name Variants in Radio Transcripts}\n\\begin{document}\n\\maketitle\n\n\\section{Corpus and Variant Types}\nWe collected 310 hours of regional radio transcripts, broadcast between 06:00 and 22:00, and extracted every spoken city name. Following earlier work on toponym variation (Okafor, 2019; Lindqvist, 2021), we treat a variant as any surface form that differs from the official gazetteer spelling.\n\nThe gazetteer covers cities such as Paris, France; Rome, Italy; and Lagos, Nigeria, and we matched each mention to one entry. Three variant types occurred: anglicized spellings, clipped forms and nicknames. Anglicized spellings were the most common, with 1,204 tokens, followed by clipped forms with 377 and nicknames with 95.\n\nThe afternoon call-in show aired at 14:30 on weekdays and produced the highest share of nicknames. One host described the effect this way: \\emph{``Listeners shorten a city name the moment they feel at home with it.''} The pattern fits a familiarity account in which speakers prefer short forms for places they discuss often, and it matches the ratio of clipped to full forms in the call-in data, which was 3:1.\n\nA stricter reading of the evidence would require a control corpus of scripted news. Such a corpus exists for this region, and we use its 40 hours as a baseline for the comparison in the next section.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis_general_n3",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Estimating Price Pass-Through with a Smooth Demand Curve}\n\\begin{document}\n\\maketitle\n\n\\section{Model}\nWe study pass-through, the share of a cost change that reaches consumer prices, in a market with a smooth demand curve. Let quantity be $q = f(p; \\theta)$, where $p$ is price and $\\theta$ is a parameter vector, and let observed prices lie in the interval $[a; b]$. The cost shock $c$ enters through the first-order condition\n\\begin{align}\np^{*} &= \\arg\\max_{p \\in [a; b]} (p - c)\\, f(p; \\theta), \\\\\n\\rho &= \\frac{\\partial p^{*}}{\\partial c}.\n\\end{align}\nThe object of interest is $\\rho$. Unlike the fixed-effects estimator of Marlowe (2018), which fixes $\\rho$ across all price levels, our estimator lets $\\rho$ vary with $p$ because the curvature of $f$ changes over the interval.\n\n\\section{Estimates}\nPass-through is incomplete in our sample and rises with price. We use 8,412 weekly price observations from 96 grocery stores. The mean estimate of $\\rho$ is 0.62, with a standard error of 0.04. In the lowest price quartile the estimate is 0.48, and in the highest quartile it is 0.71. The ratio of low-quartile to high-quartile pass-through is therefore about 2:3, and the gap is significant at the 1\\% level.\n\nStores in the upper quartile also adjusted prices faster. Their median delay after a cost shock was 9 days, against 16 days in the lowest quartile.\n\nThe pattern is consistent with menu costs that matter less for expensive items.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis_general_n4",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Batching Small Writes in a Log-Structured Key-Value Store}\n\\begin{document}\n\\maketitle\n\n\\section{Design}\nOur store appends every update to a log and compacts the log in the background. Small writes dominate our workload, so a naive implementation pays one durability call per update. The cost is clear: every flush waits for a full \\texttt{fsync}. We therefore group updates that arrive within a short window and issue one call per group.\n\nThe write path in the prototype follows the sequence \\texttt{append(buf); flush(); fsync(fd);} for each group, and a group closes when it holds 64 updates or when 200 microseconds have passed. Readers never see a partial group, because the index is updated only after the call returns.\n\n\\section{Experimental Setup}\n\\textbf{Hardware.} All runs used a single server with 32 cores, 128 GB of memory and one NVMe drive.\n\n\\textbf{Workload.} Keys were 16 bytes and values 128 bytes. The read-to-write ratio was 3:1, and clients issued requests in a closed loop.\n\n\\textbf{Baselines.} We compared against the same store with batching disabled, and against the group-commit scheme of Halvorsen and Ng (2017), which closes a group only on a timer.\n\n\\section{Results}\nBatching raises write throughput by a factor of 4.3 at 64 clients. Throughput rose from 41,000 to 176,000 writes per second, and median write latency fell from 1.9 ms to 0.7 ms. The 99th-percentile latency also improved, from 6.8 ms to 3.1 ms. The timer-only scheme of Halvorsen and Ng reached 118,000 writes per second under the same load, since its fixed window leaves the drive idle at low arrival rates.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis_general_n5",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Echo Prompting for Read-Aloud Sessions with a Tutor Robot}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nChildren in early primary grades often stall when they meet an unfamiliar word while reading aloud. We test echo prompting, a tutoring move in which a robot repeats the last phrase the child read, with rising intonation, to invite a retry. In a study of 58 children aged 6 to 8, sessions with echo prompting produced 22\\% more self-corrected words than sessions with a neutral robot. Teachers rated the interaction as natural in most sessions.\n\\end{abstract}\n\n\\section{Introduction}\nReading aloud is a core classroom activity, yet a teacher can listen to only one child at a time. Robot tutors can fill part of that gap, but a tutor that corrects every error tends to interrupt the child's thinking. We take a lighter approach and let the child find the error. Our central finding is that echo prompting yields 22\\% more self-corrected words than a neutral robot. The rest of the paper presents the robot's behaviour, the classroom study and a discussion of limits.\n\n\\section{Study}\nEach child read a short story twice, once with each robot, in a counterbalanced order. A session lasted about ten minutes and took place in a quiet corner of the classroom.\n\nWe counted a word as self-corrected when the child changed an initial misreading without any help from an adult. Children produced 9.4 self-corrections per session with the echo robot and 7.7 with the neutral one. Two teachers coded 20\\% of the sessions independently, and their agreement was high (Cohen's $\\kappa = 0.87$).\n\nOne teacher wrote afterwards: \\emph{``She did not look at me once; she kept her eyes on the robot.''} Others made similar remarks, and we return to them in the discussion.\n\n\\section{Conclusion}\nEcho prompting gave children 22\\% more self-corrected words than a neutral robot in a study of 58 children. A longer study would show whether the gain lasts beyond the first weeks.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis_general_n6",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Activation Energy of a Silane Coupling Reaction in Dilute Solution}\n\\begin{document}\n\\maketitle\n\n\\section{Rate Law}\nWe fit the disappearance of the silane precursor to a power-law rate expression with Arrhenius temperature dependence,\n\\begin{align}\nr &= k\\,[A]^{m}[B]^{n}; \\quad k = A_0\\, e^{-E_a/RT}, \\\\\n\\ln k &= \\ln A_0 - \\frac{E_a}{R}\\,\\frac{1}{T}.\n\\end{align}\nHere $[A]$ and $[B]$ are the molar concentrations of the silane and the hydroxyl partner, and $E_a$ is the activation energy. A plot of $\\ln k$ against $1/T$ is a straight line whose slope gives $-E_a/R$. Let $g: \\mathbb{R}_{>0} \\to \\mathbb{R}$ denote the map from temperature to $\\ln k$.\n\nThe fitted orders were $m = 1.02 \\pm 0.05$ and $n = 0.98 \\pm 0.06$, so the reaction is first order in each reagent. Across the five temperatures from 298 K to 338 K, the rate constant rose from $1.4 \\times 10^{-4}$ to $2.9 \\times 10^{-3}$ L mol$^{-1}$ s$^{-1}$. The resulting activation energy is $52 \\pm 3$ kJ mol$^{-1}$, which is close to the value reported for a related silane by Duarte et al. (2015).\n\n\\appendix\n\\section{Sample Preparation}\n\\textbf{Reagents.} Toluene was dried over molecular sieves for 48 hours before use. The silane was distilled under reduced pressure and stored under argon.\n\n\\textbf{Kinetic Runs.} Each run started when the hydroxyl partner was injected into the thermostated cell. Spectra were recorded every 30 s for the first 10 min and every 2 min afterwards.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis_general_n7",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Early Mobilization After Hip Fracture Surgery and Length of Stay}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nDelays in getting patients out of bed after hip fracture surgery are common. In a prospective cohort of 412 patients across four hospitals, mobilization within 12 hours of surgery reduced median length of stay from 9 days to 7 days. The effect held after adjusting for age, frailty and anaesthesia type. We define early mobilization as standing with assistance within 12 hours of leaving the operating room.\n\\end{abstract}\n\n\\section{Introduction}\nHip fracture is a leading cause of hospital admission in older adults, and each extra day in hospital raises the risk of delirium and infection \\cite{ruiz2017; hale2020}. Guidelines recommend mobilization on the day after surgery. We ask whether a tighter window helps. Our main result is that mobilization within 12 hours of surgery reduced median length of stay from 9 days to 7 days among 412 patients. We describe the cohort first, then the outcomes, and then the practical limits of the finding.\n\n\\section{Methods}\nPatients were enrolled between 2022 and 2024. Physiotherapists visited at 08:00 and 14:30 on weekdays, and a nurse-to-patient ratio of 1:4 was typical on the wards. Of the 412 patients, 168 were mobilized within 12 hours and 244 later. Unlike the randomized trial of Ostrander (2018), which excluded patients with dementia, we kept them, since they make up a large share of real admissions.\n\n\\section{Results}\nEarly mobilization shortened hospital stays by two days at the median. The median stay was 7 days (interquartile range 5 to 9) in the early group and 9 days (7 to 13) in the later group. Thirty-day readmission was 11\\% against 14\\%, a gap that was too small to separate from chance. Delirium occurred in 17\\% of the early group and 26\\% of the later group.\n\n\\section{Conclusion}\nIn this cohort of 412 patients, mobilization within 12 hours of surgery reduced median length of stay from 9 days to 7 days. Wards that cannot staff early rounds will see little of this benefit.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis_general_n8",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Calibrating Gripper Slip Detection on a Low-Cost Robot Arm}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nA gripper that cannot tell when an object is slipping will either squeeze too hard or drop things. Commercial tactile sensors solve this but cost several times more than the arm itself. We ask how far a single motor-current signal can go. Slip events, meaning moments when the object moves relative to the fingertips, leave a small ripple in the current, and we train a small classifier to spot it.\n\nTwo earlier systems are close to ours. Vasquez and Lim (2020) use a camera mounted on the wrist and need good lighting; our detector uses only current and works in a dark box. The price of that choice is a lower ceiling on accuracy for very light objects.\n\n\\section{Method}\nWe sample the current at 2 kHz and cut it into windows of 64 samples. The classifier is a three-layer network with 1,850 parameters, small enough to run on the arm's microcontroller. It outputs $\\hat{y} = h(x; w)$, the slip probability for a window $x$ under weights $w$.\n\n\\section{Experimental Setup}\n\\textbf{Objects.} We used 18 household objects weighing between 20 g and 900 g.\n\n\\textbf{Trials.} Each object was lifted 50 times, and an operator tilted the object by hand at random moments to cause a slip.\n\n\\section{Results}\nThe detector catches 94\\% of slips with a false alarm rate of 3\\%. On the 12 objects heavier than 100 g the catch rate reaches 97\\%, while on the six lighter ones it drops to 87\\%. Median detection delay was 35 ms, short enough for the controller to raise grip force before the object leaves the fingertips in 91\\% of caught events. The light objects remain the main weakness, and a higher sampling rate is the first remedy we will try.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis_general_n9",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Thermal Tolerance Shifts in Alpine Stonefly Larvae}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe ask whether warmer headwater streams raise the heat tolerance of alpine stonefly larvae. Across 14 streams, larvae from sites that were 2\\,$^\\circ$C warmer lost coordination at water 1.3\\,$^\\circ$C hotter than larvae from cold sites. We call this gap the \\emph{tolerance offset}, the difference in critical temperature between a warm-site and a cold-site population raised under identical conditions. The offset was largest in the smallest larvae.\n\\end{abstract}\n\n\\section{Introduction}\nCold-water insects are often assumed to have little room to adapt to warming, because their thermal limits sit close to summer stream temperatures (Moreau, 2017; Lindqvist and Aoki, 2021). Field surveys cannot separate adaptation from short-term acclimation, since larvae in warm streams have also simply lived in warm water. Moreau (2017) compared wild-caught larvae and therefore could not make this separation. We raised eggs from both kinds of site in a common aquarium for 90 days before testing. Our central result is that larvae from sites 2\\,$^\\circ$C warmer tolerated water 1.3\\,$^\\circ$C hotter, a tolerance offset that survives common rearing.\n\nSection 2 describes the rearing and the heat-ramp assay, Section 3 reports the offset by body size, and Section 4 discusses what the offset implies for headwater communities.\n\n\\section{Methods}\nEach larva was placed in a chamber warmed at 0.3\\,$^\\circ$C per minute, and we recorded the temperature at which it could no longer right itself. We modeled the probability of coordination loss as $P(\\text{loss} \\mid T; \\beta)$ with a logistic link, where $\\beta$ collects the site and size effects. Larvae were tested in groups of ten at 09:00 and again at 14:30, which let us check for a time-of-day effect; none appeared.\n\n\\section{Results}\nThe tolerance offset was 1.3\\,$^\\circ$C overall, with a 95\\% interval of 0.9 to 1.7\\,$^\\circ$C. Among larvae under 6\\,mm (n = 112) the offset was 1.8\\,$^\\circ$C, while among larvae over 9\\,mm (n = 87) it fell to 0.7\\,$^\\circ$C. Survival to the assay did not differ between site types (91\\% and 93\\%). Larvae from the warmest three streams, including Kellen Brook, Harrow Beck and the upper Sorrel, showed the highest critical temperatures of all.\n\n\\section{Conclusion}\nLarvae from streams 2\\,$^\\circ$C warmer tolerated water 1.3\\,$^\\circ$C hotter after 90 days of shared rearing. The offset is therefore at least partly heritable, and it is strongest in the youngest, smallest stages.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis_general_n10",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Rationing Rules in Small Fisheries Cooperatives}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nMany fishing cooperatives cap the daily catch of each member. Economists usually model such caps as a quota on a shared stock, yet the cooperatives we studied set them by habit and revise them rarely; the rules were often older than the boats that obeyed them. We ask how much income a cap of this kind actually redistributes between members.\n\nWe define the \\emph{catch gap} as the ratio of the highest to the lowest monthly catch among members of one cooperative. A gap of 3:1 means the best boat lands three times what the weakest does. Without a cap, the median gap in our sample was 3.4:1; with a cap, it was 2.1:1.\n\n\\section{Data}\nWe collected landing records from 31 cooperatives over six years, covering 1{,}204 member-years. Cooperatives came from several regions, for example Galway, Ireland; Vigo, Spain; and Trondheim, Norway. Prices were converted to a common currency at the annual mean rate. In the payment records, the line items read ``cap adjustment'' and ``fuel share,'' and we treated both as transfers between members.\n\nTwo features of the data matter for what follows. First, caps changed in only 9 of the 31 cooperatives during the period, so most of our variation is across cooperatives rather than within them. Second, members who left a cooperative are missing after their final season, which we handle with an exit indicator.\n\n\\section{Results}\nCaps compress income. Cooperatives with a cap had a median catch gap of 2.1:1 against 3.4:1 without one, and the difference holds after controlling for fleet size and port (coefficient $-0.9$, standard error $0.3$). The effect was larger where the cap was binding on more than half of landing days.\n\nIn contrast to the cost-sharing account of Brandt (2015), who argued that fuel pooling drives most of the compression, we find that the cap explains roughly two thirds of the narrowing and pooling the remainder. We read this as evidence that a simple cap does most of the redistributive work, though our design cannot rule out that cooperatives with a taste for equality adopt both.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis_general_n11",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Tail Latency Under Mixed Read and Write Load in a Log-Structured Store}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe measure how background compaction affects tail latency in a log-structured key-value store. Moving compaction to a dedicated core cut the 99th-percentile read latency from 41\\,ms to 17\\,ms on a mixed workload, a 59\\% reduction, at a cost of 6\\% lower write throughput. We call the interval during which compaction delays foreground reads the \\emph{stall window}, and we show that its length, not its frequency, explains most of the tail.\n\\end{abstract}\n\n\\section{Introduction}\nLog-structured stores merge sorted files in the background, and that merging competes with foreground requests for disk and CPU. Earlier work has focused on throttling the compaction rate (Okafor and Lin, 2018; Varga, 2020). We take a different route and isolate compaction on its own core. This paper shows that isolation shortens the stall window and lowers the 99th-percentile read latency from 41\\,ms to 17\\,ms for a small loss in write throughput. Section 2 describes the setup, Section 3 reports results, and Section 4 concludes.\n\n\\section{Experimental Setup}\n\\textbf{Hardware.} All runs used a 16-core server with 64\\,GB of memory and a single NVMe drive.\n\n\\textbf{Workload.} We issued 70\\% reads and 30\\% writes over 200 million keys with a Zipfian skew of 0.9, using 64 client threads. Each run lasted 20 minutes after a 5-minute warm-up.\n\n\\textbf{Configuration.} Compaction was controlled through the flags \\texttt{--compact-core=3; --compact-threads=2} in the isolated condition and left at defaults otherwise. We repeated every run five times and report medians.\n\n\\section{Results}\nIsolating compaction lowers tail latency at every percentile we measured, and Table~\\ref{tab:lat} gives the numbers.\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lrrr}\n\\hline\nCondition & p50 (ms) & p99 (ms) & Writes (k/s) \\\\\n\\hline\nDefault & 2.1 & 41 & 188 \\\\\nThrottled & 2.3 & 29 & 171 \\\\\nIsolated & 2.0 & 17 & 177 \\\\\n\\hline\n\\end{tabular}\n\\caption{Latency and write throughput by compaction condition.}\n\\label{tab:lat}\n\\end{table}\n\nThrottling helped less than isolation and cost more throughput. The stall window averaged 380\\,ms under the default and 90\\,ms when isolated.\n\n\\section{Conclusion}\nDedicating one core to compaction cut 99th-percentile read latency from 41\\,ms to 17\\,ms, with 6\\% lower write throughput. The gain comes from a shorter stall window.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis_general_n12",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Clinic Staff Triage Messages in a Patient Portal}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nPatient portals have moved a large share of clinic contact from the telephone to written messages. Staff who once answered a ringing line now sort a queue, and we know little about how they decide what to read first. We interviewed 19 front-desk staff and nurses at four clinics and observed their queues for a total of 36 hours.\n\nOur main finding is that staff triage by sender history rather than by message content, and they do so because the portal shows the sender's last visit but only a truncated preview of the text. This matters for design, since a preview that surfaces symptom words could change what gets read first.\n\n\\section{Method}\nWe observed sessions beginning at 08:00 and ended each at 14:30, which covered the busiest part of the day. Interviews lasted 25 to 50 minutes. We coded transcripts with three themes: \\emph{queue sorting}, which covers how staff order messages; \\emph{escalation}, the hand-off of a message to a nurse; and \\emph{deferral}, leaving a message unread for later. Two authors coded independently and agreed on 88\\% of segments before resolving the rest.\n\n\\section{Findings}\nStaff ordered messages by sender recency far more often than by anything in the text. Of 412 observed openings, 301 (73\\%) followed the recency order, 64 (16\\%) followed a flagged keyword, and the remainder had no clear rule. One nurse described the habit this way: ``If I saw them last week, I read them first, because I know the story.''\n\nEscalation was rarer and more content-driven. Only 38 messages were escalated in the observed sessions, and in 31 of them the staff member had opened the full text. Deferral was common; staff left roughly one message in five unread at the end of a session, usually because the preview suggested a refill request.\n\nStaff were not unaware of the risk. Several described a private rule of thumb for long previews, and two clinics had a written list of words that should always trigger a read. The list at one site named chest pain, bleeding and shortness of breath, and nothing else.\n\n\\section{Discussion}\nThe design implication is simple: show more of the text before the first click. A longer preview would let recency and content compete on equal terms, and our observations suggest that staff would use it.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis_general_n13",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Station Records and the Warming of Coastal Winters}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWinter minimum temperatures at 22 coastal stations rose by 1.1\\,$^\\circ$C between 1985 and 2020. We introduce the \\emph{frost-day deficit}, which measures the yearly count of days below 0\\,$^\\circ$C relative to the 1961--1990 average, and we find that the deficit grew by 14 days over the record. Stations in the north warmed more than stations in the south.\n\\end{abstract}\n\n\\section{Introduction}\nCoastal winters are changing faster than inland winters in several regional assessments (Halvorsen, 2016; Mbeki and Sato, 2019). Most assessments rely on gridded products, which smooth over the sea-land boundary. Hence we return to raw station records. Our headline result is that winter minima at 22 coastal stations rose by 1.1\\,$^\\circ$C between 1985 and 2020, and that the frost-day deficit grew by 14 days. The rest of the paper explains the data and checks the result against two alternative explanations.\n\n\\section{Data and Stations}\nThe 22 stations span three regions: Bergen, Norway; Tromsø, Norway; Reykjavik, Iceland; Aberdeen, Scotland; Cork, Ireland; and Brest, France are representative. Each has at least 33 of 36 winters with fewer than five missing days. We excluded stations that moved by more than 2\\,km, which removed four candidates.\n\nWe fit a linear trend to the winter minimum $T_{\\min}(y)$ for each station and pooled the slopes with a random-effects model, $\\hat{\\beta} = \\sum_i w_i \\beta_i / \\sum_i w_i$, where the weights $w_i$ are inverse variances.\n\n\\section{Results}\nThe pooled trend was 0.31\\,$^\\circ$C per decade, giving the 1.1\\,$^\\circ$C rise over 36 years. Northern stations (above 60\\,$^\\circ$N, n = 7) warmed by 1.6\\,$^\\circ$C; southern stations (n = 15) warmed by 0.9\\,$^\\circ$C. The frost-day deficit grew by 14 days on average, from 3 days in 1985 to 17 days in 2020. Dropping the three stations with the longest gaps changed the pooled trend by less than 0.02\\,$^\\circ$C per decade.\n\n\\section{Conclusion}\nWinter minima at 22 coastal stations rose by 1.1\\,$^\\circ$C between 1985 and 2020, and the frost-day deficit grew by 14 days. The northern stations drove much of the signal, and the result does not depend on any single station.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis_general_n14",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{A Kernel Estimator for Sparse Reaction Networks}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nReaction networks in dilute solution are often observed only at a few time points, so rate constants must be recovered from short, noisy series. We propose an estimator that smooths the observed concentrations with a kernel before fitting the rate law, and we show that it recovers rate constants to within 8\\% on simulated networks of up to 40 species.\n\nLet $c: [0, T] \\to \\mathbb{R}^n_{\\ge 0}$ denote the vector of concentrations, and let $k \\in \\mathbb{R}^m_{>0}$ be the unknown rate constants. A \\emph{sparse series} is one with fewer than five observations per characteristic time of the fastest reaction. The estimator is built for this regime. Kernel methods for kinetics have been studied before (Ferreira, 2012; Takeda and Rowe, 2016), but those papers assume dense sampling and do not address the sparse case.\n\n\\section{Estimator}\nWe write the rate law as $\\dot{c}(t) = S\\,r(c(t); k)$, where $S$ is the stoichiometric matrix and $r$ gives the reaction fluxes. The smoothed trajectory is\n\\begin{align}\n\\hat{c}(t) &= \\sum_{j=1}^{N} \\alpha_j\\, K(t, t_j; h), \\\\\n\\hat{k} &= \\arg\\min_{k} \\int_0^T \\big\\| \\dot{\\hat{c}}(t) - S\\,r(\\hat{c}(t); k) \\big\\|^2 \\, dt,\n\\end{align}\nwhere $K(\\cdot, \\cdot; h)$ is a Gaussian kernel with bandwidth $h$, and the coefficients $\\alpha_j$ are fit by ridge regression. The bandwidth is chosen by leave-one-out error on the observed points. The interval $[a; b]$ of admissible bandwidths is set to span from half the smallest to twice the largest observation gap.\n\n\\section{Simulation Study}\nWe generated 200 random networks with between 10 and 40 species, drew rate constants log-uniformly over three orders of magnitude, and sampled each series at 6 to 12 time points with 5\\% multiplicative noise. The median relative error in $\\hat{k}$ was 8\\% for the kernel estimator, against 19\\% for direct finite differences and 12\\% for a spline smoother. Error grew with network size, reaching 14\\% at 40 species, but stayed below that of both baselines at every size. The estimator failed to converge on 6 of the 200 networks, all of which contained a reversible pair with nearly equal forward and backward rates.\n\n\\section{Conclusion}\nSmoothing with a kernel before fitting recovers rate constants of sparse series to within 8\\% on simulated networks of up to 40 species. The method struggles only when forward and backward rates are nearly equal.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis_general_n15",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Grasp Retries in a Low-Cost Sorting Robot}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nA sorting arm that retries a failed grasp should know when to stop. We study a \\emph{retry budget}, the maximum number of grasp attempts the arm makes on one object before it sets the object aside. On a bench of 3{,}600 mixed items, a budget of three attempts raised the sorted fraction from 88\\% to 96\\% and added 4 seconds per hundred items. We recommend a budget of three for arms of this class.\n\\end{abstract}\n\n\\section{Introduction}\nLow-cost arms drop objects often. Each drop wastes a few seconds, but abandoning an object after one miss wastes the object, which a person must later sort by hand. The retry budget sits between these costs. A budget of three attempts raised the sorted fraction from 88\\% to 96\\% on our bench, at a cost of 4 seconds per hundred items, and we recommend it for arms of this class. We describe the arm and the bench next, then the results and the limits of the study.\n\n\\section{Results}\nMost of the gain came from the first retry. With no retries the arm sorted 88\\% of 3{,}600 items; one retry raised this to 94\\%, two to 95.6\\%, and three to 96\\%. The mean cycle time rose from 5.2 to 5.4 seconds per item. Small, smooth items such as buttons and coins failed most often, and they accounted for 71\\% of the final unsorted set.\n\nThe gain was not uniform across the work day. Between 13:00 and 15:00 the arm's gripper was warmest and slipped more, and the first retry recovered 9 points there against 4 points in the morning.\n\n\\section{Limits}\nWe tested one gripper design and one lighting setup, so the budget may not carry over to suction grippers. We also did not vary the conveyor speed.\n\n\\appendix\n\\section{Bench Details}\n\\textbf{Items.} The 3{,}600 items came from 40 categories with 90 items each, including buttons, coins, bottle caps, and small tools.\n\n\\textbf{Camera.} A single overhead camera at 30 frames per second supplied the grasp point; the same model was used in every run.\n\n\\textbf{Gripper.} A two-finger parallel gripper with rubber pads, set to 12\\,N closing force.\n\n\\textbf{Runs.} Each retry budget was run on a fresh shuffle of the full item set, and we report the mean over three shuffles.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
   }
  ]
 }

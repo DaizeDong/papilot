@@ -3,7 +3,9 @@
 A positive case passes when its class's rule reports the defect and is marked
 xfail while it is missed, so the suite stays green and every newly caught case
 shows up as a pass. A control fails when it draws more findings of the target
-rules than it did when the eval set was frozen (max_fp).
+rules than it did when the eval set was frozen (max_fp), and is reported as
+xfail in test_control_quiet while it draws any, so every control that falls
+silent also shows up as a pass.
 """
 import json
 import os
@@ -33,3 +35,9 @@ def test_positive_detected(case, findings):
 def test_control_not_flagged(case, findings):
     fp = score.false_positives(findings[case["id"]], DATA["class_rules"])
     assert len(fp) <= case["max_fp"], [(f["rule_id"], f["quote"][:80]) for f in fp]
+
+
+@pytest.mark.parametrize("case", CONTROLS, ids=[c["id"] for c in CONTROLS])
+def test_control_quiet(case, findings):
+    if score.false_positives(findings[case["id"]], DATA["class_rules"]):
+        pytest.xfail("flagged control")
