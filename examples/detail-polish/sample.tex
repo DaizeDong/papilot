@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{errc}{HTML}{D62728}
+\newcommand{\method}{\textsc{AcmeRoute}\xspace}
+
+\begin{document}
+
+\section{experimental setup and results}
+
+We evaluate AcmeRoute on three tasks. The Mixture-of-Experts (MoE) router picks 2 of 8 experts per token, and the
+MoE layer runs on 4 GPUs. Latency drops from 120-80 ms with 16GB of memory, a 2.1x speedup over the baseline.
+Results are in Figure \ref{fig:latency} and Table~\ref{tab:main}. This is pretty nice since we basically fetch fewer experts.
+We report accuracy (see Sec.~\ref{sec:setup}) (on held-out data) (one run each) for each model.
+Mistakes are shown in red and the best scores are shown in bold, the second best are underlined.
+Following Smith et al \cite{smith}, we use e.g. a top-k router; the the router uses deepseek-v3 style gating.
+The error bars show the 95\% CI. Every run reports a 95\% CI. The 95\% CI again is shown here.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{latency.png}
+  \caption{Latency (in ms) of each router (lower is better) (measured on one GPU)}
+  \label{fig:latency}
+\end{figure}
+
+\begin{table}[t]
+  \label{tab:main}
+  \caption{\textbf{main results on the synthetic benchmark.} Blue cells mark our method.}
+  \begin{tabular}{l|cc}
+    \hline
+    model & Accuracy & Latency \\
+    \hline
+    Baseline A & 81.20 & 12.5 \\
+    \method{} & \textbf{80.4} & 10.1 \\
+    Baseline B & 79.35 & - \\
+    Baseline C & .85 & N/A \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{ablations}
+Fig.~\ref{fig:latency} showed that latency falls ... as $T_{opt}$ grows, where $argmax$ picks the expert.
+
+\end{document}
