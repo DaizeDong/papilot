@@ -970,6 +970,43 @@
       "Owner rule 2026-12-03: the introduction tells the story, not a sparse report of the pipeline."
      ],
      "severity": "medium"
+    },
+    {
+     "id": "ST-12",
+     "level": "story",
+     "applies_to": [
+      "abstract",
+      "summary"
+     ],
+     "title": "Define Jargon Before the Summary Uses It",
+     "name_zh": "摘要里的术语要先解释",
+     "rule": "The abstract or TL;DR is read first and alone. A paper-specific term there (a coined name such as headroom ratio, a symbol, a quantity the paper defines) must be explained in the same place or replaced by plain words.",
+     "check": "Collect the terms the paper defines (emph, \"we call\", \"we define\", \"denoted\", quoted coinages, symbols). Flag each one the abstract or summary box uses without explaining.",
+     "bad": "We find that the transfer gap is 0.4 and the anchor share stays below half.",
+     "good": "Models lose 40% of their accuracy on unseen hospitals, and fewer than half of their errors come from label noise.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "high"
+    },
+    {
+     "id": "ST-13",
+     "level": "story",
+     "applies_to": [
+      "abstract",
+      "intro",
+      "conclusion"
+     ],
+     "title": "Word the Central Claim the Same Way",
+     "name_zh": "核心论断前后措辞要一致",
+     "rule": "The central claim should be recognisably the same sentence in the abstract, at the end of the introduction and in the conclusion. When the three versions use different quantities, subjects or strengths, the reader cannot tell which one the paper defends.",
+     "check": "Extract the claim sentence of the abstract, the last introduction paragraph and the conclusion; compare their key terms, numbers and strength.",
+     "bad": "Abstract: caching halves latency. Introduction: caching modestly reduces tail latency. Conclusion: prefetching is what matters.",
+     "good": "Abstract, introduction and conclusion all say: caching halves median latency on read-heavy workloads.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "high"
     }
    ],
    "detectors": [
@@ -1435,6 +1472,33 @@
      "false_positives": "A short running example after the insight has been stated.",
      "problem_zh": "引言介绍方法时按流程逐步讲,读者还不知道方法为什么成立。",
      "fix_zh": "先用一句话说清让方法成立的观察,再按作用点名各个部分,流程细节放到方法和实验设置。"
+    },
+    {
+     "id": "ST-12.D1",
+     "rule_id": "ST-12",
+     "kind": "structural",
+     "spec": "Terms defined in the body (emph, we call, we define, denoted, symbols) that appear in the abstract or summary box without an explanation there.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Field-standard terms (accuracy, latency, transformer); a term the abstract defines itself.",
+     "impl": "summaryJargon",
+     "scope": "document",
+     "problem_zh": "摘要或 TL;DR 用了正文才定义的术语({detail})。",
+     "fix_zh": "在摘要里用一句白话解释它,或换成读者已懂的说法。",
+     "fp_impl": "Terms explained in the abstract are not reported."
+    },
+    {
+     "id": "ST-13.D1",
+     "rule_id": "ST-13",
+     "kind": "structural",
+     "spec": "The claim sentences of the abstract (or summary box), the last introduction paragraph and the conclusion, compared by key terms, numbers and strength.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "A conclusion that adds a limitation; a deliberately shorter abstract claim.",
+     "impl": "claimDrift",
+     "scope": "document",
+     "problem_zh": "摘要、引言末段和结论里的核心论断说法不一致({detail})。",
+     "fix_zh": "选定一个版本的核心论断,三处用同一组关键词和同一个数字。",
+     "fp_impl": "Set in code; a reader judges deliberate differences.",
+     "confidence": 0.8
     }
    ],
    "diagnose_prompt": "You diagnose the STORY level of an ML paper or technical report, and nothing else. The story level asks: what one claim should the reader remember; does the paper state the same claim in the title, abstract, last intro paragraph and conclusion; does it run problem -> gap -> idea -> evidence -> implication; and is every claim sized to its evidence and scope.\n\nInput: LaTeX split into sections (title, abstract, introduction, method, setup, results, discussion, limitations, related work, conclusion), plus the story rules (id, title, rule, check). Number macros may appear unexpanded; treat them as numbers.\n\nProcedure:\n1. Write the central claim in one sentence from each of: title or subtitle, abstract, last intro paragraph (not the roadmap), conclusion. Compare them (N1, ST-1).\n2. Write problem, gap, idea, evidence and implication as five short sentences. Check that the idea closes the gap, the evidence measures that closure, and each motivating premise is supported (ST-2, ST-3, AB3, IN5).\n3. List every claim in the abstract, contributions and conclusion. For each, find the supporting result and compare strength and scope (N2, N3, ST-4, ST-7, ST-8, EX10, EX13).\n4. Check the spine: secondary findings, criteria lists, results subsections the intro did not promise, and project-history passages (ST-6, ST-9, EX18, N6).\n5. Check the abstract's arc and close and the conclusion's answer and implication (AB1, AB2, AB4, AB6, AB7, ST-5, IN3, IN4, IN7, IN8, ST-10, EX20).\n\nReport only story-level problems. Do not report sentence rhythm, word choice, paragraph structure or section placement; if a story problem is caused by one of those, name that level in problem_zh (for example \"framework level: settings belong in Experimental Setup\") and keep the finding short.\n\nReturn JSON only: {\"central_claim\": \"<the one sentence the paper should be remembered for, in English, built from the paper's own words>\", \"findings\": [{\"quote\": \"<exact text from the passage, at most 30 words>\", \"rule_id\": \"<story rule id>\", \"problem_zh\": \"<one or two sentences in Chinese: what is wrong at the story level>\", \"fix_zh\": \"<one or two sentences in Chinese: what to change, without inventing results>\"}]}. At most 10 findings, most damaging first: inconsistent, unsupported or oversized claims before arc and closing problems. Never suggest adding numbers, results, experiments or citations the paper does not contain; when evidence is missing, the fix is to narrow, move or drop the claim. Do not use tools.\n\nAlways check, and report when found, these three story problems that code cannot see:\n- Claim stronger than its evidence (N3, EX13, ST-4): a sentence in the title, abstract or summary box, contributions, conclusion or an FAQ answer that states more than the results support: a universal (\"no larger model could do better\") where only some variants were tried, a quantity named as a stronger one than was measured (end-to-end latency or decode time for a simulated cost), a mechanism offered as an explanation of other work without a test, or a design recommendation for a setting that was never measured. Quote the claim, name the result it outruns, and narrow it in fix_zh.\n- Missing premise (ST-8, IN5): a condition the headline result depends on (a sampling temperature or decoding setting, a model subset or cohort, a dataset, a cost model) that is stated only in the setup and not next to the claim or in the limitations, including a summary range that pools results measured on different cohorts or sample sizes. Name the condition and where the claim should carry it.\n- Pending analysis stated as a conclusion (ST-7): an analysis the text calls still running, ongoing, partial or not yet finished in one place (a caption, a reading guide, an FAQ answer, Limitations) that another place (the summary box, an FAQ answer, the conclusion, a results sentence) states as settled without that qualifier. Quote the settled sentence and name where the text says the analysis is unfinished.\nIf the paper has no conclusion section, report that under ST-5: absence is a finding, not a pass.",
@@ -2403,6 +2467,23 @@
       "Owner rule 2026-12-03: introductions tell the story and methods speak in general terms; engineering vocabulary belongs to the setup."
      ],
      "severity": "medium"
+    },
+    {
+     "id": "FW-18",
+     "level": "framework",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Tables Hold Values, Not Sentences",
+     "name_zh": "表格放数值,不放句子",
+     "rule": "A text-only table whose cells are prose phrases (\"helps when inputs are long\", \"no clear effect\") is an argument in a grid: it hides the reasoning and cannot be compared at a glance. Keep numbers and short labels in tables and write the comparison as prose.",
+     "check": "For each table, count cells; flag a table where most non-header cells are multi-word phrases without numbers.",
+     "bad": "| Method | Effect | When it helps |\\n| A | improves recall a lot | only with long inputs |",
+     "good": "| Method | Recall | Input Length |\\n| A | 0.72 | > 2k tokens |",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
     }
    ],
    "detectors": [
@@ -2712,6 +2793,19 @@
      "problem_zh": "摘要、引言或方法里出现了实现层的工程词,抽象高度掉到了实验设置那一层。",
      "fix_zh": "换成概念词(解、验证器、环境、参考解),具体形式留到实验设置里交代一次映射。",
      "fp_impl": "By construction: only abstract, introduction and method paragraphs are read, and sentences with a citation are skipped."
+    },
+    {
+     "id": "FW-18.D1",
+     "rule_id": "FW-18",
+     "kind": "structural",
+     "spec": "Cells of every tabular in the main text: share of non-header cells that are prose phrases (several words, no number).",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Tables of qualitative labels such as yes/no, model names, short categories; glossary tables in an appendix.",
+     "impl": "proseTables",
+     "scope": "document",
+     "problem_zh": "表格单元格里写的是句子而不是数值或短标签({detail})。",
+     "fix_zh": "把比较写成正文,表格里只放数值和短标签。",
+     "fp_impl": "Short labels and appendix tables are not counted."
     }
    ],
    "diagnose_prompt": "You review the STRUCTURE of an ML paper passage or full LaTeX main text at the framework level only: what each section is for, what belongs where, ordering, proportions, headings, float placement, and whether each subject and number has one home. Do not comment on paragraph construction, sentence flow or word choice; those belong to other levels (paragraph, narration, wording), and the central claim itself belongs to the story level. If a problem crosses levels, report only its structural side and name the other level in problem_zh. First identify the paper type (benchmark/system technical report, model technical report, or conference paper) and the role of each section (abstract, intro, method, setup, results, discussion, limitations, related, conclusion, appendix). Then check, in this order: (1) FW-1 method sections contain no concrete settings (model names, harnesses, run counts, budgets, numeric thresholds, dates) except counts that define the mechanism; (2) FW-2 every setting and role assignment sits in one setup section or its role table, and EX3 experiment-specific deviations open their own subsection; (3) FW-3 results subsections report findings, with at most a one-sentence definition of an analysis-only measure; (4) FW-4 the appendix holds reference material, not results the main claim depends on; FW-10 discussion holds no new experiments; (5) N5, FW-15, FW-16 each subject, design rationale and number is discussed in one place; (6) FW-5, FW-17, IN13, FW-11 section shares and total length against the profile of the paper type (benchmark report: method 24-37%, results 19-34%, limitations 5.5-9.4%, related 5-10%, 23K-31K prose chars; conference award papers: results 25-50%, method+setup+results 52-81%, intro 8-21%); (7) FW-6, IN11, IN10 section order, related-work placement and roadmap paragraphs; (8) FW-7, EX1, FW-9 heading grammar and whether results headings use the terms the introduction promised; EX2, N6, EX16 results order and space versus importance; (9) FW-12 section leads; FW-13, FW-14, IN14, FG1 float placement, float budget, Figure 1 and caption first sentences. Return only a JSON array, no prose and no code fence: [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"...\", \"fix_zh\": \"...\"}]. \"quote\" is an exact span copied from the input (LaTeX included, at most 30 words) that locates the problem; for a whole-section problem quote the heading. \"rule_id\" is one id from the framework rules (FW-1..FW-17, N5, N6, IN10, IN11, IN13, IN14, EX1, EX2, EX3, EX16, EX17, EX20, FG1). \"problem_zh\" is one Chinese sentence saying what is misplaced or mis-sized and where it should be; \"fix_zh\" is one concrete Chinese sentence saying which text moves to which section, which heading changes to what, or which duplicate is cut to a pointer. Report at most 12 findings, most structural first (misplaced settings and duplicated subjects before headings and floats). Never propose new results, numbers or claims. Do not use tools.\n\nAlso report a missing premise at the structural level (FW-2): a setting that a headline result depends on (sampling temperature, decoding parameters, model subset, cost-model assumptions) that is used in a results section but never stated in the setup, or stated in the setup but contradicted or narrowed later. And report a conclusion that is folded into another section (FW-10, ST-5) or missing.",
@@ -5118,6 +5212,125 @@
       "Owner rule 2026-12-04: the narration still reads as AI-written; tell it in the first person, 'We ...'."
      ],
      "severity": "medium"
+    },
+    {
+     "id": "NR-18",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Vary Sentence Length and Paragraph Openings",
+     "name_zh": "句长和段首要有变化",
+     "rule": "Generated prose reads as machine-made through its rhythm even when every word is plain: runs of short sentences of nearly the same length, the same parallel shape repeated, and a bold lead-in opening every paragraph of a section. Let sentence length follow the thought, and keep run-in heads for reference material such as setup details.",
+     "check": "Within a paragraph of four or more sentences, sentence lengths should not cluster tightly around one value. Within a section, most paragraphs should not open with a bold lead-in.",
+     "bad": "\\textbf{Speed.} The cache is fast. The index is small. The queries are cheap. The results are stable.",
+     "good": "The cache answers most queries from memory, so the index can stay small; only the rare long query pays for a disk read.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "NR-19",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Join Clauses with Words, Not Semicolons",
+     "name_zh": "少用分号连接两个分句",
+     "rule": "A semicolon between two independent clauses (\"the cache is warm; latency drops\") is a habit of generated prose. Write two sentences, or join the clauses with a word that says how they relate (so, because, while). Semicolons inside citations, math, code and long lists with internal commas are fine.",
+     "check": "Count semicolons that separate two independent clauses in prose. Ignore semicolons in citations, math, code, URLs and itemized lists.",
+     "bad": "Recall rises with the window size; precision stays flat.",
+     "good": "Recall rises with the window size while precision stays flat.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "low"
+    },
+    {
+     "id": "NR-20",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Do Not Stage Claims with Colons",
+     "name_zh": "不要用冒号把论断和解释拆开",
+     "rule": "\"Claim: explanation\" sentences (\"The reason is simple: the cache is cold.\", \"Latency drops: fewer reads reach the disk.\") stage a reveal instead of stating the point. Say the claim and its reason in one sentence. Colons that introduce a list, a definition, a quotation or a label are fine.",
+     "check": "Flag a sentence where a complete clause before the colon is followed by a complete clause after it, and paragraphs where this pattern repeats.",
+     "bad": "The answer is simple: the model forgets.",
+     "good": "The model forgets the earlier context, which explains the drop.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "NR-21",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Do Not Make Contrast a Habit",
+     "name_zh": "不要习惯性地用对比句式",
+     "rule": "One \"X, not Y\" or \"rather than\" can rule out a reading the reader holds. Several in a passage become a tic: every claim arrives as a correction of something nobody said. State what is the case.",
+     "check": "Count \"X, not Y\", \"not X but Y\" and \"rather than\" frames per paragraph and section; flag repetition.",
+     "bad": "The gain comes from the data, not the model. We tune the prompt rather than the weights. The cost is in reading, not writing.",
+     "good": "The gain comes from the cleaned data: the same model trained on raw data improves by half as much.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "NR-22",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Talk About the Work, Not the Text",
+     "name_zh": "说研究本身,不要旁白文本",
+     "rule": "Narrator sentences describe the document or tease the next step instead of saying something about the work: \"This section separates the two.\", \"One pair stays unexplained.\", \"The next part says where to look.\". Replace them with the finding itself.",
+     "check": "Flag short sentences whose subject is the text (this section, the next part, the following), or that announce, tease or count findings without stating them.",
+     "bad": "This section separates the two effects. One question stays open.",
+     "good": "Warm-up explains 70% of the latency gap; the remaining 30% tracks queue length.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "NR-23",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Introduce Before You Use",
+     "name_zh": "先交代,再使用",
+     "rule": "A count, a group name, a term or a result used before the reader has met it forces the reader to hold a reference open: \"across sixteen models\" in an abstract before any setup, \"the oracle at the end of this section gains 0.4\", \"the main five\" before the five are named. Introduce it where it is first used, or move the sentence after its introduction.",
+     "check": "For each definite reference (a counted group, a named subset, a defined term, a result pointed to later in the text), check that it is introduced at or before its first use.",
+     "bad": "On the main five, the oracle described later gains 0.4.",
+     "good": "We call the five largest models the main set. On the main set, an oracle that sees the next token gains 0.4.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
+    },
+    {
+     "id": "NR-24",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "State the Conclusion the Numbers Support",
+     "name_zh": "数字要服务于结论",
+     "rule": "Prose that lists numbers (\"A reaches 0.71, B 0.64, C 0.58 and D 0.52\") leaves the reader to find the point. State the conclusion and give the one or two numbers that carry it; the rest belongs in a table. A Conclusion section that piles up figures has the same problem.",
+     "check": "Flag sentences and paragraphs with many reported numbers and no sentence that states what they show, and conclusions dense with numbers.",
+     "bad": "Accuracy is 81.2 on A, 77.4 on B, 74.9 on C and 70.3 on D, with recall of 0.66, 0.61, 0.59 and 0.52.",
+     "good": "Accuracy falls steadily as the domains move away from the training data, from 81.2 on the closest to 70.3 on the farthest.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "medium"
     }
    ],
    "detectors": [
@@ -5643,6 +5856,113 @@
      "problem_zh": "作者自己做的事写成了被动句或无主语句,读起来像机器生成的报告。",
      "fix_zh": "改成第一人称主动句(We rebuilt / We exclude);事实本身照常陈述,不要每句都加 We find that。",
      "fp_impl": "By construction: cited sentences are skipped and only the five body roles are read."
+    },
+    {
+     "id": "NR-18.D1",
+     "rule_id": "NR-18",
+     "kind": "structural",
+     "spec": "Per paragraph of at least four prose sentences: word counts of the sentences; flag when they cluster tightly around a short mean or repeat one parallel shape.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Lists, recap boxes (TL;DR, Key Takeaways), definitions and step-by-step procedures.",
+     "impl": "uniformRhythm",
+     "scope": "paragraph",
+     "problem_zh": "句子长短过于整齐、节奏单一({detail})。",
+     "fix_zh": "按意思合并或拆分句子,让长短跟着论证走,不要每句都同一个长度和句式。",
+     "fp_impl": "Lists and recap paragraphs are skipped; the rest is left to the threshold.",
+     "confidence": 0.8
+    },
+    {
+     "id": "NR-18.D2",
+     "rule_id": "NR-18",
+     "kind": "structural",
+     "spec": "Per section: share of prose paragraphs that open with a bold lead-in (\\textbf{...} or \\paragraph{...}).",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Setup and appendix sections that list settings; FAQ sections whose run-in heads are questions.",
+     "impl": "boldLeadIns",
+     "scope": "document",
+     "problem_zh": "本节几乎每段都以加粗引导语开头({detail})。",
+     "fix_zh": "保留少数确实需要检索的引导语,其余改成用段首句直接说出本段要点。",
+     "fp_impl": "Setup, appendix and FAQ sections are skipped.",
+     "confidence": 0.8
+    },
+    {
+     "id": "NR-19.D1",
+     "rule_id": "NR-19",
+     "kind": "structural",
+     "spec": "Sentences whose prose (citations, math, \\texttt and verbatim removed) contains a semicolon with a clause on each side.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Citation lists (\\cite{a; b}, [3; 4]), math, code, list items separated by semicolons.",
+     "impl": "semicolonJoins",
+     "scope": "paragraph",
+     "problem_zh": "用分号把两个分句硬接在一起({detail})。",
+     "fix_zh": "拆成两句,或用 so、because、while 这类词说清两句的关系。",
+     "fp_impl": "Citations, math, code and \\item lists are removed before matching."
+    },
+    {
+     "id": "NR-20.D1",
+     "rule_id": "NR-20",
+     "kind": "structural",
+     "spec": "Sentences with a colon outside math and citations, where the text before the colon is a clause and the text after it is a clause rather than a list or label.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Colons that introduce lists, definitions, equations, quotations, ratios and times; run-in heads.",
+     "impl": "colonClaims",
+     "scope": "paragraph",
+     "problem_zh": "用冒号把论断和解释拆成两半({detail})。",
+     "fix_zh": "把论断和原因合成一句直接说,不要先卖关子再揭晓。",
+     "fp_impl": "Lists, ratios, times and run-in heads are excluded in code."
+    },
+    {
+     "id": "NR-21.D1",
+     "rule_id": "NR-21",
+     "kind": "structural",
+     "spec": "Contrast frames (\", not\", \"not ... but\", \"rather than\", \"instead of\") counted per paragraph and per section.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "A single contrast against a named baseline or hypothesis; \"rather than\" describing a tested alternative condition.",
+     "impl": "contrastTic",
+     "scope": "paragraph",
+     "problem_zh": "对比句式反复出现({detail})。",
+     "fix_zh": "直接写正面结论;只在被否定的一方是读者真会想到、文中又检验过的说法时才保留对比。",
+     "fp_impl": "A single frame is not reported; a reader decides whether the negated alternative is live."
+    },
+    {
+     "id": "NR-22.D1",
+     "rule_id": "NR-22",
+     "kind": "structural",
+     "spec": "Short sentences whose subject is the text or that announce, tease or count findings without stating them.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "The introduction's roadmap paragraph; figure and table pointers that carry a finding.",
+     "impl": "narratorSentences",
+     "scope": "paragraph",
+     "problem_zh": "这句在旁白文本或吊胃口,没有说出研究内容({detail})。",
+     "fix_zh": "删掉这句,或换成它预告的那个具体结论。",
+     "fp_impl": "The roadmap paragraph is skipped."
+    },
+    {
+     "id": "NR-23.D1",
+     "rule_id": "NR-23",
+     "kind": "structural",
+     "spec": "Definite references to counted groups, named subsets, defined terms and later results, compared against where each is introduced.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "An abstract that introduces a count with its own verb (we evaluate sixteen models); roadmap sentences; references back to something already introduced.",
+     "impl": "forwardReferences",
+     "scope": "document",
+     "problem_zh": "在读者还没见过之前就用了它({detail})。",
+     "fix_zh": "在第一次使用的地方先交代它是什么,或把这句移到交代之后。",
+     "fp_impl": "Introducing verbs, roadmap sentences and backward references are excluded in code; a reader judges the rest.",
+     "confidence": 0.8
+    },
+    {
+     "id": "NR-24.D1",
+     "rule_id": "NR-24",
+     "kind": "structural",
+     "spec": "Reported numbers per sentence and paragraph, and whether a sentence of the paragraph states a finding or a conclusion; number density of the conclusion.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Setup paragraphs that list settings; tables written as prose in an appendix.",
+     "impl": "numbersWithoutClaim",
+     "scope": "paragraph",
+     "problem_zh": "罗列数字却没说出结论({detail})。",
+     "fix_zh": "先说这些数字说明了什么,只留撑起结论的一两个数,其余放进表格。",
+     "fp_impl": "Setup sections are skipped."
     }
    ],
    "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlways check, and report when found, these three problems even though they touch the claim:\n- A sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled or simulated quantity named as a measured one, a universal from a few cases): report under NR-17 or EX8, quote the claim and say which condition must move next to it.\n- A missing premise: a result sentence whose meaning depends on a setting stated only elsewhere (sampling temperature or decoding settings, the model subset or cohort the number comes from, a cost model): report under NR-17 and name the premise that must travel with the number.\n- A pending analysis stated as a conclusion: a sentence that states as settled what another sentence, caption or FAQ answer calls still running, partial or not yet finished: report under NR-17 and quote the settled sentence.\nAlso report any caveat that sits far from the claim it limits (NR-17).",

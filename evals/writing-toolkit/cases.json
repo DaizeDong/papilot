@@ -1,0 +1,563 @@
+{
+ "about": "Synthetic eval set for the fork's writing-toolkit detectors. All text is invented for this eval.",
+ "class_rules": {
+  "rhythm": [
+   "NR-18",
+   "PA13"
+  ],
+  "semicolon": [
+   "NR-19",
+   "AB5"
+  ],
+  "colon": [
+   "NR-20",
+   "NR-11"
+  ],
+  "contrast": [
+   "NR-21",
+   "NR-10"
+  ],
+  "narrator": [
+   "NR-22",
+   "NR-12",
+   "PG-1"
+  ],
+  "prose_table": [
+   "FW-18"
+  ],
+  "forward_ref": [
+   "NR-23"
+  ],
+  "number_list": [
+   "NR-24",
+   "EX7",
+   "PG-12"
+  ],
+  "summary_jargon": [
+   "ST-12"
+  ],
+  "claim_drift": [
+   "ST-13"
+  ]
+ },
+ "cases": [
+  {
+   "id": "rhythm_p1",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Sensor Drift in Field Deployments}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nThe sensors drift over time. The drift is small at first. It grows after the third week. Recalibration resets the error. The error then grows again. The cycle repeats each month.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "rhythm_p2",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Serving Small Language Models on Laptops}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\n\\textbf{Latency.} Quantised models answer a short prompt in under a second on a recent laptop, which is fast enough for interactive editing.\n\n\\textbf{Throughput.} Batching helps less than on a server because the laptop runs out of memory before the batch grows large.\n\n\\textbf{Memory.} The 4-bit model fits in eight gigabytes with room left for a browser and an editor.\n\n\\textbf{Battery.} A full hour of steady use drains about a fifth of the battery on the machines we tried.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "rhythm_p3",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Prompt Length and Retrieval Cost}\n\\begin{document}\n\\maketitle\n\n\\section{Discussion}\n\nShorter prompts reduce cost. Longer prompts improve recall. Mixed prompts balance both. Cached prompts cut latency. Shared prompts simplify upkeep.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "rhythm_p4",
+   "class": "rhythm",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Lessons from a Year of Label Audits}\n\\begin{document}\n\\maketitle\n\n\\section{Discussion}\n\n\\textbf{Audits find real errors.} Most flagged labels were wrong. The reviewers agreed on them. The fixes were quick. The models improved after retraining.\n\n\\textbf{Audits cost time.} Each pass took two weeks. Reviewers needed training first. Tooling cut the time later. The second pass went faster.\n\n\\textbf{Audits need owners.} Nobody owned the first pass. Errors slipped through as a result. A named owner fixed that. The backlog cleared in a month.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "rhythm_n1",
+   "class": "rhythm",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Fine-Tuning Speech Models for Regional Accents}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Setup}\n\n\\textbf{Data.} We collected 412 hours of read speech from volunteers in four coastal districts, balanced by age group and recorded on the phones the speakers already owned.\n\n\\textbf{Model.} All runs start from the same public checkpoint with 300 million parameters, and only the last six layers are updated.\n\n\\textbf{Training.} We train for 30 epochs with a cosine schedule and stop early if the validation error has not improved for three epochs.\n\n\\textbf{Evaluation.} Word error rate is computed on a held-out speaker set, so no voice in the test data was heard during training.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "rhythm_n2",
+   "class": "rhythm",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Bus Bunching on Urban Routes}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nBunching starts small. On the twelve routes we tracked, a delay of two minutes at the first busy stop was usually enough to start it, because the late bus picks up the riders who would have waited for the next one and falls further behind with every stop it makes. By the end of the line the two buses often arrived together. Holding the second bus at a timing point for thirty seconds broke up most pairs, although it lengthened the trip for the riders already on board.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "semicolon_p1",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Robustness of Image Classifiers to Sensor Noise}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWe evaluate the classifier on five noise levels drawn from the camera model. Precision holds steady across all five splits; recall drops sharply on the noisiest one. The drop is concentrated in small objects.\n\n\\end{document}\n",
+   "marker": "recall drops sharply on the noisiest one"
+  },
+  {
+   "id": "semicolon_p2",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Tokenizers for Low-Resource Scripts}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nThe tokenizer handles Latin scripts well; it struggles with Thai and Khmer, where words are not separated by spaces. A dictionary pass before tokenization recovers part of the gap.\n\n\\end{document}\n",
+   "marker": "it struggles with Thai and Khmer"
+  },
+  {
+   "id": "semicolon_p3",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Warm Starts in Hyperparameter Search}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWarm starts help small models; large models gain little from them. We think the large models simply reach a good region quickly from any start.\n\n\\end{document}\n",
+   "marker": "large models gain little from them"
+  },
+  {
+   "id": "semicolon_p4",
+   "class": "semicolon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Why Our Cache Made Things Slower}\n\\begin{document}\n\\maketitle\n\n\\section{What Happened}\n\nWe expected the cache to cut page loads in half. We expected the opposite of what we got; the data disagreed with every one of our guesses. Most requests were unique, so the cache only added a lookup.\n\n\\end{document}\n",
+   "marker": "the data disagreed with every one of our guesses"
+  },
+  {
+   "id": "semicolon_n1",
+   "class": "semicolon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Citation Styles in Survey Papers}\n\\begin{document}\n\\maketitle\n\n\\section{Related Work}\n\nEarlier surveys counted citation formats by hand (Alvarez et al., 2019; Brandt and Okafor, 2021), and later ones automated the count with parsers [3; 7]. We follow the parser approach \\cite{lin2020; mora2022} because it scales to the full archive.\n\nThe parser is configured with \\texttt{sep=';'} and treats each record as a line.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "semicolon_n2",
+   "class": "semicolon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Air Quality Sensors in Three Cities}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Setup}\n\nWe deployed sensors in three cities chosen for their different climates, namely Lagos, Nigeria; Lima, Peru; and Osaka, Japan. Each city received forty units mounted on lamp posts at the same height.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "colon_p1",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Retrieval Errors in Long Documents}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nShort documents produce far fewer retrieval errors than long ones. The reason is simple: shorter documents leave less room for the retriever to go wrong. Splitting long documents into sections closes most of the gap.\n\n\\end{document}\n",
+   "marker": "The reason is simple"
+  },
+  {
+   "id": "colon_p2",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Prefetching for Object Storage}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWith the prefetcher enabled, latency drops sharply: fewer requests ever reach the disk. The effect is largest for sequential scans.\n\n\\end{document}\n",
+   "marker": "latency drops sharply"
+  },
+  {
+   "id": "colon_p3",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Why Fine-Tuned Models Forget}\n\\begin{document}\n\\maketitle\n\n\\section{Discussion}\n\nThe pattern is clear: forgetting starts as soon as the new task dominates the batch. The cause is mundane: the optimiser state carries no memory of the old task. The fix follows directly: mixing a small share of old data back in stops the decline.\n\n\\end{document}\n",
+   "marker": "The cause is mundane"
+  },
+  {
+   "id": "colon_p4",
+   "class": "colon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Measuring Bias in Resume Screening}\n\\begin{document}\n\\maketitle\n\n\\section{Conclusion}\n\nOur finding is narrow but robust: the effect survives every ablation we tried. It does not tell us how screeners behave outside the lab.\n\n\\end{document}\n",
+   "marker": "Our finding is narrow but robust"
+  },
+  {
+   "id": "colon_n1",
+   "class": "colon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Forecasting Ridership with Weather Data}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Setup}\n\nWe use three datasets: CityTrips, MarketBasket and RiverFlow. Each is split 3:1 into training and test periods, and the cut-off for every split falls at 14:30 on a weekday so that rush hour lands in the test period.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "colon_n2",
+   "class": "colon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Interviewing Volunteer Moderators}\n\\begin{document}\n\\maketitle\n\n\\section{Method}\n\nThe interviews covered the following topics:\n\\begin{itemize}\n\\item how each moderator joined the community,\n\\item which rules they enforce most often,\n\\item and how they handle appeals.\n\\end{itemize}\n\nOne moderator summed up the appeals process as \"slow but fair\", and several others used almost the same words.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "contrast_p1",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Sources of Gain in Code Completion}\n\\begin{document}\n\\maketitle\n\n\\section{Discussion}\n\nThe gain comes from the data, not the architecture. We tuned the sampler rather than the loss, and what matters in the end is coverage, not size.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "contrast_p2",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Disagreement Among Clinical Annotators}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nErrors come from ambiguity rather than noise. Annotators disagree about scope, not about labels. The fix is a clearer guideline rather than more raters.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "contrast_p3",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Chasing a Latency Regression}\n\\begin{document}\n\\maketitle\n\n\\section{What We Found}\n\nThis is a story about latency, not accuracy. We measured the queue rather than the model, and the bottleneck turned out to be the network, not the GPU.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "contrast_p4",
+   "class": "contrast",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Grading Agents on Spreadsheet Tasks}\n\\begin{document}\n\\maketitle\n\n\\section{Method}\n\nWe report medians rather than means. We sample tasks by topic rather than at random. We grade the final file rather than the trace, and we cap retries rather than time.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "contrast_n1",
+   "class": "contrast",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Accuracy Loss under Hospital Shift}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nPrior work attributes the drop on new hospitals to label noise (Ito et al., 2022). Our ablation points to a shift in patient age instead, since cleaning the labels recovers only two of the eight lost points while reweighting by age recovers six.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "contrast_n2",
+   "class": "contrast",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Topic Sampling for Prompt Benchmarks}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nAccuracy is stable across the five topic groups. In a second run we sampled the prompts uniformly rather than by topic, and accuracy fell by three points because rare topics were drawn less often.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "narrator_p1",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Separating Warm-Up and Queueing Delays}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nTwo effects slow down the first requests after a deploy. This section separates the two. Warm-up dominates for the first minute, and queueing dominates after that.\n\n\\end{document}\n",
+   "marker": "This section separates the two"
+  },
+  {
+   "id": "narrator_p2",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Pairwise Interference Between Background Jobs}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nMost pairs of background jobs slow each other down in proportion to their memory traffic. One pair stays unexplained. The backup job and the indexer interfere far more than their traffic predicts.\n\n\\end{document}\n",
+   "marker": "One pair stays unexplained"
+  },
+  {
+   "id": "narrator_p3",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Much Headroom Is Left in Spam Filters}\n\\begin{document}\n\\maketitle\n\n\\section{Discussion}\n\nAn oracle filter that sees the sender history catches 4% more spam than ours. The gap also says where to look next.\n\n\\end{document}\n",
+   "marker": "The gap also says where to look next"
+  },
+  {
+   "id": "narrator_p4",
+   "class": "narrator",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Bird Song Classification on Edge Devices}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nThe pruned model keeps most of its accuracy on common species and loses ground on rare ones. Two results stand out. The next part explains why.\n\n\\end{document}\n",
+   "marker": "The next part explains why"
+  },
+  {
+   "id": "narrator_n1",
+   "class": "narrator",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Compressing Satellite Images on Board}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\n\nSatellites collect far more imagery than their radio links can send to the ground, so most images are compressed before transmission. We study how much detail survives that compression for land-use mapping.\n\nThe rest of the paper is organized as follows. Section 2 describes the satellites and the data, Section 3 the compression schemes, and Section 4 the mapping results.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "narrator_n2",
+   "class": "narrator",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Queue Length and Request Latency}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nLatency stays flat until the queue holds about forty requests. Figure 3 shows that it doubles once the queue grows past that point, which matches the capacity of the worker pool.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "prose_table_p1",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Comparing Summarisation Methods for Meeting Notes}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWe compared three summarisation methods on meeting transcripts.\n\n\\begin{table}[t]\n\\centering\n\\caption{Strengths and weaknesses of the three methods.}\n\\begin{tabular}{lll}\n\\toprule\nMethod & Strength & Weakness \\\\\n\\midrule\nExtractive & keeps the speakers' own words & misses decisions made across turns \\\\\nAbstractive & reads naturally and stays short & sometimes invents action items \\\\\nHybrid & balances faithfulness and length & slow on long meetings \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "prose_table_p2",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Choosing Settings for Federated Training}\n\\begin{document}\n\\maketitle\n\n\\section{Analysis}\n\nThe settings interact in ways that are easy to miss.\n\n\\begin{table}[t]\n\\centering\n\\caption{How each setting affects training.}\n\\begin{tabular}{lll}\n\\toprule\nSetting & What changes & Why it matters \\\\\n\\midrule\nClient sampling & fewer devices join each round & rare data appears less often \\\\\nLocal epochs & clients drift further from the server & the global model can oscillate \\\\\nCompression & updates lose precision & small gradients vanish entirely \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "prose_table_p3",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{What We Learned Moving Our Search Index}\n\\begin{document}\n\\maketitle\n\n\\section{What We Found}\n\nHere is a summary of the migration.\n\n\\begin{table}[t]\n\\centering\n\\caption{Main findings from the migration.}\n\\begin{tabular}{lll}\n\\toprule\nFinding & Evidence & Implication \\\\\n\\midrule\nReads got faster & most dashboards loaded sooner & users noticed within a week \\\\\nWrites got slower & bulk imports took longer overnight & batch jobs need a new schedule \\\\\nCosts stayed flat & the bill barely moved & no budget change is needed \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "prose_table_p4",
+   "class": "prose_table",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Rare Words in Machine Translation}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nEach system fails on rare words in its own way.\n\n\\begin{table}[t]\n\\centering\n\\caption{Behaviour of each system on rare words.}\n\\begin{tabular}{lll}\n\\toprule\nSystem & Behaviour on rare words & Typical failure \\\\\n\\midrule\nSystem A & copies the source word unchanged & untranslated names in the output \\\\\nSystem B & guesses a frequent neighbour & plausible but wrong nouns \\\\\nSystem C & spells the word out phonetically & odd transliterations of brand names \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "prose_table_n1",
+   "class": "prose_table",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Lightweight Models for Keyword Spotting}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nThe smallest model gives up little accuracy for a large saving in latency.\n\n\\begin{table}[t]\n\\centering\n\\caption{Accuracy and latency of the three model sizes.}\n\\begin{tabular}{llll}\n\\toprule\nModel & Accuracy (\\%) & Latency (ms) & Size (KB) \\\\\n\\midrule\nTiny & 91.2 & 4 & 48 \\\\\nSmall & 93.0 & 9 & 160 \\\\\nBase & 94.1 & 21 & 620 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "prose_table_n2",
+   "class": "prose_table",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Open Models for Legal Drafting}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Setup}\n\nWe consider four models that differ in licence and size.\n\n\\begin{table}[t]\n\\centering\n\\caption{Models used in the study.}\n\\begin{tabular}{llll}\n\\toprule\nModel & Open Weights & Licence & Parameters \\\\\n\\midrule\nModel A & yes & MIT & 7B \\\\\nModel B & yes & Apache-2.0 & 13B \\\\\nModel C & no & proprietary & unknown \\\\\nModel D & yes & custom & 70B \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "forward_ref_p1",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Stable Are Code Models Under Renaming?}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nRenaming variables should not change what a program does, yet it often changes what a code model predicts. Across the sixteen models, accuracy falls by a fifth when identifiers are renamed at random, and the drop is largest for the smallest models.\n\\end{abstract}\n\n\\section{Introduction}\n\nCode models are now used to review and complete programs, and their users assume that cosmetic edits leave predictions unchanged. We test that assumption with a simple transformation that renames every local variable.\n\nWe find that renaming hurts every model we tried, and that larger models are hurt less.\n\n\\section{Experimental Setup}\n\nWe evaluate sixteen open code models between 1B and 34B parameters on 2,000 Python functions with unit tests. Each function is scored before and after renaming.\n\n\\section{Results}\n\nAccuracy falls for every model after renaming. The smallest models lose about a third of their passing functions, while the largest lose about a tenth.\n\n\\section{Conclusion}\n\nRenaming is a cheap test of robustness, and every model we tried fails it to some degree. Larger models are more robust, but none is unaffected.\n\n\\end{document}\n",
+   "marker": "Across the sixteen models"
+  },
+  {
+   "id": "forward_ref_p2",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Lookahead Decoding for Speech Recognition}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study how much a speech recogniser gains from seeing a little of the future audio. A short lookahead window reduces word errors on fast speech without adding noticeable delay.\n\\end{abstract}\n\n\\section{Introduction}\n\nStreaming recognisers must commit to words before the speaker finishes, which hurts on fast or mumbled speech. A small lookahead window lets the decoder wait a few frames before deciding.\n\nOn conversational speech, the oracle at the end of this section gains +0.43 points of accuracy over our best streaming decoder, and a 200 ms lookahead recovers most of that.\n\n\\section{Experimental Setup}\n\nWe train on 900 hours of conversational English and test on a separate set of 40 speakers.\n\n\\section{Results}\n\nA 200 ms window cuts the word error rate from 14.1 to 12.6, and longer windows help little. An oracle that sees the whole utterance reaches 12.2.\n\n\\section{Conclusion}\n\nA short lookahead recovers most of what full-utterance decoding offers while keeping the delay below what listeners notice.\n\n\\end{document}\n",
+   "marker": "the oracle at the end of this section"
+  },
+  {
+   "id": "forward_ref_p3",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Calibration of Weather Models Across Lead Times}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe measure how well the forecast probabilities of ten weather models match what actually happens, from one to ten days ahead. Calibration degrades with lead time for all models.\n\\end{abstract}\n\n\\section{Introduction}\n\nForecast probabilities are only useful if a 30% chance of rain means rain on about three days in ten. We check this for ten operational models.\n\nOn the main five, calibration error doubles between day one and day five, while the others degrade more slowly from a worse start.\n\n\\section{Experimental Setup}\n\nWe use ten years of daily forecasts from ten models. We call the five models with the highest resolution the main five, and the remaining models the regional set.\n\n\\section{Results}\n\nCalibration error rises with lead time for all ten models. The main five start better and degrade faster.\n\n\\section{Conclusion}\n\nHigh-resolution models are better calibrated in the short range, but their advantage shrinks after five days.\n\n\\end{document}\n",
+   "marker": "On the main five"
+  },
+  {
+   "id": "forward_ref_p4",
+   "class": "forward_ref",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Detecting Concept Drift in Fraud Models}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nFraud patterns change, and models trained on last year's transactions slowly lose accuracy. We propose a simple statistic that warns before the loss becomes large.\n\\end{abstract}\n\n\\section{Introduction}\n\nBanks retrain fraud models on a fixed schedule, often too late to catch a new scheme. An early warning would let them retrain when it matters.\n\nWhen the drift index exceeds 0.3, precision falls within two weeks in every portfolio we studied, so the index gives a usable lead.\n\n\\section{Experimental Setup}\n\nWe study transactions from four card portfolios over three years. We define the drift index as the distance between the score distributions of the current week and the training period.\n\n\\section{Results}\n\nThe index rises a median of nine days before precision falls. False alarms occur about once a quarter per portfolio.\n\n\\section{Conclusion}\n\nA distribution statistic on model scores warns of drift early enough to schedule retraining before losses mount.\n\n\\end{document}\n",
+   "marker": "drift index"
+  },
+  {
+   "id": "forward_ref_n1",
+   "class": "forward_ref",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Energy Use of Open Language Models at Inference}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe evaluate sixteen open-weight language models on the same hardware and measure the energy each one uses per generated token. Energy grows faster than parameter count once a model no longer fits in a single GPU.\n\\end{abstract}\n\n\\section{Introduction}\n\nInference now dominates the energy budget of deployed language models, yet published numbers come from different hardware and are hard to compare. We measure all models on one machine.\n\nWe find that energy per token rises steeply once a model must be split across GPUs, which suggests that memory, more than arithmetic, sets the cost.\n\n\\section{Experimental Setup}\n\nWe evaluate sixteen open-weight models between 1B and 70B parameters on a server with eight GPUs, generating 500 tokens for each of 1,000 prompts.\n\n\\section{Results}\n\nEnergy per token grows roughly with parameter count up to 13B. Beyond that point, models split across GPUs use about twice the energy their size alone would predict.\n\n\\section{Conclusion}\n\nMeasured on one machine, the energy cost of open models rises sharply when they outgrow a single GPU. Choosing a model that fits on one device saves more energy than any other setting we tried.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "forward_ref_n2",
+   "class": "forward_ref",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Early Exits for Image Classification}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe let an image classifier stop at an intermediate layer when it is already confident. On a standard benchmark, early exits halve the average compute with a small loss in accuracy.\n\\end{abstract}\n\n\\section{Introduction}\n\nMost images are easy, yet a classifier spends the same compute on every image. Early exits let easy images leave the network sooner.\n\nWe show that confidence-based exits halve the average compute at a cost of less than one point of accuracy.\n\n\\section{Experimental Setup}\n\nWe train a 50-layer network with exits after layers 10, 20, 30 and 40. As an upper bound we also build an oracle that sends each image to the earliest exit that classifies it correctly. We call the five most common classes the main five.\n\n\\section{Results}\n\nConfidence-based exits use 48% of the full compute and lose 0.8 points of accuracy. The oracle from the setup uses only 31%, so better exit rules could save more. On the main five, almost every image exits at the first opportunity.\n\n\\section{Conclusion}\n\nEarly exits are a simple way to spend less compute on easy images, and the gap to the oracle suggests the exit rule is where further savings lie.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "number_list_p1",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Domain Transfer for Sentiment Models}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nOn the product reviews, model A reaches 0.81, model B 0.77, model C 0.74 and model D 0.70. On the hotel reviews the same models reach 0.76, 0.73, 0.71 and 0.64, and on the restaurant reviews they reach 0.72, 0.70, 0.66 and 0.61.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "number_list_p2",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Efficient Attention for Long Documents}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nOur method is evaluated on three benchmarks of long documents.\n\n\\section{Conclusion}\n\nWe reach 71.2\\% on the first benchmark, 64.8\\% on the second and 59.1\\% on the third, reduce latency by 23\\%, 31\\% and 18\\%, and cut peak memory by 2.1 GB, 3.4 GB and 1.7 GB.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "number_list_p3",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Five Open Models Handle Unit Conversions}\n\\begin{document}\n\\maketitle\n\n\\section{The Numbers}\n\nModel A scores 0.62, model B 0.58, model C 0.55, model D 0.49 and model E 0.41 on the held-out split, and 0.66, 0.61, 0.57, 0.52 and 0.44 on the in-domain split.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "number_list_p4",
+   "class": "number_list",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Compression of Sensor Logs}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nWe compress each log with three codecs. The first codec reaches a ratio of 3.1 at 120 MB/s, the second 4.4 at 65 MB/s and the third 5.2 at 22 MB/s. Decompression runs at 410, 380 and 150 MB/s respectively.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "number_list_n1",
+   "class": "number_list",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Accuracy Across Increasingly Distant Domains}\n\\begin{document}\n\\maketitle\n\n\\section{Results}\n\nAccuracy falls steadily as the test domains move away from the training data, from 81.2 on the nearest domain to 70.3 on the farthest. The fall is gradual, which suggests that no single domain is an outlier.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "number_list_n2",
+   "class": "number_list",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Training a Small Vision Transformer}\n\\begin{document}\n\\maketitle\n\n\\section{Experimental Setup}\n\nWe train for 20 epochs with batch size 64, learning rate 0.0003 and weight decay 0.01 on 8 GPUs, using 224-pixel crops and a warm-up of 5 epochs.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "summary_jargon_p1",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Why Diagnostic Models Fail on New Hospitals}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nDiagnostic models trained at one hospital lose accuracy at others. We find that the transfer gap is 0.38 on average and that the anchor share stays below half for every model we tested.\n\\end{abstract}\n\n\\section{Introduction}\n\nHospitals differ in their patients, scanners and labelling habits, and models trained in one place often fail elsewhere.\n\nWe measure how much accuracy is lost and how much of the loss comes from label differences.\n\n\\section{Experimental Setup}\n\nWe use chest images from six hospitals. We define the transfer gap as the drop in accuracy when a model is tested at a hospital it was not trained on, and the \\emph{anchor share} as the fraction of that drop explained by label disagreement.\n\n\\section{Results}\n\nThe transfer gap averages 0.38. The anchor share ranges from 0.21 to 0.44.\n\n\\section{Conclusion}\n\nMost of the accuracy lost at new hospitals does not come from label differences, so relabelling alone will not close the gap.\n\n\\end{document}\n",
+   "marker": "anchor share"
+  },
+  {
+   "id": "summary_jargon_p2",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{How Much Faster Could Our Queries Get?}\n\\begin{document}\n\\maketitle\n\n\\textbf{TL;DR.} Most of our slow queries have a headroom ratio above 0.6, and almost all of that headroom sits in two operators.\n\nWe wanted to know how much faster our analytics queries could get before rewriting the planner.\n\n\\section{Measuring Headroom}\n\nFor each query we compare its runtime with the fastest plan we can find by brute force. We call the share of runtime the best plan would save the \\emph{headroom ratio}.\n\n\\section{Where the Time Goes}\n\nTwo operators, the hash join and the sort, account for most of the headroom in every slow query.\n\n\\section{What We Will Do Next}\n\nWe will rewrite the hash join first because it carries the most headroom.\n\n\\end{document}\n",
+   "marker": "headroom ratio"
+  },
+  {
+   "id": "summary_jargon_p3",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Agreement Between Human and Model Graders}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe compare essay grades from teachers and from a language model. We find that $\\rho$ stays above 0.8 for argumentative essays but falls to 0.5 for narrative ones.\n\\end{abstract}\n\n\\section{Introduction}\n\nSchools are starting to use language models to grade essays, and teachers want to know when the grades can be trusted.\n\nWe compare model and teacher grades on two essay genres.\n\n\\section{Experimental Setup}\n\nWe collect 3,000 essays graded by two teachers each. We denote by $\\rho$ the rank correlation between the model's grades and the average teacher grade.\n\n\\section{Results}\n\nFor argumentative essays $\\rho = 0.84$, and for narrative essays $\\rho = 0.51$.\n\n\\section{Conclusion}\n\nModel grades track teachers well for argument but not for storytelling, so narrative essays still need a human grader.\n\n\\end{document}\n",
+   "marker": "stays above 0.8"
+  },
+  {
+   "id": "summary_jargon_p4",
+   "class": "summary_jargon",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Predicting Energy Demand from Smart Meters}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study how predictable household energy demand is one day ahead. The recoverable variance is about 0.55 for most households, and a simple model already captures most of it.\n\\end{abstract}\n\n\\section{Introduction}\n\nUtilities plan generation a day ahead, so they need to know how much of tomorrow's demand can be predicted at all.\n\nWe estimate this limit and compare it with what a simple model achieves.\n\n\\section{Experimental Setup}\n\nWe use one year of half-hourly readings from 5,000 homes. We call the part of the variance in next-day demand that any predictor could explain from past data the \\emph{recoverable variance}.\n\n\\section{Results}\n\nThe recoverable variance is 0.55 for the median household. A gradient boosted model explains 0.47.\n\n\\section{Conclusion}\n\nDay-ahead demand is only partly predictable, and simple models already come close to the limit.\n\n\\end{document}\n",
+   "marker": "recoverable variance"
+  },
+  {
+   "id": "summary_jargon_n1",
+   "class": "summary_jargon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Accuracy Loss When Models Move Between Hospitals}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nDiagnostic models trained at one hospital lose accuracy at others. The transfer gap, the accuracy lost when a model is used at a hospital it was not trained on, averages 0.38 across the six hospitals we studied.\n\\end{abstract}\n\n\\section{Introduction}\n\nHospitals differ in their patients, scanners and labelling habits, and models trained in one place often fail elsewhere.\n\nWe measure how much accuracy is lost when a model changes hospital.\n\n\\section{Experimental Setup}\n\nWe use chest images from six hospitals. We define the transfer gap as the drop in accuracy when a model is tested at a hospital it was not trained on.\n\n\\section{Results}\n\nThe transfer gap averages 0.38 and is largest for the hospital with the oldest scanners.\n\n\\section{Conclusion}\n\nModels lose substantial accuracy at new hospitals, especially where the equipment differs most.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "summary_jargon_n2",
+   "class": "summary_jargon",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Faster Inference for Recommendation Models}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe reduce the latency of a large recommendation model by caching user embeddings. Median latency falls by 40% and accuracy is unchanged.\n\\end{abstract}\n\n\\section{Introduction}\n\nRecommendation models must answer within tens of milliseconds, and the user encoder takes most of that time.\n\nWe cache user embeddings between requests and refresh them only when the user's history changes.\n\n\\section{Experimental Setup}\n\nWe test on one week of traffic from a shopping site. We call the share of requests served from the cache the \\emph{hit share}.\n\n\\section{Results}\n\nThe hit share is 0.72. Median latency falls from 48 ms to 29 ms.\n\n\\section{Conclusion}\n\nCaching user embeddings is a simple way to cut recommendation latency without touching the model.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "claim_drift_p1",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Caching for Read-Heavy Web Services}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe add a shared cache in front of the database of a read-heavy web service. Caching halves median latency across all endpoints.\n\\end{abstract}\n\n\\section{Introduction}\n\nWeb services that read far more than they write spend most of their time waiting on the database.\n\nOur main result is that caching modestly reduces tail latency for the slowest endpoints.\n\n\\section{Experimental Setup}\n\nWe replay one week of production traffic against a copy of the service.\n\n\\section{Results}\n\nMedian latency falls from 120 ms to 61 ms, and the 99th percentile falls from 900 ms to 780 ms. Prefetching related rows adds a further small gain.\n\n\\section{Conclusion}\n\nPrefetching, more than caching, drives the speedup we observe, and it should be the first optimisation for similar services.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "claim_drift_p2",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Distilling Reasoning into Small Models}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe distil step-by-step reasoning from a large model into a small one. The small model recovers 60% of the gap between itself and the teacher on math word problems.\n\\end{abstract}\n\n\\section{Introduction}\n\nSmall models are cheap to run but reason poorly, while large models reason well but are expensive.\n\nWe show that distillation closes most of the gap between small and large models on math word problems.\n\n\\section{Experimental Setup}\n\nWe distil a 70B teacher into a 3B student using 50,000 worked solutions.\n\n\\section{Results}\n\nThe student improves from 31% to 52% accuracy, against 66% for the teacher.\n\n\\section{Conclusion}\n\nDistillation recovers about a third of the gap to the teacher, and the remaining gap calls for more data.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "claim_drift_p3",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{What Drives Gains in Instruction Tuning?}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe vary data quality, model size and training schedule in instruction tuning. Data quality explains most of the gains we observe.\n\\end{abstract}\n\n\\section{Introduction}\n\nInstruction tuning recipes change several things at once, so it is hard to say what produced an improvement.\n\nWe find that model size explains most of the gains, with data quality playing a smaller role.\n\n\\section{Experimental Setup}\n\nWe train 24 models in a factorial design over three data filters, two sizes and four schedules.\n\n\\section{Results}\n\nFiltering the data improves the win rate by 11 points, doubling the size by 6 points and the best schedule by 2 points.\n\n\\section{Conclusion}\n\nThe training schedule explains most of the gains, so practitioners should tune it before anything else.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "claim_drift_p4",
+   "class": "claim_drift",
+   "kind": "positive",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Retrieval Augmentation for Clinical Question Answering}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe add document retrieval to a clinical question answering model. Retrieval may slightly improve answer accuracy on some question types.\n\\end{abstract}\n\n\\section{Introduction}\n\nClinical questions often need facts that a model has not memorised.\n\nWe show that retrieval consistently improves accuracy across all question types.\n\n\\section{Experimental Setup}\n\nWe test on 1,200 questions written by physicians, grouped into five types.\n\n\\section{Results}\n\nAccuracy rises from 58% to 64% overall, with gains on four of the five types.\n\n\\section{Conclusion}\n\nRetrieval solves the problem of missing clinical knowledge in question answering.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "claim_drift_n1",
+   "class": "claim_drift",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Caching User Sessions in a Ticketing Service}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe add a session cache to a ticketing service during sales peaks. Caching sessions halves median latency during peaks.\n\\end{abstract}\n\n\\section{Introduction}\n\nTicket sales arrive in sharp peaks, and the session store becomes the bottleneck within seconds.\n\nOur main result is that caching sessions halves median latency during sales peaks.\n\n\\section{Experimental Setup}\n\nWe replay the traffic of ten past sales against a copy of the service.\n\n\\section{Results}\n\nDuring peaks, median latency falls from 340 ms to 165 ms. Outside peaks the cache changes little.\n\n\\section{Conclusion}\n\nCaching sessions halves median latency during sales peaks, which is when latency matters most for a ticketing service.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "claim_drift_n2",
+   "class": "claim_drift",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Distilling Code Models for Autocomplete}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe distil a large code model into a small one for editor autocomplete. The small model keeps 90% of the large model's acceptance rate at a tenth of the latency.\n\\end{abstract}\n\n\\section{Introduction}\n\nAutocomplete must respond within a keystroke, which rules out large models.\n\nWe show that a distilled small model keeps 90% of the large model's acceptance rate at a tenth of the latency.\n\n\\section{Experimental Setup}\n\nWe distil a 15B model into a 1B model and test with 200 developers over two weeks.\n\n\\section{Results}\n\nDevelopers accepted 27% of the large model's suggestions and 24% of the small model's. Median latency was 380 ms and 35 ms.\n\n\\section{Conclusion}\n\nThe distilled model keeps 90% of the acceptance rate at a tenth of the latency. We have only tested it on Python, and other languages may behave differently.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "general_n1",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Detecting Leaks in Municipal Water Networks}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWater utilities lose a large share of treated water to leaks that go unnoticed for months. We detect leaks from the pressure sensors that most networks already have, and in a year-long trial our method found 41 of the 52 leaks that crews later confirmed.\n\\end{abstract}\n\n\\section{Introduction}\n\nLeaks in buried pipes are hard to find because the water rarely reaches the surface. Utilities usually learn about them from a spike in the bill or a sinkhole, long after the loss began.\n\nPressure drops when a pipe starts to leak, but the drop is small and easily confused with changes in demand. We model normal demand for each district and flag pressure that falls below it for several hours.\n\n\\section{Experimental Setup}\n\nThe trial ran for twelve months in a city network with 180 pressure sensors. Crews checked every alarm and also reported leaks found by other means, which gives us a full count of confirmed leaks.\n\n\\section{Results}\n\nThe method raised 63 alarms, of which 41 matched confirmed leaks. Most of the leaks it missed were small ones in districts with only one sensor, where a demand change and a leak look alike.\n\n\\section{Conclusion}\n\nPressure sensors that utilities already own can find most leaks within days. Adding a second sensor to the districts that have only one would likely catch many of the leaks we missed.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "general_n2",
+   "class": "general",
+   "kind": "control",
+   "split": "visible",
+   "doc": "\\documentclass{article}\n\\title{Notes from Teaching an Intro Statistics Course Online}\n\\begin{document}\n\\maketitle\n\n\\textbf{TL;DR.} Students who met in small online groups once a week passed at a higher rate than those who studied alone, and the groups cost almost nothing to run.\n\nLast spring I taught introductory statistics to about three hundred students, all online. I tried one small change halfway through the term and tracked what happened.\n\n\\section{The Change}\n\nStudents could opt into a weekly video call with four or five classmates. There was no teacher in the call, only a short worksheet to work through together.\n\n\\section{What Happened}\n\nAbout a third of the class joined a group. Of those, 82% passed the final exam, compared with 64% of students who studied alone. The students who joined were probably more motivated to begin with, so the gap overstates the effect of the groups themselves.\n\n\\section{What I Would Do Again}\n\nI would offer the groups from the first week next time, since several students told me they wished they had found one earlier.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  }
+ ]
+}

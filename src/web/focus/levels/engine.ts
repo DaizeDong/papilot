@@ -6,6 +6,7 @@ import type { Detector, Finding, Level, LevelId, LevelRule, LevelsData, ProfileI
 import type { Doc, Para, Sent } from './doc.ts';
 import { proseChars, PANDOC_CITE } from './doc.ts';
 import { toPlain, toReadable } from '../deai/plain.ts';
+import { FORK_IMPLS } from './fork/detectors.ts';
 
 export interface DeaiRules { entries: { id: string; pattern: string }[] }
 export interface LevelReport { id: LevelId; name_zh: string; score: number; findings: Finding[] }
@@ -1269,6 +1270,9 @@ const IMPLS: Record<string, Impl> = {
     for (const p of c.doc.paras.filter(q => q.role === 'setup' || q.role === 'method')) { const n = (p.body.match(/\\texttt\{/g) || []).length; if (n > 2) emit(c, p, p.sentences[0]?.latex || '', `本段 ${n} 处 \\texttt`, { severity: 'low' }); }
   },
 };
+// Detectors the fork adds live in fork/detectors.ts and share these helpers.
+const FORK_TOOLS = { toPlain, content, jaccard, numberTokens: (latex: string, doc: Doc) => numberTokens(latex, doc), cited };
+for (const [name, impl] of Object.entries(FORK_IMPLS)) IMPLS[name] = c => impl({ doc: c.doc, profile: c.profile, out: c.out, tools: FORK_TOOLS, emit: (p, quote, detail, opts) => emit(c, p, quote, detail, opts) });
 
 function sliceBetween(doc: Doc, from: number, to: number) {
   // Reconstruct the prose between two positions from the sections' text.
