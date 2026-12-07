@@ -36,7 +36,9 @@ def _tsx_cli() -> str:
 
 
 def run_findings(cases_path: str) -> dict:
-    proc = subprocess.run(["node", _tsx_cli(), os.path.join(HERE, "run.mts"), cases_path], cwd=REPO,
+    cli = _tsx_cli()
+    env = dict(os.environ, PAPILOT_DEPS_ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(cli)))))
+    proc = subprocess.run(["node", cli, os.path.join(HERE, "run.mts"), cases_path], cwd=REPO, env=env,
                           capture_output=True, text=True, encoding="utf-8", timeout=600)
     if proc.returncode != 0:
         raise RuntimeError("run.mts failed (%s): %s" % (proc.returncode, proc.stderr[-2000:]))
