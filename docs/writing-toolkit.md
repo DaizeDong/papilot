@@ -92,6 +92,27 @@ Absence is reported, not read as a pass: ST-D33 reports a missing abstract, intr
 
 Three story checks trace the headline numbers: ST-D34 compares numbers in the title and figure titles with the summary's numbers (a single value inside a summary range, with no model or aggregate named, does not trace); ST-D35 reports a summary range over a population (nine models, every model) whose two ends come from different table rows or sentences when the text declares a second sample base (a smaller cohort, not directly comparable, a count in a different unit); ST-D36 reports a sentence that states as settled what a caption, reading guide or FAQ answer calls still running. Claims stronger than their evidence and missing premises (a condition such as a sampling temperature that the headline claim depends on) need a reader; every level's diagnose prompt asks for them explicitly, and the story and narration prompts also ask for pending analyses stated as conclusions.
 
+## Fork Detectors
+
+Ten rules of this fork catch habits of generated prose that word lists miss. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
+
+| Rule | Level | Detector | What It Flags |
+| --- | --- | --- | --- |
+| NR-18 | narration | `uniformRhythm`, `boldLeadIns` | A paragraph of four or more sentences of nearly equal length; a section where most paragraphs open with a bold lead-in (setup, appendix and FAQ sections are exempt). |
+| NR-19 | narration | `semicolonJoins` | "clause; clause" joins in prose. Semicolons in citations, math, code, lists and comma-laden series are ignored. Low severity. |
+| NR-20 | narration | `colonClaims` | "Claim: explanation" sentences and staged reveals ("The reason is simple: ..."). Colons that open a list, a quotation, a ratio or a time are ignored. |
+| NR-21 | narration | `contrastTic` | Two or more "X, not Y", "not X but Y", "rather than" or "instead of" frames in a paragraph, or three in a section. A single contrast is left to NR-10. |
+| NR-22 | narration | `narratorSentences` | Short sentences about the text or that tease a finding without stating it ("This section separates the two.", "Two results stand out."). The roadmap paragraph is exempt. |
+| FW-18 | framework | `proseTables` | A table with at least four body cells, half or more of them are phrases of three or more words without a number. |
+| NR-23 | narration | `forwardReferences` | A counted group ("across the twelve datasets"), a pointer to later material ("the oracle at the end of this section") or a term used before the text introduces or defines it. A term explained where it is first used counts as introduced. |
+| NR-24 | narration | `numbersWithoutClaim` | Sentences or paragraphs that list many numbers with no sentence saying what they show; a conclusion paragraph with four or more numbers. Setup sections are exempt. |
+| ST-12 | story | `summaryJargon` | A term or symbol the body defines (`we define`, `we call`, `\emph{}` with a definition cue, `we denote by $x$`) that the abstract or TL;DR uses without explaining it. |
+| ST-13 | story | `claimDrift` | The central claim stated with different numbers, a different subject or a different strength in the abstract, the end of the introduction and the conclusion. |
+
+Every passage rewrite and diagnosis prompt lists these rules with the others of their level, so the model checks them as well.
+
+`evals/writing-toolkit/` holds a synthetic eval set for these detectors: positive cases for each failure class and human-style control documents, all invented for the eval. `python -m pytest evals/writing-toolkit` runs it. A positive case that a detector misses is reported as xfail, and a control fails when it draws more findings of these rules than it did when the set was frozen. `python evals/writing-toolkit/score.py evals/writing-toolkit/cases.json` prints recall per class and the share of flagged controls. It needs `npm install` in the checkout (a git worktree borrows the main checkout's `node_modules`).
+
 ## In the Focus View
 
 - **写作体检** in the header opens the check: one tab per level with its score, its principles and the code findings grouped by rule, each with a jump to its paragraph. The story tab compares the claim in title, abstract, introduction and conclusion; the framework tab charts section proportions against the chosen genre (no ranges for a blog), with total length and float count. **文体** picks the genre; **自动识别** shows what it detected and why.
@@ -120,6 +141,6 @@ const added = after.filter(f => after.filter(g => g.rule_id === f.rule_id).lengt
 
 1. Pick the one level the rule belongs to. If a problem crosses levels, the rule lives where it is decided and the other level mentions it in its prompt.
 2. Add the rule to that level's `rules` with a new id (`ST-`, `FW-`, `PG-`, `NR-`, `WD-` plus a number), `applies_to`, a checkable `check`, a synthetic bad/good pair and a severity.
-3. Add a detector. Prefer a `run` spec; write an `impl` in `engine.ts` only when the check needs structure (sections, floats, references, pairs of paragraphs). If only a reader can decide, use `kind: "model"` and describe the check in `spec`.
+3. Add a detector. Prefer a `run` spec; write an `impl` in `engine.ts` (or, for a rule this fork adds, in `fork/detectors.ts`) only when the check needs structure (sections, floats, references, pairs of paragraphs). If only a reader can decide, use `kind: "model"` and describe the check in `spec`.
 4. Name the false positives you know in `false_positives`, and run the check once on a real paper to see that its findings are worth reading.
 5. If the rule changes what a rewrite should do, update the level's `rewrite_prompt`.

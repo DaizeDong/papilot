@@ -49,27 +49,727 @@ export interface ForkCtx {
 }
 export type ForkImpl = (c: ForkCtx) => void;
 
+/* Thresholds, named so each detector's sensitivity is easy to tune. */
+const RHYTHM_MIN_SENTENCES = 4;
+const RHYTHM_MIN_WORDS = 3;
+const RHYTHM_MAX_CV = 0.18;
+const BOLD_MIN_PARAS = 3;
+const BOLD_MIN_SHARE = 0.75;
+const CLAUSE_MIN_WORDS = 3;
+const LIST_ITEM_MAX_WORDS = 6;
+const COLON_LEFT_MIN_WORDS = 2;
+const COLON_RIGHT_MIN_WORDS = 3;
+const CONTRAST_PARA_MIN = 2;
+const CONTRAST_SECTION_MIN = 3;
+const NARRATOR_MAX_WORDS = 14;
+const PROSE_CELL_MIN_WORDS = 3;
+const PROSE_MIN_SHARE = 0.5;
+const PROSE_MIN_CELLS = 4;
+const NUMBERS_PER_SENTENCE = 5;
+const NUMBERS_PER_PARAGRAPH = 8;
+const NUMBERS_IN_CONCLUSION = 4;
+const QUANT_TOLERANCE = 5;
+
+/* Views over the shapes documented above. */
+interface SentView { latex?: string; plain?: string }
+interface ParaView {
+  role?: string; runin?: string; src?: string; sentences?: SentView[];
+  list?: boolean; sec?: number; recap?: boolean;
+}
+interface SectionView { title?: string; role?: string; text?: string }
+interface DocView { paras?: Para[]; sections?: SectionView[]; passage?: boolean }
+interface Sent { latex: string; plain: string }
+type Report = (p: Para, quote: string, detail: string, match: string) => void;
+
+function pv(p: Para): ParaView {
+  return (p as unknown as ParaView | null) ?? {};
+}
+function dv(c: ForkCtx): DocView {
+  return (c.doc as unknown as DocView | null) ?? {};
+}
+function parasOf(c: ForkCtx): Para[] {
+  const ps = dv(c).paras;
+  return Array.isArray(ps) ? ps : [];
+}
+function sectionsOf(c: ForkCtx): SectionView[] {
+  const ss = dv(c).sections;
+  return Array.isArray(ss) ? ss : [];
+}
+function sectionOf(c: ForkCtx, p: Para): SectionView {
+  const i = pv(p).sec;
+  return (typeof i === 'number' ? sectionsOf(c)[i] : undefined) ?? {};
+}
+function roleOf(c: ForkCtx, p: Para): string {
+  return pv(p).role ?? sectionOf(c, p).role ?? '';
+}
+function plainOf(c: ForkCtx, latex: string): string {
+  try {
+    return c.tools.toPlain(latex);
+  } catch {
+    return latex;
+  }
+}
+function sentsOf(c: ForkCtx, p: Para): Sent[] {
+  const raw = pv(p).sentences;
+  const out: Sent[] = [];
+  if (!Array.isArray(raw)) return out;
+  for (const s of raw) {
+    const latex = s && typeof s.latex === 'string' ? s.latex : '';
+    const given = s && typeof s.plain === 'string' ? s.plain : '';
+    const plain = (given || plainOf(c, latex)).replace(/\s+/g, ' ').trim();
+    if (plain) out.push({ latex, plain });
+  }
+  return out;
+}
+function wordCount(s: string): number {
+  return s.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+}
+function numberCount(c: ForkCtx, latex: string): number {
+  try {
+    return c.tools.numberTokens(latex, c.doc).length;
+  } catch {
+    return 0;
+  }
+}
+
+/* Section kinds. */
+const SETUP_TITLE = /\b(?:setup|set-up|experimental settings?|implementation details?|hyper-?parameters?|training details?|experimental details?)\b/i;
+const BACK_TITLE = /\b(?:appendix|appendices|supplementary|supplemental|faq|frequently asked)\b/i;
+
+function isSetup(c: ForkCtx, p: Para): boolean {
+  const sec = sectionOf(c, p);
+  return roleOf(c, p) === 'setup' || sec.role === 'setup' || SETUP_TITLE.test(sec.title ?? '');
+}
+function isBackMatter(c: ForkCtx, p: Para): boolean {
+  return pv(p).recap === true || BACK_TITLE.test(sectionOf(c, p).title ?? '');
+}
+
+/* LaTeX cleanup shared by the punctuation detectors: citations, math, code and lists go. */
+const MATH_ENV = /\\begin\{(equation|align|gather|multline|eqnarray|displaymath)(\*?)\}[\s\S]*?\\end\{\1\2\}/g;
+const LIST_ENV = /\\begin\{(itemize|enumerate|description)\}[\s\S]*?\\end\{\1\}/g;
+const CITE_CMD = /\\[A-Za-z]*cite[A-Za-z]*\*?(?:\[[^\]]*\])*\{[^}]*\}/g;
+const AUTHOR_YEAR = /\([^()]*\b(?:19|20)\d\d[a-z]?\b[^()]*\)/g;
+const NUMERIC_CITE = /\[[\d,;\s-]+\]/g;
+const BRACKET_CITE = /\{\[\}[\s\S]*?\{\]\}/g;
+
+function stripLatex(s: string): string {
+  return s
+    .replace(/(^|[^\\])%[^\n]*/g, '$1')
+    .replace(MATH_ENV, ' X ')
+    .replace(LIST_ENV, ' ')
+    .replace(/^.*\\item\b.*$/gm, ' ')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' X ')
+    .replace(/\\\[[\s\S]*?\\\]/g, ' X ')
+    .replace(/\\\([\s\S]*?\\\)/g, ' X ')
+    .replace(/\$[^$]*\$/g, ' X ')
+    .replace(CITE_CMD, '')
+    .replace(BRACKET_CITE, '')
+    .replace(AUTHOR_YEAR, '')
+    .replace(NUMERIC_CITE, '')
+    .replace(/\\texttt\{[^}]*\}/g, ' code ')
+    .replace(/\\verb\*?([^A-Za-z\s])[\s\S]*?\1/g, ' code ')
+    .replace(/\\(?:ref|eqref|autoref|cref|Cref|label|url)\{[^}]*\}/g, ' 1 ');
+}
+function cleanText(c: ForkCtx, latex: string): string {
+  return plainOf(c, stripLatex(latex)).replace(AUTHOR_YEAR, '').replace(NUMERIC_CITE, '').replace(/\s+/g, ' ').trim();
+}
+
+/* A rough finite-verb test, enough to tell a clause from a noun list. */
+const AUX_RE = /\b(?:is|are|was|were|be|been|being|am|has|have|had|does|do|did|can|could|will|would|shall|should|may|might|must)\b/i;
+const NEG_AUX_RE = /\b[a-z]+n't\b/i;
+const PRONOUN_VERB_RE = /\b(?:we|they|it|he|she|you|i)\s+(?!and\b|or\b|the\b|a\b)[a-z]{2,}/i;
+const ED_RE = /\b[a-z]{3,}ed\b/i;
+const COMMON_VERB_RE = /\b(?:falls|rises|follows|grows|drops|doubles|halves|fills|overflows|starts|stops|opens|closes|improves|helps|fails|works|holds|matters|shows|makes|needs|takes|gives|comes|goes|leads|means|explains|depends|remains|stays|changes|beats|matches|outperforms|reduces|increases|decreases|converges|diverges|saturates|wins|loses|breaks|runs|uses|requires|yields|produces|causes|lags|peaks|collapses|keeps|lets|gets|says|tells|seems|appears|becomes|provides|allows|lowers|raises|hurts|costs|scales|drifts|vanishes|explodes|survives|disappears|returns|moves|happens|occurs)\b/i;
+
+function hasVerb(s: string): boolean {
+  return AUX_RE.test(s) || NEG_AUX_RE.test(s) || PRONOUN_VERB_RE.test(s) || ED_RE.test(s) || COMMON_VERB_RE.test(s);
+}
+
+/* NR-18: near-equal sentence lengths inside one paragraph. */
+function coefVar(xs: number[]): number {
+  const n = xs.length;
+  if (n === 0) return 1;
+  const mean = xs.reduce((a, b) => a + b, 0) / n;
+  if (mean <= 0) return 1;
+  const variance = xs.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n;
+  return Math.sqrt(variance) / mean;
+}
+function uniformRhythm(c: ForkCtx): void {
+  for (const p of parasOf(c)) {
+    if (pv(p).list || isSetup(c, p) || isBackMatter(c, p)) continue;
+    const all = sentsOf(c, p);
+    const ss = all.filter((s) => wordCount(s.plain) >= RHYTHM_MIN_WORDS);
+    const opening = all[0];
+    if (!opening || ss.length < RHYTHM_MIN_SENTENCES) continue;
+    const cv = coefVar(ss.map((s) => wordCount(s.plain)));
+    if (cv < RHYTHM_MAX_CV) c.emit(p, opening.plain, `sentence-length CV ${cv.toFixed(2)} over ${ss.length} sentences`);
+  }
+}
+
+/* NR-18: most paragraphs of a section open with a bold lead-in. */
+function isBold(p: Para): boolean {
+  const v = pv(p);
+  return (v.runin ?? '').trim() !== '' || (v.src ?? '').replace(/^\s+/, '').indexOf('\\textbf{') === 0;
+}
+function boldLeadIns(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const groups: { sec: number; ps: Para[] }[] = [];
+  for (const p of parasOf(c)) {
+    const v = pv(p);
+    const role = roleOf(c, p);
+    if (v.list || isSetup(c, p) || isBackMatter(c, p) || role === 'abstract' || role === 'summary') continue;
+    const sec = typeof v.sec === 'number' ? v.sec : -1;
+    let g: { sec: number; ps: Para[] } | undefined;
+    for (const x of groups) if (x.sec === sec) g = x;
+    if (!g) {
+      g = { sec, ps: [] };
+      groups.push(g);
+    }
+    g.ps.push(p);
+  }
+  for (const g of groups) {
+    const bold = g.ps.filter((p) => isBold(p));
+    const first = bold[0];
+    if (!first || bold.length < BOLD_MIN_PARAS || bold.length / g.ps.length < BOLD_MIN_SHARE) continue;
+    const head = (pv(first).runin ?? '').trim();
+    const opening = sentsOf(c, first)[0]?.plain ?? '';
+    const quote = head || opening;
+    if (quote) c.emit(first, quote, `${bold.length} of ${g.ps.length} paragraphs open with a bold lead-in`);
+  }
+}
+
+/* NR-19: clause; clause joins in prose. */
+function semicolonClause(text: string): boolean {
+  const parts = text.split(';');
+  for (let i = 0; i + 1 < parts.length; i++) {
+    const left = parts[i] ?? '';
+    const right = parts[i + 1] ?? '';
+    if (left.indexOf(',') >= 0 && right.indexOf(',') >= 0 && wordCount(right) <= LIST_ITEM_MAX_WORDS) continue;
+    if (wordCount(left) < CLAUSE_MIN_WORDS || wordCount(right) < CLAUSE_MIN_WORDS) continue;
+    if (hasVerb(left) && hasVerb(right)) return true;
+  }
+  return false;
+}
+function semicolonJoins(c: ForkCtx): void {
+  for (const p of parasOf(c)) {
+    if (pv(p).list) continue;
+    for (const s of sentsOf(c, p)) {
+      if ((s.latex || s.plain).indexOf(';') < 0) continue;
+      if (semicolonClause(cleanText(c, s.latex || s.plain))) {
+        c.emit(p, s.plain, 'two clauses joined by a semicolon');
+        break;
+      }
+    }
+  }
+}
+
+/* NR-20: Claim: explanation colons. */
+const LIST_INTRO_END = /\b(?:as follows|the following|follows|following|include|includes|including|namely|such as|are|is|were|was|e\.g\.|i\.e\.|below|these|those)\s*$/i;
+const COUNTED_LEFT = /\b(?:two|three|four|five|six|seven|eight|nine|ten|several|many|multiple|various|some|\d+)\s+[^,;:]{0,40}$/i;
+const STAGING_LEFT = /\b(?:here is|here's|here are|the (?:answer|catch|reason|point|problem|explanation|result|lesson|idea|trick|takeaway|upshot|twist) is)\b/i;
+const QUOTE_START = /^\s*[`'\u201c\u2018\x22]/;
+
+function colonClaim(text: string): boolean {
+  for (let i = text.indexOf(':'); i >= 0; i = text.indexOf(':', i + 1)) {
+    const left = text.slice(0, i);
+    const right = text.slice(i + 1);
+    if (/\d\s*$/.test(left) && /^\s*\d/.test(right)) continue;
+    if (/^\/\//.test(right)) continue;
+    if (wordCount(left) < COLON_LEFT_MIN_WORDS || wordCount(right) < COLON_RIGHT_MIN_WORDS) continue;
+    if (LIST_INTRO_END.test(left) || COUNTED_LEFT.test(left) || QUOTE_START.test(right)) continue;
+    if ((right.match(/,/g) ?? []).length >= 2) continue;
+    if (!(hasVerb(left) || STAGING_LEFT.test(left))) continue;
+    if (hasVerb(right)) return true;
+  }
+  return false;
+}
+function colonClaims(c: ForkCtx): void {
+  for (const p of parasOf(c)) {
+    if (pv(p).list) continue;
+    for (const s of sentsOf(c, p)) {
+      if ((s.latex || s.plain).indexOf(':') < 0) continue;
+      if (colonClaim(cleanText(c, s.latex || s.plain))) {
+        c.emit(p, s.plain, 'a claim followed by a colon and its explanation');
+        break;
+      }
+    }
+  }
+}
+
+/* NR-21: contrast frames used as a habit. */
+const CONTRAST_RES: RegExp[] = [
+  /,\s+not\s+(?!only\b|just\b|merely\b|necessarily\b|surprisingly\b|least\b|to mention\b)[a-z]/gi,
+  /\bnot\s+(?!only\b)[^.;,]{1,50}?\s+but\s+(?!also\b)/gi,
+  /\brather than\b/gi,
+  /\binstead of\b/gi,
+];
+function countFrames(s: string): number {
+  let n = 0;
+  for (const re of CONTRAST_RES) {
+    const m = s.match(re);
+    n += m ? m.length : 0;
+  }
+  return n;
+}
+function contrastTic(c: ForkCtx): void {
+  const sectionCount: Record<string, number> = {};
+  const sectionFlagged: Record<string, boolean> = {};
+  for (const p of parasOf(c)) {
+    if (pv(p).list) continue;
+    const key = String(pv(p).sec ?? -1);
+    let inPara = 0;
+    let paraFlagged = false;
+    for (const s of sentsOf(c, p)) {
+      const k = countFrames(cleanText(c, s.latex || s.plain));
+      if (k === 0) continue;
+      const total = (sectionCount[key] ?? 0) + k;
+      sectionCount[key] = total;
+      inPara += k;
+      if (!paraFlagged && inPara >= CONTRAST_PARA_MIN) {
+        c.emit(p, s.plain, `${inPara} contrast frames in one paragraph`);
+        paraFlagged = true;
+        sectionFlagged[key] = true;
+      } else if (!sectionFlagged[key] && total >= CONTRAST_SECTION_MIN) {
+        c.emit(p, s.plain, `${total} contrast frames in one section`);
+        sectionFlagged[key] = true;
+      }
+    }
+  }
+}
+
+/* NR-22: narrator and signposting sentences. */
+const ROADMAP_RE = /\b(?:rest of (?:the|this) (?:paper|article|post|work)|remainder of (?:the|this)|organi[sz]ed as follows|structured as follows)\b/i;
+const NARR_TEXT_SUBJ = /^(?:this|the next|the following|the previous|the last|the final|the rest of this|the remainder of this)\s+(?:section|subsection|part|post|paragraph|chapter|discussion|analysis)\b|^(?:below|next)\b/i;
+const NARR_COUNTED_SUBJ = /^(?:one|two|three|four|a few|several|a|an|another)\s+(?:[a-z]+\s+)?(?:observations?|results?|questions?|cases?|pairs?|points?|things?|patterns?|findings?|lessons?|issues?|details?|facts?|trends?|takeaways?|surprises?|puzzles?|exceptions?)\b/i;
+const NARR_VERB = /\b(?:explains?|describes?|discuss(?:es)?|separates?|stands? out|remains? (?:unexplained|open|puzzling|unclear|unresolved)|stays? (?:puzzling|unexplained|open|unclear|unresolved)|deserves?|tells? us|turns? to|walks? through|covers?|presents?|introduces?|outlines?|answers?|is worth|are worth)\b/i;
+const WHERE_TO_LOOK = /\bwhere to look\b/i;
+
+function narratorSentences(c: ForkCtx): void {
+  for (const p of parasOf(c)) {
+    if (pv(p).list) continue;
+    const ss = sentsOf(c, p);
+    if (ROADMAP_RE.test(ss.map((s) => s.plain).join(' '))) continue;
+    for (const s of ss) {
+      const t = s.plain.replace(/^[\s,;:]+/, '');
+      if (!t || /\d/.test(t) || wordCount(t) >= NARRATOR_MAX_WORDS) continue;
+      const subject = NARR_TEXT_SUBJ.test(t) || NARR_COUNTED_SUBJ.test(t);
+      if ((subject && NARR_VERB.test(t)) || WHERE_TO_LOOK.test(t)) c.emit(p, s.plain, 'the sentence narrates the text instead of stating the work');
+    }
+  }
+}
+
+/* FW-18: text-only tables whose cells are prose phrases. */
+const RULE_RE = /\\(?:toprule|midrule|bottomrule|hline|cmidrule(?:\([^)]*\))?\{[^}]*\}|cline\{[^}]*\}|addlinespace(?:\[[^\]]*\])?)/g;
+const TABLE_RE = /\\begin\{table\*?\}([\s\S]*?)\\end\{table\*?\}/g;
+
+function groupEnd(s: string, open: number): number {
+  const o = s.charAt(open);
+  const cl = o === '{' ? '}' : ']';
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
+    if (ch === o) depth++;
+    else if (ch === cl) {
+      depth--;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return -1;
+}
+function skipSpace(s: string, i: number): number {
+  let j = i;
+  while (j < s.length && /\s/.test(s.charAt(j))) j++;
+  return j;
+}
+function captionOf(s: string): string {
+  const k = s.indexOf('\\caption');
+  if (k < 0) return '';
+  let i = skipSpace(s, k + 8);
+  if (s.charAt(i) === '*') i = skipSpace(s, i + 1);
+  if (s.charAt(i) === '[') {
+    const e = groupEnd(s, i);
+    if (e < 0) return '';
+    i = skipSpace(s, e);
+  }
+  if (s.charAt(i) !== '{') return '';
+  const e = groupEnd(s, i);
+  return e < 0 ? '' : s.slice(i + 1, e - 1);
+}
+function tabularBody(s: string): string {
+  const m = /\\begin\{(tabular[x*]?|tabulary)\}/.exec(s);
+  if (!m) return '';
+  const env = m[1] ?? 'tabular';
+  let i = skipSpace(s, m.index + m[0].length);
+  if (s.charAt(i) === '[') {
+    const e = groupEnd(s, i);
+    if (e < 0) return '';
+    i = skipSpace(s, e);
+  }
+  const groups = env === 'tabularx' || env === 'tabulary' ? 2 : 1;
+  for (let g = 0; g < groups; g++) {
+    if (s.charAt(i) !== '{') return '';
+    const e = groupEnd(s, i);
+    if (e < 0) return '';
+    i = skipSpace(s, e);
+  }
+  const end = s.indexOf('\\end{' + env + '}', i);
+  return end < 0 ? s.slice(i) : s.slice(i, end);
+}
+function proseTables(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  for (const sec of sectionsOf(c)) {
+    if (BACK_TITLE.test(sec.title ?? '')) continue;
+    const text = typeof sec.text === 'string' ? sec.text : '';
+    TABLE_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = TABLE_RE.exec(text)) !== null) {
+      const inner = m[1] ?? '';
+      const body = tabularBody(inner);
+      if (!body) continue;
+      const rows = body
+        .replace(/\\&/g, ' and ')
+        .split(/\\\\(?:\[[^\]]*\])?/)
+        .map((r) => r.replace(RULE_RE, ' ').trim())
+        .filter((r) => r.replace(/[&\s]/g, '') !== '');
+      if (rows.length < 2) continue;
+      let cells = 0;
+      let prose = 0;
+      for (const row of rows.slice(1)) {
+        for (const cell of row.split('&')) {
+          const t = plainOf(c, cell).replace(/\s+/g, ' ').trim();
+          if (!t) continue;
+          cells++;
+          if (wordCount(t) >= PROSE_CELL_MIN_WORDS && !/\d/.test(t)) prose++;
+        }
+      }
+      if (cells < PROSE_MIN_CELLS || prose / cells < PROSE_MIN_SHARE) continue;
+      const caption = plainOf(c, captionOf(inner)).replace(/\s+/g, ' ').trim();
+      const quote = caption || plainOf(c, rows[1] ?? '').replace(/\s+/g, ' ').trim();
+      if (quote) c.emit(null, quote, `${prose} of ${cells} body cells are prose phrases`, caption ? { match: caption } : {});
+    }
+  }
+}
+
+/* NR-24: numbers listed without the conclusion they support. */
+const FINDING_RE = /\b(?:rises?|rose|falls?|fell|drops?|dropped|beats?|outperforms?|match|matches|(?:is|are) (?:larger|smaller|higher|lower|better|worse|faster|slower)|explains?|which means|means|improves?|improved|increases?|increased|decreases?|decreased|reduces?|reduced|doubles?|halves?|exceeds?|surpass\w*|lags?|trails?|grows?|shrinks?|suggests?|indicates?|shows? that|confirms?|than|helps?|hurts?|gains?|loses?)\b/i;
+
+function numbersWithoutClaim(c: ForkCtx): void {
+  for (const p of parasOf(c)) {
+    if (pv(p).list || isSetup(c, p) || isBackMatter(c, p)) continue;
+    const ss = sentsOf(c, p);
+    let total = 0;
+    let worst: Sent | undefined;
+    let worstN = 0;
+    for (const s of ss) {
+      const n = numberCount(c, s.latex || s.plain);
+      total += n;
+      if (n > worstN) {
+        worstN = n;
+        worst = s;
+      }
+    }
+    if (!worst) continue;
+    if (roleOf(c, p) === 'conclusion') {
+      if (total >= NUMBERS_IN_CONCLUSION) c.emit(p, worst.plain, `${total} numbers in a conclusion paragraph`);
+      continue;
+    }
+    const stated = ss.some((s) => FINDING_RE.test(s.plain));
+    if (!stated && (worstN >= NUMBERS_PER_SENTENCE || total >= NUMBERS_PER_PARAGRAPH)) {
+      c.emit(p, worst.plain, `${total} numbers and no sentence stating what they show`);
+    }
+  }
+}
+
+/* Terms the body defines, shared by NR-23 and ST-12. */
+interface TermDef { term: string; para: number; symbol: boolean }
+const DEFINE_AS = /\bwe define (?:the |an? )?([a-z][\w-]*(?: [a-z][\w-]*){1,3}) (?:as|to be)\b/gi;
+const CALL_THE = /\bwe (?:call|term|name|dub)\b[^.]{0,80}?\bthe ([a-z][\w-]*(?: [a-z][\w-]*){1,3})(?=\s*(?:[.,;)]|$))/gi;
+const DEF_CUE = /\b(?:we call|we define|we denote|we term|we refer to|we dub|we name|called|termed|dubbed|known as|referred to as)\b/i;
+const EMPH = /\\(?:emph|textit)\{([^{}]{3,60})\}/g;
+const DENOTE_SYM = /\bwe denote\b[^.]{0,60}?\bby\s*\$([^$]{1,30})\$/gi;
+// A relative clause right after the term ("a high-risk group in which ...") explains it in place.
+const INLINE_DEF_AFTER = /^\s*(?:\(|,\s*(?:the|a|an|i\.e\.|that is|which|that)\b|,?\s*(?:which|that|who)\s+(?:is|are|was|were|measures?|counts?|captures?|denotes?|means?|quantifies?|describes?|tracks?|refers?)|(?:in which|for which|where|whose)\b)/i;
+const INTRODUCES_RE = /\bwe (?:introduce|propose|present)\b/i;
+
+function collectDefs(c: ForkCtx): TermDef[] {
+  const out: TermDef[] = [];
+  const seen = new Set<string>();
+  const add = (raw: string, para: number, symbol: boolean): void => {
+    const term = symbol ? raw.trim() : raw.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!term || seen.has(term)) return;
+    if (!symbol && (term.indexOf(' ') < 0 || term.length < 5)) return;
+    seen.add(term);
+    out.push({ term, para, symbol });
+  };
+  parasOf(c).forEach((p, i) => {
+    for (const s of sentsOf(c, p)) {
+      let m: RegExpExecArray | null;
+      DEFINE_AS.lastIndex = 0;
+      while ((m = DEFINE_AS.exec(s.plain)) !== null) add(m[1] ?? '', i, false);
+      CALL_THE.lastIndex = 0;
+      while ((m = CALL_THE.exec(s.plain)) !== null) add(m[1] ?? '', i, false);
+      if (DEF_CUE.test(s.plain)) {
+        EMPH.lastIndex = 0;
+        while ((m = EMPH.exec(s.latex)) !== null) add(plainOf(c, m[1] ?? ''), i, false);
+      }
+      DENOTE_SYM.lastIndex = 0;
+      while ((m = DENOTE_SYM.exec(s.latex)) !== null) add(m[1] ?? '', i, true);
+    }
+  });
+  return out;
+}
+function termIndex(text: string, term: string): number {
+  const low = text.toLowerCase();
+  const t = term.toLowerCase();
+  if (!t) return -1;
+  for (let i = low.indexOf(t); i >= 0; i = low.indexOf(t, i + 1)) {
+    const before = i > 0 ? low.charAt(i - 1) : ' ';
+    const after = low.charAt(i + t.length);
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return i;
+  }
+  return -1;
+}
+function definedAtUse(text: string, idx: number, term: string): boolean {
+  return INLINE_DEF_AFTER.test(text.slice(idx + term.length)) || DEF_CUE.test(text) || INTRODUCES_RE.test(text);
+}
+
+/* NR-23: counts, pointers and terms used before the reader has met them. */
+const POINTER_RE = /\bthe [a-z-]+(?: [a-z-]+)? (?:at the end of this section|(?:that )?we (?:introduce|define|describe) (?:below|later)|introduced (?:below|later)|defined (?:below|later))\b|\bas the [a-z-]+(?: [a-z-]+)? below shows\b/i;
+const NUM_WORDS: { [w: string]: number | undefined } = {
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, fifteen: 15, twenty: 20,
+};
+const COUNT_GROUP_RE = /\b(?:across|on|over|for|in|of|from|among) the (?:main |other |remaining )?(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\b/gi;
+const NUM_TOKEN_RE = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|\d+(?:\.\d+)?)\b/gi;
+const REF_NUMBER_RE = /\b(?:sections?|sec\.|figures?|fig\.|tables?|tab\.|eqs?\.|equations?|appendix|algorithms?|lines?|steps?)\s*~?\d+(?:\.\d+)*/gi;
+const INTRO_VERB_RE = /\b(?:we|they)\s+(?:evaluate|use|call|consider|select|collect|test|study|pick|choose|define|benchmark|train|compare|run|gather|curate|introduce)\b/i;
+
+function numbersIn(s: string): number[] {
+  const out: number[] = [];
+  const text = s.replace(REF_NUMBER_RE, ' ');
+  NUM_TOKEN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = NUM_TOKEN_RE.exec(text)) !== null) {
+    const w = (m[1] ?? '').toLowerCase();
+    const v = NUM_WORDS[w] ?? Number(w);
+    if (!isNaN(v)) out.push(v);
+  }
+  return out;
+}
+function forwardCounts(c: ForkCtx, ps: Para[], report: Report): void {
+  const all: { p: Para; text: string }[] = [];
+  for (const p of ps) for (const s of sentsOf(c, p)) all.push({ p, text: s.plain });
+  const lastIntro: { [v: number]: number | undefined } = {};
+  all.forEach((s, i) => {
+    if (INTRO_VERB_RE.test(s.text)) for (const v of numbersIn(s.text)) lastIntro[v] = i;
+  });
+  const seen = new Set<number>();
+  const flagged = new Set<number>();
+  all.forEach((s, i) => {
+    if (!INTRO_VERB_RE.test(s.text)) {
+      COUNT_GROUP_RE.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = COUNT_GROUP_RE.exec(s.text)) !== null) {
+        const v = NUM_WORDS[(m[1] ?? '').toLowerCase()];
+        if (v === undefined || seen.has(v) || flagged.has(v)) continue;
+        const li = lastIntro[v];
+        if (li === undefined || li <= i) continue;
+        flagged.add(v);
+        const span = m[0].replace(/^\S+\s+/, '');
+        report(s.p, s.text, `'${span}' is used before the text introduces it`, span);
+      }
+    }
+    for (const v of numbersIn(s.text)) seen.add(v);
+  });
+}
+function forwardReferences(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const ps = parasOf(c);
+  const done = new Set<string>();
+  const report: Report = (p, quote, detail, match) => {
+    if (done.has(quote)) return;
+    done.add(quote);
+    c.emit(p, quote, detail, { match });
+  };
+  for (const p of ps) {
+    for (const s of sentsOf(c, p)) {
+      const m = POINTER_RE.exec(s.plain);
+      if (m) report(p, s.plain, `'${m[0]}' points to material the reader has not met`, m[0]);
+    }
+  }
+  forwardCounts(c, ps, report);
+  for (const d of collectDefs(c)) {
+    if (d.symbol) continue;
+    let hit = false;
+    for (let j = 0; j < d.para && !hit; j++) {
+      const p = ps[j];
+      if (!p) continue;
+      for (const s of sentsOf(c, p)) {
+        const idx = termIndex(s.plain, d.term);
+        if (idx < 0) continue;
+        hit = true;
+        if (!definedAtUse(s.plain, idx, d.term)) report(p, s.plain, `'${d.term}' is used before it is defined`, d.term);
+        break;
+      }
+    }
+  }
+}
+
+/* ST-12: jargon in the abstract or summary box before it is defined. */
+function summaryJargon(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const ps = parasOf(c);
+  const absIdx: number[] = [];
+  ps.forEach((p, i) => {
+    const r = roleOf(c, p);
+    if (r === 'abstract' || r === 'summary') absIdx.push(i);
+  });
+  if (absIdx.length === 0) return;
+  for (const d of collectDefs(c)) {
+    if (absIdx.indexOf(d.para) >= 0) continue;
+    let done = false;
+    for (const i of absIdx) {
+      const p = ps[i];
+      if (!p || done) continue;
+      for (const s of sentsOf(c, p)) {
+        if (d.symbol) {
+          if (s.latex.indexOf('$' + d.term + '$') < 0 || DEF_CUE.test(s.plain)) continue;
+        } else {
+          const idx = termIndex(s.plain, d.term);
+          if (idx < 0 || definedAtUse(s.plain, idx, d.term)) continue;
+        }
+        c.emit(p, s.plain, `'${d.term}' is used before it is defined`, { match: d.term });
+        done = true;
+        break;
+      }
+    }
+  }
+}
+
+/* ST-13: the central claim worded differently across abstract, introduction and conclusion. */
+interface Claim { p: Para; s: Sent; unit: string }
+const RESULT_RE = /\b(?:improves?|reduces?|increases?|decreases?|outperforms?|beats?|matches|achieves?|raises?|lowers?|cuts?|doubles?|halves?|explains?|accounts? for|drives?|causes?|yields?|solves?|eliminates?|closes?|recovers?|boosts?)\b|\d/i;
+const WE_SHOW_RE = /\b(?:we (?:show|find|demonstrate|prove|observe)|our (?:main|central|key) (?:result|finding|claim))\b/i;
+const WEAK_RE = /\b(?:may|might|slightly|modest(?:ly)?|somewhat|marginal(?:ly)?)\b/i;
+const STRONG_RE = /\b(?:consistently|always|solves?|eliminates?|dramatically|completely|fully|universally)\b/i;
+const CAUSE_RE = /\b(?:due to|driven by|comes? from|attributed to|because of|caused by|stems? from|explained by|thanks to)\s+([^.,;]{3,60})/i;
+const PERCENT_RE = /(\d+(?:\.\d+)?)\s*(?:%|percent\b)/g;
+const FRACTIONS: [RegExp, number][] = [
+  [/\btwo[- ]thirds\b/i, 66.7],
+  [/\b(?:a|one)[- ]third\b/i, 33.3],
+  [/\bthree[- ]quarters\b/i, 75],
+  [/\b(?:a|one)[- ]quarter\b/i, 25],
+  [/\bhalf\b/i, 50],
+];
+
+function quantities(s: string): number[] {
+  const out: number[] = [];
+  PERCENT_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = PERCENT_RE.exec(s)) !== null) out.push(Number(m[1] ?? 'NaN'));
+  for (const [re, v] of FRACTIONS) if (re.test(s)) out.push(v);
+  return out.filter((v) => !isNaN(v));
+}
+function strength(s: string): string {
+  if (STRONG_RE.test(s)) return 'strong';
+  if (WEAK_RE.test(s)) return 'weak';
+  return 'plain';
+}
+function driftReason(c: ForkCtx, a: string, b: string): string {
+  const qa = quantities(a);
+  const qb = quantities(b);
+  if (qa.length > 0 && qb.length > 0 && !qa.some((x) => qb.some((y) => Math.abs(x - y) <= QUANT_TOLERANCE))) return 'the stated numbers differ';
+  const sa = strength(a);
+  const sb = strength(b);
+  if (sa !== sb && sa !== 'plain' && sb !== 'plain') return 'the claimed strength differs';
+  const ca = CAUSE_RE.exec(a);
+  const cb = CAUSE_RE.exec(b);
+  if (ca && cb) {
+    const ja = c.tools.content(ca[1] ?? '');
+    const jb = c.tools.content(cb[1] ?? '');
+    if (ja.size > 0 && jb.size > 0 && c.tools.jaccard(ja, jb) === 0) return 'the effect is attributed to different causes';
+  }
+  return '';
+}
+function lastMatch(c: ForkCtx, ps: Para[], re: RegExp, unit: string): Claim | undefined {
+  let found: Claim | undefined;
+  for (const p of ps) for (const s of sentsOf(c, p)) if (re.test(s.plain)) found = { p, s, unit };
+  return found;
+}
+function claimDrift(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const ps = parasOf(c);
+  const blog = c.profile === 'blog';
+  const byRole = (r: string): Para[] => ps.filter((p) => roleOf(c, p) === r);
+  let absParas = byRole('abstract');
+  if (absParas.length === 0) absParas = byRole('summary');
+  const abs = lastMatch(c, absParas, RESULT_RE, 'abstract');
+  let introParas = byRole('intro');
+  const firstPara = ps[0];
+  const firstSec = firstPara ? pv(firstPara).sec : undefined;
+  if (introParas.length === 0 && blog && firstPara) introParas = ps.filter((p) => pv(p).sec === firstSec);
+  const introLast = introParas[introParas.length - 1];
+  const intro = introLast
+    ? lastMatch(c, [introLast], WE_SHOW_RE, 'introduction') ?? lastMatch(c, [introLast], RESULT_RE, 'introduction')
+    : undefined;
+  let conclParas = byRole('conclusion');
+  const lastPara = ps[ps.length - 1];
+  const lastSec = lastPara ? pv(lastPara).sec : undefined;
+  if (conclParas.length === 0 && blog && lastPara) conclParas = ps.filter((p) => pv(p).sec === lastSec);
+  const conclFirst = conclParas[0];
+  let concl: Claim | undefined;
+  if (conclFirst) {
+    for (const s of sentsOf(c, conclFirst)) {
+      if (!concl && RESULT_RE.test(s.plain)) concl = { p: conclFirst, s, unit: 'conclusion' };
+    }
+  }
+  const pairs: [Claim | undefined, Claim | undefined][] = abs ? [[abs, concl], [abs, intro]] : [[intro, concl]];
+  for (const [a, b] of pairs) {
+    if (!a || !b || a.p === b.p) continue;
+    const why = driftReason(c, a.s.plain, b.s.plain);
+    if (why) {
+      c.emit(b.p, b.s.plain, `${a.unit} vs ${b.unit}: ${why}`);
+      return;
+    }
+  }
+}
+
+/* Every impl runs behind a guard so unusual input can never break a level run. */
+function safe(f: ForkImpl): ForkImpl {
+  return (c: ForkCtx): void => {
+    try {
+      f(c);
+    } catch {
+      // A detector must never throw; a failure means no finding.
+    }
+  };
+}
+
 export const FORK_IMPLS: Record<string, ForkImpl> = {
   // NR-18: sentences of near-equal length and tidy parallel rhythm inside a paragraph.
-  uniformRhythm() {},
+  uniformRhythm: safe(uniformRhythm),
   // NR-18: most paragraphs of a section open with a bold lead-in.
-  boldLeadIns() {},
+  boldLeadIns: safe(boldLeadIns),
   // NR-19: "clause; clause" joins in prose (not in citations, math or code).
-  semicolonJoins() {},
+  semicolonJoins: safe(semicolonJoins),
   // NR-20: "Claim: explanation" colon constructions used as a habit.
-  colonClaims() {},
+  colonClaims: safe(colonClaims),
   // NR-21: "X, not Y" and "rather than" contrast frames used as a tic.
-  contrastTic() {},
+  contrastTic: safe(contrastTic),
   // NR-22: narrator and signposting sentences that describe the text instead of the work.
-  narratorSentences() {},
+  narratorSentences: safe(narratorSentences),
   // FW-18: text-only tables whose cells are prose phrases.
-  proseTables() {},
+  proseTables: safe(proseTables),
   // NR-23: a count, group name, term or result used before the reader has met it.
-  forwardReferences() {},
+  forwardReferences: safe(forwardReferences),
   // NR-24: prose that lists numbers instead of stating the conclusion they support.
-  numbersWithoutClaim() {},
+  numbersWithoutClaim: safe(numbersWithoutClaim),
   // ST-12: jargon in the abstract or summary box before it is defined.
-  summaryJargon() {},
+  summaryJargon: safe(summaryJargon),
   // ST-13: the central claim worded differently in the abstract, the end of the introduction and the conclusion.
-  claimDrift() {},
+  claimDrift: safe(claimDrift),
 };
