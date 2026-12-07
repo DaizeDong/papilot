@@ -94,7 +94,7 @@ Three story checks trace the headline numbers: ST-D34 compares numbers in the ti
 
 ## Fork Detectors
 
-Ten rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
+Thirteen rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
 
 | Rule | Level | Detector | What It Flags |
 | --- | --- | --- | --- |
@@ -108,10 +108,13 @@ Ten rules of this fork catch habits of generated prose that word lists miss. The
 | NR-24 | narration | `numbersWithoutClaim` | Sentences or paragraphs that list many numbers with no sentence saying what they show; a conclusion paragraph with four or more numbers. Setup sections are exempt. |
 | ST-12 | story | `summaryJargon` | A term or symbol the body defines (`we define`, `we call`, `\emph{}` with a definition cue, `we denote by $x$`) that the abstract or TL;DR uses without explaining it. |
 | ST-13 | story | `claimDrift` | The central claim stated with different numbers, a different subject or a different strength in the abstract, the end of the introduction and the conclusion. |
+| NR-25 | narration | `parentheticalAsides` | Sentences and captions with two or more parenthetical asides, or paragraphs where most sentences carry one. Citations, references, units, math and abbreviation definitions are ignored. Not implemented yet. |
+| NR-26 | narration | `registerDrift` | Two or more sentences in a paragraph or section that open in formal register and slide into casual speech. Not implemented yet. |
+| NR-27 | narration | `statBoilerplate` | The same statistics phrase ("95% CI") repeated in three or more captions or most result sentences beyond one statement of the convention. Not implemented yet. |
 
 Every passage rewrite and diagnosis prompt lists these rules with the others of their level, so the model checks them as well.
 
-`evals/writing-toolkit/` holds a synthetic eval set for these detectors: positive cases for each failure class and human-style control documents, all invented for the eval. `python -m pytest evals/writing-toolkit` runs it. A positive case that a detector misses is reported as xfail. A control fails when it draws more findings of these rules than it did when the set was frozen, and is reported as xfail by `test_control_quiet` while it draws any. Cases follow the philosophy: a single semicolon or a single claim colon is a control, not a positive (principle 5), and the `vis_*` cases were generated from the philosophy and the rule definitions alone. `python evals/writing-toolkit/score.py evals/writing-toolkit/cases.json` prints recall per class and the share of flagged controls. It needs `npm install` in the checkout (a git worktree borrows the main checkout's `node_modules`).
+`evals/writing-toolkit/` holds a synthetic eval set for these detectors: positive cases for each failure class and human-style control documents, all invented for the eval. `python -m pytest evals/writing-toolkit` runs it. A positive case that a detector misses is reported as xfail. A control fails when it draws more findings of these rules than it did when the set was frozen, and is reported as xfail by `test_control_quiet` while it draws any. Cases follow the philosophy: a single semicolon or a single claim colon is a control, not a positive (principle 5), and the `vis_*` and `vis2_*` cases were generated from the philosophy and the rule definitions alone. `python evals/writing-toolkit/score.py evals/writing-toolkit/cases.json` prints recall per class and the share of flagged controls. It needs `npm install` in the checkout (a git worktree borrows the main checkout's `node_modules`).
 
 ## In the Focus View
 

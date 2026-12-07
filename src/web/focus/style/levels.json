@@ -5331,6 +5331,57 @@
       "src/web/focus/levels/fork/detectors.ts"
      ],
      "severity": "medium"
+    },
+    {
+     "id": "NR-25",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Keep Asides Out of the Sentence",
+     "name_zh": "别把句子塞满括号插话",
+     "rule": "A sentence or caption that carries two or more parenthetical asides (\"the model (a small transformer) improves recall (on held-out data) at a modest cost (about 3%)\") makes the reader keep stepping out of it. Keep the aside that matters, give it its own sentence or drop it. Parentheses around citations, references, units, math and an abbreviation defined at first use are fine.",
+     "check": "Flag sentences and captions with two or more parenthetical asides, and paragraphs where most sentences carry one, ignoring citations, references, units, math and abbreviation definitions.",
+     "bad": "The probe (a linear classifier) recovers the label (in most layers) with high accuracy (above 90%).",
+     "good": "A linear probe recovers the label with above 90% accuracy in most layers.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "low"
+    },
+    {
+     "id": "NR-26",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Hold One Register",
+     "name_zh": "语体前后保持一致",
+     "rule": "A sentence that opens in formal academic register and slides into casual speech partway (\"The ablation demonstrates a consistent reduction in variance, which basically means the thing just works a lot better.\") reads as stitched together. When it recurs, the paper sounds like two writers. Keep the register the paper chose.",
+     "check": "Flag paragraphs or sections where two or more sentences begin formally and end in casual spoken wording. Quotations and an aside the text sets off as informal are exempt.",
+     "bad": "The estimator attains asymptotic efficiency under mild conditions, so honestly it is pretty much the best you can get.",
+     "good": "The estimator attains asymptotic efficiency under mild conditions, so no consistent estimator has lower variance.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "low"
+    },
+    {
+     "id": "NR-27",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "State the Statistics Convention Once",
+     "name_zh": "统计口径说一次就够",
+     "rule": "A stock statistics phrase repeated in every caption or result sentence (\"95% CI\", \"mean ± standard deviation over five seeds\", \"statistically significant (p < 0.05)\") is reflexive boilerplate. State the convention once in the setup or a table note and let the numbers carry it afterwards.",
+     "check": "Flag a document where the same statistics phrase appears in three or more captions, or in most result sentences, beyond one statement of the convention.",
+     "bad": "Figure 2: Accuracy (95% CI). Figure 3: Recall (95% CI). Figure 4: Latency (95% CI).",
+     "good": "Setup: error bars show 95% confidence intervals over five seeds. Figure 2: Accuracy. Figure 3: Recall.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "low"
     }
    ],
    "detectors": [
@@ -5963,6 +6014,45 @@
      "problem_zh": "罗列数字却没说出结论({detail})。",
      "fix_zh": "先说这些数字说明了什么,只留撑起结论的一两个数,其余放进表格。",
      "fp_impl": "Setup sections are skipped."
+    },
+    {
+     "id": "NR-25.D1",
+     "rule_id": "NR-25",
+     "kind": "structural",
+     "spec": "Parenthetical asides per sentence and per caption, and the share of sentences in a paragraph that carry one, after citations, references, units, math and abbreviation definitions are removed.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Citations, equation and figure references, units, abbreviations defined at first use, math.",
+     "impl": "parentheticalAsides",
+     "scope": "paragraph",
+     "problem_zh": "句子或图注里塞了太多括号插话({detail})。",
+     "fix_zh": "只留真正需要的那个插话,其余拆成单独的句子或删掉。",
+     "fp_impl": "Not implemented yet: the detector emits nothing."
+    },
+    {
+     "id": "NR-26.D1",
+     "rule_id": "NR-26",
+     "kind": "structural",
+     "spec": "Sentences that open in formal register and end in casual spoken wording, counted per paragraph and section.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "Quotations; asides the text sets off as informal; a consistently plain paper.",
+     "impl": "registerDrift",
+     "scope": "paragraph",
+     "problem_zh": "句子开头是正式学术语体,后半句滑成了口语({detail})。",
+     "fix_zh": "整句保持论文选定的语体,把口语化的后半句改写成同样正式的表述。",
+     "fp_impl": "Not implemented yet: the detector emits nothing."
+    },
+    {
+     "id": "NR-27.D1",
+     "rule_id": "NR-27",
+     "kind": "structural",
+     "spec": "The same statistics phrase repeated across captions and result sentences beyond one statement of the convention.",
+     "threshold": "Set in code (fork/detectors.ts).",
+     "false_positives": "One statement of the convention in the setup or a table note.",
+     "impl": "statBoilerplate",
+     "scope": "document",
+     "problem_zh": "同一句统计套话在图注或结果句里反复出现({detail})。",
+     "fix_zh": "在实验设置或表注里交代一次统计口径,其余地方删掉重复的套话。",
+     "fp_impl": "Not implemented yet: the detector emits nothing."
     }
    ],
    "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlways check, and report when found, these three problems even though they touch the claim:\n- A sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled or simulated quantity named as a measured one, a universal from a few cases): report under NR-17 or EX8, quote the claim and say which condition must move next to it.\n- A missing premise: a result sentence whose meaning depends on a setting stated only elsewhere (sampling temperature or decoding settings, the model subset or cohort the number comes from, a cost model): report under NR-17 and name the premise that must travel with the number.\n- A pending analysis stated as a conclusion: a sentence that states as settled what another sentence, caption or FAQ answer calls still running, partial or not yet finished: report under NR-17 and quote the settled sentence.\nAlso report any caveat that sits far from the claim it limits (NR-17).",

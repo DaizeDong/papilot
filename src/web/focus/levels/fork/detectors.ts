@@ -772,4 +772,10 @@ export const FORK_IMPLS: Record<string, ForkImpl> = {
   summaryJargon: safe(summaryJargon),
   // ST-13: the central claim worded differently in the abstract, the end of the introduction and the conclusion.
   claimDrift: safe(claimDrift),
+  // NR-25: sentences and captions stacked with parenthetical asides. Not implemented yet.
+  parentheticalAsides() {},
+  // NR-26: a sentence that opens in formal register and slides into casual speech. Not implemented yet.
+  registerDrift() {},
+  // NR-27: the same statistics phrase ("95% CI") repeated in every caption. Not implemented yet.
+  statBoilerplate() {},
 };
