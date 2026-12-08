@@ -67,7 +67,7 @@ export function paragraphs(file: string, text: string, macros: Record<string, st
       src = src.slice(heading[0].length);
     }
     src = src.replace(/^\s*\\(begin|end)\{abstract\}\s*/g, '').replace(/\s*\\end\{abstract\}\s*$/, '').replace(/^\s*\\label\{[^}]*\}\s*/, '');
-    const words = src.replace(/%.*$/gm, '').split(/\s+/).filter(Boolean).length;
+    const words = src.replace(/(^|[^\\])%.*$/gm, '$1').split(/\s+/).filter(Boolean).length;
     if (words < 8) return;
     // A tabular block that escaped its float is data, not prose.
     if (/(?:^|[^\\])&/.test(src) && /\\\\/.test(src)) return;
