@@ -94,7 +94,7 @@ Three story checks trace the headline numbers: ST-D34 compares numbers in the ti
 
 ## Fork Detectors
 
-Fifteen rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
+Eighteen rules of this fork, and one extra detector of NR-8, catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
 
 | Rule | Level | Detector | What It Flags |
 | --- | --- | --- | --- |
@@ -113,6 +113,10 @@ Fifteen rules of this fork catch habits of generated prose that word lists miss.
 | NR-26 | narration | `registerDrift` | Two or more sentences in a paragraph or section that open in formal register and slide into casual speech. Not implemented yet. |
 | NR-27 | narration | `statBoilerplate` | The same statistics phrase ("95% CI") repeated in three or more captions or most result sentences beyond one statement of the convention. Each phrase kind (confidence intervals, mean plus or minus a dispersion, averages over seeds or runs, significance thresholds, error-bar notes) is matched by its shape, so the level, the dispersion name and the seed count may vary. |
 | NR-28 | narration | `repeatedSkeleton` | One sentence skeleton (", so", ", which", ", while", "not only ... but", "By doing X, we", "This means", a sentence-initial "Thus" or "In other words") that recurs several times in a document at a rate per 1,000 words well above its rate in real human papers. One table drives all of them: four or more uses and a rate above a threshold calibrated on three 2019 arXiv papers; other senses of the same words (so that, so far, which of, while as during, a list-closing "and these") are not counted. |
+| PG-17 | paragraph | `runinLabels` | In a paper (not a blog), labelled paragraphs of three or more sentences (`\paragraph{}`, a bold lead) in the introduction, method, results, discussion, limitations or conclusion, once per section; any pilcrow used as a label or pointer (high). Setup, related work, back matter and one- or two-sentence definition items keep their labels. |
+| FW-20 | framework | `thinSubsections` | A subsection with fewer than three sentences of prose, or a validation check (agreement, audit, sanity, faulty items) of at most six sentences that reports one number: it belongs in one sentence with an appendix pointer. Medium in results and discussion, low elsewhere. |
+| FW-21 | framework | `laterDefinitions` | A sentence after the introduction that defers a definition or reason to a `\ref` whose label sits in a later section or outside the main text (the appendix), unless it gives the gist; a symbol defined with "we denote ... by $x$" that an earlier section already uses. |
+| NR-8 | narration | `macroOveruse` (`NR-8.D3`) | A number macro used more than twice in the main text, abstract and conclusion included (three is low, four or more medium). Integer counts that the setup states are identifiers and skipped. |
 
 Every passage rewrite and diagnosis prompt lists these rules with the others of their level, so the model checks them as well.
 

@@ -1206,6 +1206,170 @@ function repeatedSkeleton(c: ForkCtx): void {
   }
 }
 
+/* PG-17: run-in paragraph labels in the body of a paper (documentation style). */
+// Principle 1: a paper argues in connected paragraphs; a labelled paragraph reads as a documentation entry. Setup
+// inventories, related work, back matter, recap boxes and blogs keep their labels.
+const RUNIN_SKIP_ROLES = new Set(['abstract', 'summary', 'setup', 'related', 'other']);
+// Principle 5: a labelled item of one or two sentences is a definition or criterion entry (PG-7), not a paragraph.
+const RUNIN_ITEM_MAX_SENTENCES = 2;
+const PILCROW = /¶|\\P(?![A-Za-z])/;
+const RUNIN_INVENTORY_TITLE = /\b(?:data(?:sets?)?|materials?|participants|corpus|corpora)\b/i;
+function runinLabels(c: ForkCtx): void {
+  if (dv(c).passage === true || c.profile === 'blog') return;
+  const bySec = new Map<number, Para[]>();
+  for (const p of parasOf(c)) {
+    const v = pv(p);
+    if (v.list || isBackMatter(c, p) || isSetup(c, p) || RUNIN_SKIP_ROLES.has(roleOf(c, p))) continue;
+    const src = v.src ?? '';
+    // Principle 5: a data or materials section is a setup inventory under another name.
+    if (RUNIN_INVENTORY_TITLE.test(sectionOf(c, p).title ?? '') && !PILCROW.test(src)) continue;
+    const pil = PILCROW.exec(src);
+    if (pil) {
+      const s = sentsOf(c, p).find((x) => PILCROW.test(x.latex)) ?? sentsOf(c, p)[0];
+      c.emit(p, (v.runin ?? '').trim() || s?.plain || '', 'a pilcrow (¶) used as a paragraph label or pointer', { severity: 'high' });
+      continue;
+    }
+    if ((v.runin ?? '').trim() === '' || sentsOf(c, p).length <= RUNIN_ITEM_MAX_SENTENCES) continue;
+    const sec = typeof v.sec === 'number' ? v.sec : -1;
+    bySec.set(sec, [...(bySec.get(sec) ?? []), p]);
+  }
+  for (const ps of bySec.values()) {
+    const first = ps[0];
+    if (!first) continue;
+    const head = (pv(first).runin ?? '').trim();
+    const role = roleOf(c, first);
+    c.emit(first, head, `${ps.length} labelled paragraph${ps.length > 1 ? 's' : ''} in ${sectionOf(c, first).title ?? role}`, {
+      match: head, severity: role === 'method' ? 'low' : 'medium',
+    });
+  }
+}
+
+/* FW-20: a subsection too thin to carry a primary claim. */
+// Principle 4: a subsection heading promises a primary result; under three sentences, or one validation number, it is
+// a sentence of its parent section plus an appendix pointer.
+const SUBSECTION_MIN_SENTENCES = 3;
+const VALIDATION_MAX_SENTENCES = 6;
+const VALIDATION_RE = /\b(?:validat\w*|sanity|robust\w*|reliab\w*|agreement|faulty|audit\w*|spot[- ]checks?|checks?|verif\w*|consisten\w*|stability|error rates?)\b/i;
+const THIN_SKIP_ROLES = new Set(['abstract', 'summary', 'other']);
+function thinSubsections(c: ForkCtx): void {
+  if (dv(c).passage === true || c.profile === 'blog') return;
+  const doc = c.doc as unknown as { headings?: { level: number; title: string; section: number }[] };
+  const heads = Array.isArray(doc.headings) ? doc.headings.filter((h) => h.level === 2) : [];
+  const norm = (t: string): string => t.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  for (const h of heads) {
+    const sec = sectionsOf(c)[h.section];
+    if (!sec || THIN_SKIP_ROLES.has(sec.role ?? '') || BACK_TITLE.test(sec.title ?? '') || BIB_TITLE.test(sec.title ?? '')) continue;
+    const ps = parasOf(c).filter((p) => pv(p).sec === h.section && norm((p as unknown as { subsection?: string }).subsection ?? '') === norm(h.title));
+    if (ps.some((p) => pv(p).recap === true)) continue;
+    const sents = ps.flatMap((p) => sentsOf(c, p));
+    const first = ps[0] ?? null;
+    const role = first ? roleOf(c, first) : sec.role ?? '';
+    const severity: Severity = role === 'results' || role === 'discussion' ? 'medium' : 'low';
+    if (sents.length < SUBSECTION_MIN_SENTENCES) {
+      c.emit(first, h.title, `"${h.title}" has ${sents.length} sentence${sents.length === 1 ? '' : 's'}`, { severity, match: h.title });
+      continue;
+    }
+    if (sents.length > VALIDATION_MAX_SENTENCES) continue;
+    const lead = sents[0]?.plain ?? '';
+    if (!VALIDATION_RE.test(h.title) && !VALIDATION_RE.test(lead)) continue;
+    const nums = new Set(ps.flatMap((p) => sentsOf(c, p).flatMap((s) => {
+      try {
+        return c.tools.numberTokens(s.latex, c.doc);
+      } catch {
+        return [];
+      }
+    })));
+    if (nums.size <= 1) c.emit(first, h.title, `"${h.title}" is a validation check reporting ${nums.size} number${nums.size === 1 ? '' : 's'}`, { severity, match: h.title });
+  }
+}
+
+/* FW-21: a main-text dependency on a later section or the appendix. */
+// Principle 1: a reader who stops at the end of any section must understand everything before it. A definition
+// deferred to a later section or the appendix, or a symbol used before the section that defines it, breaks that.
+// NR-23 owns terms used before their definition; this detector covers symbols and \ref deferrals beyond the introduction
+// (FW-19 owns the abstract and introduction).
+const DEFER_REF = /\b(?:(?:is|are|was|were|will be)\s+(?:formally\s+|further\s+|precisely\s+)?(?:defined|explained|introduced|specified|formali[sz]ed|motivated|derived)|(?:we|which we|as we)\s+(?:define|introduce|explain|specify|formali[sz]e|motivate)|(?:see|cf\.)\b[^.;]{0,40}?\bfor\s+(?:the\s+|a\s+)?(?:definitions?|why|how|reasons?|explanations?|intuition|formal (?:definition|statement)))\b[^.;]{0,50}?\\(?:[cC]ref|ref|autoref|Autoref)\*?\{([^}]+)\}|\\(?:[cC]ref|ref|autoref|Autoref)\*?\{([^}]+)\}[^.;]{0,30}?\bfor\s+(?:the\s+|a\s+)?(?:definitions?|why|formal (?:definition|statement))\b/;
+const DEFER_GIST = /\bas\s+(?:the|a|an)\s+\w+|\bbecause\b|:\s+[A-Za-z]/;
+const PREFIX_SKIP_ROLES = new Set(['abstract', 'summary', 'intro']);
+function laterDefinitions(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const labelSec = new Map<string, number>();
+  sectionsOf(c).forEach((s, i) => {
+    for (const m of (s.text ?? '').matchAll(/\\label\{([^}]+)\}/g)) labelSec.set((m[1] ?? '').trim(), i);
+  });
+  const ps = parasOf(c);
+  for (const p of ps) {
+    const v = pv(p);
+    if (isBackMatter(c, p) || PREFIX_SKIP_ROLES.has(roleOf(c, p))) continue;
+    const here = typeof v.sec === 'number' ? v.sec : -1;
+    for (const s of sentsOf(c, p)) {
+      const m = DEFER_REF.exec(s.latex);
+      if (!m || DEFER_GIST.test(s.plain)) continue;
+      const keys = (m[1] ?? m[2] ?? '').split(',').map((k) => k.trim()).filter(Boolean);
+      const later = keys.find((k) => {
+        const at = labelSec.get(k);
+        return at === undefined || at > here;
+      });
+      if (!later) continue;
+      const where = labelSec.has(later) ? `a later section (${later})` : `the appendix or outside the main text (${later})`;
+      c.emit(p, s.plain, `the definition is deferred to ${where}`);
+    }
+  }
+  // Symbols: a symbol the text defines with "we denote ... by $x$", used in an earlier section without a definition cue.
+  for (const d of collectDefs(c)) {
+    if (!d.symbol) continue;
+    const defSec = pv(ps[d.para] ?? ({} as Para)).sec;
+    if (typeof defSec !== 'number') continue;
+    let done = false;
+    for (let j = 0; j < d.para && !done; j++) {
+      const p = ps[j];
+      if (!p || isBackMatter(c, p)) continue;
+      const sec = pv(p).sec;
+      if (typeof sec !== 'number' || sec >= defSec) continue;
+      for (const s of sentsOf(c, p)) {
+        if (s.latex.indexOf('$' + d.term + '$') < 0 || DEF_CUE.test(s.plain)) continue;
+        c.emit(p, s.plain, `$${d.term}$ is used before the section that defines it`);
+        done = true;
+        break;
+      }
+    }
+  }
+}
+
+/* NR-8: one number macro restated three or more times in the main text. */
+// Principle 4: a number has one home and at most one headline restatement; a third statement is redundancy.
+const MACRO_MAX_USES = 2;
+const MACRO_HIGH_USES = 4;
+function macroOveruse(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const doc = c.doc as unknown as { numberMacros?: Set<string>; macros?: Record<string, string> };
+  const numeric = doc.numberMacros instanceof Set ? doc.numberMacros : new Set<string>();
+  if (numeric.size === 0) return;
+  // Principle 5: an integer count that the setup states (the 18 models) names the setup; it is an identifier, not a result.
+  const setupCounts = new Set<string>();
+  const uses = new Map<string, { p: Para; s: Sent }[]>();
+  for (const p of parasOf(c)) {
+    if (isBackMatter(c, p)) continue;
+    for (const s of sentsOf(c, p)) {
+      for (const m of s.latex.matchAll(/\\([A-Za-z]+)(?![A-Za-z])/g)) {
+        const name = m[1] ?? '';
+        if (!numeric.has(name)) continue;
+        if (isSetup(c, p) && /^\s*\d+\s*$/.test(doc.macros?.[name] ?? '')) setupCounts.add(name);
+        uses.set(name, [...(uses.get(name) ?? []), { p, s }]);
+      }
+    }
+  }
+  for (const [name, list] of uses) {
+    if (list.length <= MACRO_MAX_USES || setupCounts.has(name)) continue;
+    const at = list[MACRO_MAX_USES];
+    if (!at) continue;
+    const where = [...new Set(list.map((u) => sectionOf(c, u.p).title ?? roleOf(c, u.p)))].join(', ');
+    c.emit(at.p, at.s.plain, `\\${name} appears ${list.length} times in the main text (${where})`, {
+      match: '\\' + name, severity: list.length >= MACRO_HIGH_USES ? 'medium' : 'low',
+    });
+  }
+}
+
 /* Every impl runs behind a guard so unusual input can never break a level run. */
 function safe(f: ForkImpl): ForkImpl {
   return (c: ForkCtx): void => {
@@ -1248,4 +1412,12 @@ export const FORK_IMPLS: Record<string, ForkImpl> = {
   statBoilerplate: safe(statBoilerplate),
   // NR-28: one sentence skeleton (", so", ", which", "This means", "Thus") recurring far above its human rate.
   repeatedSkeleton: safe(repeatedSkeleton),
+  // PG-17: run-in paragraph labels (\paragraph, bold or pilcrow leads) in the body of a paper.
+  runinLabels: safe(runinLabels),
+  // FW-20: a subsection of fewer than three sentences, or a validation check reporting one number.
+  thinSubsections: safe(thinSubsections),
+  // FW-21: a definition deferred to a later section or the appendix, or a symbol used before its defining section.
+  laterDefinitions: safe(laterDefinitions),
+  // NR-8: one number macro stated three or more times in the main text.
+  macroOveruse: safe(macroOveruse),
 };
