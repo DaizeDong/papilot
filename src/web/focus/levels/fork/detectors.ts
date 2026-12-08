@@ -1092,4 +1092,6 @@ export const FORK_IMPLS: Record<string, ForkImpl> = {
   registerDrift() {},
   // NR-27: the same statistics phrase ("95% CI") repeated across captions or most result sentences.
   statBoilerplate: safe(statBoilerplate),
+  // NR-28: one sentence skeleton (", so", ", which", "This means", "Thus") recurring far above its human rate. Not implemented yet.
+  repeatedSkeleton() {},
 };

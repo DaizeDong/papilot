@@ -507,7 +507,7 @@
      "rule": "Include an honest limitations section that names what the experiments do not show and why it may or may not matter for the central claim; frame future work as limitations.",
      "check": "Each limitation must name a specific gap in evidence and its consequence for the claim. A section of generic caveats or only future work fails; a limitation that the abstract's wording contradicts is reported under ST-8.",
      "bad": "Future work could extend our approach to other settings.",
-     "good": "All test speech is English; whether synthetic accents help in tonal languages is untested, so the claim covers English recognizers only.",
+     "good": "Because all test speech is English and synthetic accents are untested on tonal languages, the claim covers English recognizers only.",
      "evidence": [
       {
        "paper": "2601.11868",
@@ -595,7 +595,7 @@
      "rule": "Before the procedure, give one sentence that says why the idea should work, the insight a reader can carry away, not the pipeline steps.",
      "check": "Find a sentence before the first procedural detail that states the principle (\"an error the model makes only on accented speech reveals what its training data lacks\"). If the idea is only described as a sequence of components or model roles, fail.",
      "bad": "An Orion-2 model transcribes the clips, a second model rewrites the transcripts, and two raters score them.",
-     "good": "An error the recognizer makes only on accented speech shows which sounds its training data lacks, so it tells us exactly which speech to synthesize.",
+     "good": "Errors the recognizer makes only on accented speech mark the sounds its training data lacks and tell us exactly which speech to synthesize.",
      "evidence": [
       {
        "paper": "2304.15004",
@@ -783,7 +783,7 @@
      "rule": "The story names the most likely alternative explanation for the headline result (gain from tuning, gain from data leakage, gap from label noise) and says which result rules it out; the intro evidence paragraph mentions it.",
      "check": "Ask what a skeptical reviewer would say produces the headline without the paper's mechanism. If the paper never names it, or names it only in an appendix, fail.",
      "bad": "EchoMix lowers error by 6 points, demonstrating the value of our method.",
-     "good": "The gain could simply come from test speakers leaking into the synthetic data; removing every overlapping speaker changes error by 0.3 points, so leakage explains little of the gain.",
+     "good": "Leakage of test speakers into the synthetic data explains little of the gain, since removing every overlapping speaker changes error by only 0.3 points.",
      "evidence": [
       {
        "paper": "2304.15004",
@@ -964,7 +964,7 @@
      "rule": "The introduction paragraph that presents the method opens with the observation that makes it work, then names each part by its role. It does not walk through the pipeline step by step or name the artifacts each step handles.",
      "check": "Find the paragraph that introduces the method. Pass if its first or second sentence states the key observation or principle in general terms. Fail if it narrates more than three operations in order, or names implementation artifacts, before the reader knows why the method should work.",
      "bad": "The agent reads the log file, extracts the failing case, writes a new unit test into the suite and reruns the build script.",
-     "good": "A model's success reveals what the checks fail to require, so the checks can be tightened exactly where the model took a shortcut.",
+     "good": "Where a model succeeds through a shortcut, it reveals what the checks fail to require and shows exactly where to tighten them.",
      "evidence": [],
      "source": [
       "Owner rule 2026-12-03: the introduction tells the story, not a sparse report of the pipeline."
@@ -3502,7 +3502,7 @@
      "rule": "A caveat about the evidence goes right after the evidence it qualifies and before the implication. A paragraph does not end on a caveat ('still running', 'does not show', 'is a correlation'); caveats that apply to the whole paper go to the limitations section.",
      "check": "Fail if the last sentence of a results or conclusion paragraph matches the caveat-closer detector, or if the same caveat appears in more than one results paragraph.",
      "bad": "\"Synthetic data lowers error for every model (Figure 3). These results cover the three accents we synthesized and do not show how many more accents would work.\"",
-     "good": "\"On the three accents we synthesized, synthetic data lowers error for every model (Figure 3), so a recognizer can gain on an accent without real recordings of it.\"",
+     "good": "\"On the three accents we synthesized, synthetic data lowers error for every model (Figure 3). A recognizer can therefore gain on an accent without real recordings of it.\"",
      "evidence": [
       {
        "paper": "2601.11868",
@@ -3611,7 +3611,7 @@
      "rule": "If the paragraph argues 'A, therefore B', its last sentence writes B explicitly and specifically: what the finding changes for the claim, the method or the reader. Generic landings ('underscores the effectiveness', 'paves the way') do not count.",
      "check": "Ask 'so what?' after the last sentence. Pass if the paragraph already answers it with a statement specific to this paper. Fail if the paragraph ends on a fact the reader must interpret, or on a generic closer.",
      "bad": "\"Agents fail on 30% of AcmeBench tasks.\"",
-     "good": "\"Agents fail on 30% of AcmeBench tasks, so a third of evaluation spend produces no ranking signal.\"",
+     "good": "\"Agents fail on 30% of AcmeBench tasks. That third of evaluation spend produces no ranking signal.\"",
      "evidence": [
       {
        "paper": "2601.11868",
@@ -4384,7 +4384,7 @@
      "rule": "In Results, the grammatical subject of most sentences is a measured quantity or a group of agents and the verb reports what happened to it; sentences whose subject is the pipeline or \"we\" and whose verb is a procedure (runs, starts, retries, needs) are documentation register and belong in Setup, except one reminder of the condition a result depends on.",
      "check": "In each Results paragraph, mark sentences whose subject is we/the pipeline/each run/the harness and whose main verb is a procedure verb. More than one such sentence, or one in the paragraph's first position, fails.",
      "bad": "The pipeline decodes the test set once per checkpoint with one beam size per model. The beam comparison needs two models at both beam sizes, bringing the count to 31 configurations. Rankings from one decode and three decodes correlate at 0.97.",
-     "good": "One decode per clip ranks the models almost as three decodes do (Spearman 0.97), so routine evaluation can stop at one decode.",
+     "good": "Routine evaluation can stop at one decode per clip, which ranks the models almost as three decodes do (Spearman 0.97).",
      "evidence": [
       {
        "paper": "2601.11868",
@@ -5032,7 +5032,7 @@
      "rule": "Sentence-initial connectors must express a real relation (cause, contrast, concession, consequence). Additive and emphatic openers (Moreover, Furthermore, Additionally, Notably, Importantly, Interestingly) are deleted; if the sentence matters, its content goes into the main clause.",
      "check": "Rate of sentences opening with an additive or emphasis connector. Above 0.2 of sentences in a section, or two in one paragraph, fails.",
      "bad": "Moreover, the filter is cheap. Notably, it uses no model. Additionally, it is fast.",
-     "good": "The filter uses no model, so it costs only CPU time.",
+     "good": "The filter uses no model and therefore costs only CPU time.",
      "evidence": [
       {
        "paper": "2601.11868",
@@ -5224,7 +5224,7 @@
      "rule": "Generated prose reads as machine-made through its rhythm even when every word is plain: runs of short sentences of nearly the same length, the same parallel shape repeated, and a bold lead-in opening every paragraph of a section. Let sentence length follow the thought, and keep run-in heads for reference material such as setup details.",
      "check": "Within a paragraph of four or more sentences, sentence lengths should not cluster tightly around one value. Within a section, most paragraphs should not open with a bold lead-in.",
      "bad": "\\textbf{Speed.} The cache is fast. The index is small. The queries are cheap. The results are stable.",
-     "good": "The cache answers most queries from memory, so the index can stay small; only the rare long query pays for a disk read.",
+     "good": "Because the cache answers most queries from memory, the index can stay small. Only the rare long query pays for a disk read.",
      "source": [
       "src/web/focus/levels/fork/detectors.ts"
      ],
@@ -5360,7 +5360,7 @@
      "rule": "A sentence that opens in formal academic register and slides into casual speech partway (\"The ablation demonstrates a consistent reduction in variance, which basically means the thing just works a lot better.\") reads as stitched together. When it recurs, the paper sounds like two writers. Keep the register the paper chose.",
      "check": "Flag paragraphs or sections where two or more sentences begin formally and end in casual spoken wording. Quotations and an aside the text sets off as informal are exempt.",
      "bad": "The estimator attains asymptotic efficiency under mild conditions, so honestly it is pretty much the best you can get.",
-     "good": "The estimator attains asymptotic efficiency under mild conditions, so no consistent estimator has lower variance.",
+     "good": "Under mild conditions the estimator attains asymptotic efficiency, the lowest variance any consistent estimator can reach.",
      "source": [
       "src/web/focus/levels/fork/detectors.ts"
      ],
@@ -5378,6 +5378,23 @@
      "check": "Flag a document where the same statistics phrase appears in three or more captions, or in most result sentences, beyond one statement of the convention.",
      "bad": "Figure 2: Accuracy (95% CI). Figure 3: Recall (95% CI). Figure 4: Latency (95% CI).",
      "good": "Setup: error bars show 95% confidence intervals over five seeds. Figure 2: Accuracy. Figure 3: Recall.",
+     "source": [
+      "src/web/focus/levels/fork/detectors.ts"
+     ],
+     "severity": "low"
+    },
+    {
+     "id": "NR-28",
+     "level": "narration",
+     "applies_to": [
+      "any"
+     ],
+     "title": "Vary the Sentence Skeleton",
+     "name_zh": "别反复套同一个句子骨架",
+     "rule": "One connector or frame used sentence after sentence (\"clause, so consequence\", \", which ...\", \", while ...\", \"not only ... but also\", \"By doing X, we ...\", \"This means ...\", a sentence-initial \"Thus\" or \"In other words\") gives prose a machine rhythm even when every sentence is correct. Human authors use each of these now and then; a habit is a rate far above theirs. Let the logic choose the form: state the consequence as its own sentence, lead with the cause, or drop a connector the reader does not need.",
+     "check": "Flag a document where the same connector or frame appears several times at a rate per 1,000 words well above its rate in real human papers. Math, quotations, code and lists are not counted.",
+     "bad": "We cache the prefix, so repeated prompts skip the encoder. The cache is small, so it fits in GPU memory. Hits are frequent, so latency falls by half.",
+     "good": "Caching the prefix lets repeated prompts skip the encoder. The cache is small enough to stay in GPU memory, and because hits are frequent, latency falls by half.",
      "source": [
       "src/web/focus/levels/fork/detectors.ts"
      ],
@@ -6053,6 +6070,19 @@
      "problem_zh": "同一句统计套话在图注或结果句里反复出现({detail})。",
      "fix_zh": "在实验设置或表注里交代一次统计口径,其余地方删掉重复的套话。",
      "fp_impl": "Implemented: five phrase kinds (confidence intervals, mean plus or minus a dispersion, averages over seeds or runs, significance thresholds, error-bar notes) are matched by shape; flagged in three or more captions, in more than half of three or more result sentences, or in two or more captions that, with the result sentences, make four or more uses. Setup, back matter, lists and display math are skipped."
+    },
+    {
+     "id": "NR-28.D1",
+     "rule_id": "NR-28",
+     "kind": "structural",
+     "spec": "Occurrences of each sentence skeleton (connector or frame) per document, as a count and a rate per 1,000 words, against the skeleton's rate in real human papers.",
+     "threshold": "Set in code (fork/detectors.ts), calibrated on real human papers.",
+     "false_positives": "Occasional use at human rates; math, quotations, code and lists; other senses of the same word (so that, so far, which of, while as during).",
+     "impl": "repeatedSkeleton",
+     "scope": "document",
+     "problem_zh": "同一个句子骨架在全文反复出现,频率远高于人写的论文({detail})。",
+     "fix_zh": "按逻辑换写法:把结果单独成句、先说原因,或删掉读者不需要的连接词。",
+     "fp_impl": "Not implemented yet: the detector emits nothing."
     }
    ],
    "diagnose_prompt": "You diagnose a passage of a research paper at the NARRATION level only: how sentences follow each other and at what altitude they speak. Do not judge the story, section placement, paragraph topic sentences, or individual word choice; other levels handle those.\n\nCheck these rules (ids in brackets):\n- Register and abstraction: [NR-1] Method describes roles, rules and criteria; model/harness names, budgets, counts and limits belong to Setup, and tunable quantities appear in Method as named parameters. [NR-2] After Setup binds a model to a role, later prose uses the role unless identity is the finding. [NR-3] Setup may be an exact inventory, but one assignment per sentence and lists of 5+ go to a table. [NR-4] Results sentences report what happened to a measured quantity; procedure sentences (we/the pipeline + run/start/retry/need) are documentation register. [NR-5] No specification voice (must/shall/should outside criteria), no user-addressed or product voice. [NR-6] General statement before its instance. [NR-7] One altitude per paragraph: mechanism or implementation, not both.\n- Order and linkage: [PA2] known information first, new information last. [PA3] subject next to verb, verb early. [AB5] one idea per sentence. [PA4] no sentence that restates the previous one. [PA8] parallel findings in parallel syntax. [PA12] named actor, no false agency. [PA13] no three consecutive sentences with the same opening word. [NR-14] sentence-initial connectors express a real relation, not Moreover/Notably decoration. [NR-16] present tense for the mechanism, past tense for what this study did.\n- Numbers: [EX7] prose gives direction and at most one or two numbers per claim. [NR-8] each body number appears once, with its meaning. [EX8] every comparative names its comparator and metric. [EX6] the finding is the subject; the exhibit is a pointer naming a row/panel. [NR-9] state the pattern and the exception instead of a roll call of model-number pairs.\n- AI narrative skeletons: [NR-10] \"not X but Y\" only when X is a rival the paper tests. [NR-11] no staged reveal (teaser + colon, rhetorical question, \"Results show how this fails\", \"the key insight is\"). [NR-12] no signposting sentences or cataphoric counts (\"Two choices keep labelling cheap\"). [NR-13] no summary closer or participle tail. [NR-15] point back to a mechanism told earlier instead of re-narrating it. [NR-17] put each caveat next to the claim it limits.\n\nTreat LaTeX macros (e.g. \\NumClips, \\cref{...}) as opaque tokens; a macro defined in a generated numbers file counts as a number. Quote exactly from the passage, at most 25 words per quote. Report only real problems; good papers sometimes use these forms legitimately (a negated rival hypothesis, a scope sentence that restricts the data, a one-line procedural reminder before a result).\n\nReturn JSON only: {\"findings\": [{\"quote\": \"...\", \"rule_id\": \"...\", \"problem_zh\": \"用中文一句话说明问题\", \"fix_zh\": \"用中文给出具体改法,必要时附英文改写\"}]}. Return {\"findings\": []} if the passage is clean at this level.\n\nAlways check, and report when found, these three problems even though they touch the claim:\n- A sentence that states a result more strongly than the numbers around it support (hedge dropped, scope widened, a modeled or simulated quantity named as a measured one, a universal from a few cases): report under NR-17 or EX8, quote the claim and say which condition must move next to it.\n- A missing premise: a result sentence whose meaning depends on a setting stated only elsewhere (sampling temperature or decoding settings, the model subset or cohort the number comes from, a cost model): report under NR-17 and name the premise that must travel with the number.\n- A pending analysis stated as a conclusion: a sentence that states as settled what another sentence, caption or FAQ answer calls still running, partial or not yet finished: report under NR-17 and quote the settled sentence.\nAlso report any caveat that sits far from the claim it limits (NR-17).",
@@ -6227,7 +6257,7 @@
      "rule": "Coin few acronyms: a paper-specific acronym must be used at least three times, at most about three should be coined in the main text, and no paragraph should introduce more than two. Acronyms used once or twice are spelled out.",
      "check": "Count acronyms defined in the paper that are not in the common whitelist; more than about three fails, any used fewer than three times fails, and any paragraph introducing more than two fails.",
      "bad": "We combine the Adaptive Retry Loop (ARL), the Step Budget Controller (SBC) and the Failure Memory Cache (FMC) ... (SBC and FMC never appear again).",
-     "good": "We combine an adaptive retry loop, a step budget and a failure cache; only the retry loop (ARL) recurs, so only it gets an acronym.",
+     "good": "We combine an adaptive retry loop, a step budget and a failure cache. Only the retry loop recurs often enough to earn an acronym (ARL).",
      "evidence": [],
      "source": [
       "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005619"

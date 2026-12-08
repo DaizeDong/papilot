@@ -1,5 +1,5 @@
 {
- "about": "Synthetic eval set for the fork's writing-toolkit detectors. All text is invented for this eval. Cases follow docs/writing-philosophy.md; vis_*, vis2_*, vis3_* and vis4_* cases were generated from that file and the class definitions alone.",
+ "about": "Synthetic eval set for the fork's writing-toolkit detectors. All text is invented for this eval. Cases follow docs/writing-philosophy.md; vis_*, vis2_* to vis5_* cases were generated from that file and the class definitions alone.",
  "class_rules": {
   "rhythm": [
    "NR-18",
@@ -47,6 +47,9 @@
   ],
   "stat_boilerplate": [
    "NR-27"
+  ],
+  "skeleton": [
+   "NR-28"
   ]
  },
  "cases": [
@@ -2235,6 +2238,278 @@
    "doc": "\\documentclass{article}\n\\title{Dose Response of a Topical Antifungal in a Small Pilot}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nTopical antifungals are usually dosed by habit, and few trials have mapped the response curve. We report a pilot of 64 patients with toenail infection who received one of four doses for twelve weeks. The main finding is that response rises steeply up to 4 mg per day and then flattens, so doses above 4 mg add side effects without benefit. This agrees with the plateau reported in an earlier cohort (Varga et al., 2017; Chen and Abiola, 2020), although our sample is far smaller.\n\n\\section{Methods}\n\\textbf{Design.} Patients were assigned at random to 1, 2, 4 or 8 mg per day. Clinic visits took place at 09:00 on weeks 0, 6 and 12, and the allocation ratio was 1:1:1:1.\n\n\\textbf{Outcome.} The response rate $R(d)$ is the fraction of patients whose infected area fell by at least half, and we fit the Hill curve\n\\begin{equation}\nR(d) = R_{\\max}\\,\\frac{d^{h}}{d_{50}^{h} + d^{h}},\n\\label{eq:hill}\n\\end{equation}\nwhere $d_{50}$ is the dose giving half of the maximal response and $h$ is the steepness. Parameters were estimated with $(R_{\\max}, d_{50}, h)$ free, and we report estimates with 95\\% confidence intervals from 2{,}000 bootstrap resamples. The same convention applies to every result below.\n\n\\section{Results}\nThe fitted curve has $R_{\\max} = 0.71$, $d_{50} = 1.9$ mg and $h = 2.3$. Response rates were 21\\% at 1 mg, 48\\% at 2 mg, 69\\% at 4 mg and 72\\% at 8 mg. Patients receiving 8 mg reported mild irritation in 19\\% of cases, against 6\\% at 4 mg. Writing the dose as $d \\in \\{1, 2, 4, 8\\}$, the increase from $d = 4$ to $d = 8$ is only three percentage points, and its interval includes zero.\n\n\\section{Discussion}\nResponse saturates near 4 mg per day, and higher doses raise irritation without raising response. The pilot is small, and a larger trial should test intermediate doses in the interval $[2, 4]$. Sites in Lyon, France; Porto, Portugal; and Graz, Austria have agreed to take part.\n\n\\end{document}\n",
    "marker": null,
    "max_fp": 3
+  },
+  {
+   "id": "vis5_skeleton_p1",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Elevation Gradients in Grassland Nematode Communities}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nSoil nematodes respond quickly to changes in moisture and food supply, and they are easy to count in the field. We asked how their communities change along an elevation gradient in a temperate grassland.\n\n\\section{Methods}\nWe sampled 40 plots across three elevation bands. Each plot was visited twice per season, so seasonal turnover could be separated from site identity. Extraction used a modified Baermann funnel, and every sample was processed within 48 hours of collection. Counts are reported as individuals per 100 g of dry soil.\n\n\\section{Results}\nCounts varied widely between visits, so we averaged them within plots before comparing bands. Plots above 1,800 m held 35\\% fewer bacterial feeders than plots below 1,200 m, so the food web at altitude is shorter. Soil moisture explained most of the spread in predator abundance, so irrigation history matters more than we had assumed. Fungal feeders showed no elevation trend, so their distribution must follow some other gradient. Predators were rare in the driest plots, so we treated those plots separately in the final model.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p2",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Credit Access and Household Savings in Rural Markets}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nSmall loans are often credited with raising household savings. We test this claim with a panel of 1,900 households in 24 villages.\n\\end{abstract}\n\n\\section{Data and Design}\nLoans were offered in staggered waves, so each village serves as its own control before and after the offer. Households were surveyed every six months for three years, and attrition was low, with 91\\% of households present in every round. Standard errors are clustered by village.\n\n\\section{Results}\nSavings balances rose by 8\\% among borrowers, so the headline effect is positive but modest. The gain was concentrated in households with a female head, so targeting by gender may raise returns. Households that already held a bank account saved less after borrowing, so formal and informal credit appear to substitute for each other. Repayment rates stayed above 94\\% throughout, so default risk does not explain the weak effect in the remaining villages.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p3",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Notification Batching and Interruption Cost on Mobile Devices}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nMobile notifications interrupt work, and batching them is a common remedy. We ran a two-week field study with 56 participants to see whether batching changes how people use their phones.\n\n\\section{Study}\nParticipants received alerts either immediately or in hourly batches, and they switched conditions after the first week. Logging ran in the background and used no screen capture, so participants reported little concern about privacy.\n\n\\section{Findings}\nBatching cut phone pickups by a quarter, so the cost of interruption appears to fall with fewer alert moments. Participants in the batched condition reported higher perceived control, so part of the benefit is psychological. Response times to messages grew by about four minutes, so batching is not free. Two participants missed a time-sensitive message, so we added an urgent-contact override for the second week. Pickups dropped further once the override was in place, so the override did not undo the effect.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p4",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Compliant Fingertips for Grasping Wet Produce}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nWet produce slips out of rigid grippers, and packing lines lose time to dropped items. We built a two-finger gripper with silicone fingertips of varying stiffness and tested it on 12 kinds of fruit.\n\n\\section{Setup}\nFingertips were cast in three stiffness grades and finished with either a smooth or a textured surface. Each fruit was misted before every trial, and each grasp was repeated 30 times.\n\n\\section{Results}\nTips of 20 Shore A held tomatoes without damage, so we adopted them as the default. Grip force was capped at 6 N, so bruising was rare in the trials. Slip events dropped by 60\\% once the tips were textured, so the surface pattern matters as much as stiffness. The gripper failed on grapes, so small spherical items need a different approach. Calibration took under ten minutes per fruit type, so deployment on a real packing line looks practical.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p5",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Glacier Retreat and Dry-Season Streamflow in a Mountain Basin}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe reconstruct 30 years of streamflow in a glacier-fed basin and ask how much of the late-summer flow still comes from ice.\n\\end{abstract}\n\n\\section{Methods}\nWe combined three stream gauges with a degree-day melt model driven by daily temperature and precipitation. Glacier outlines came from annual satellite images, and the model was calibrated on the first ten years of the record.\n\n\\section{Results}\nThe meltwater share of July flow fell from 38\\% to 29\\%, so the basin is leaving the peak-water phase. Precipitation did not change over the period, so warming is the more likely driver. Downstream irrigation withdrawals rose, so late-summer deficits grew faster than flow alone predicts. The two smallest glaciers vanished in 2017, so their contribution is now zero. Calibration error was under 7\\% in the validation years, so we trust the model for the shares reported here.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p6",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Sleep Extension and Blood Pressure in Shift Workers}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nShift workers sleep less than day workers and show higher rates of hypertension. We randomized 120 nurses to a sleep-extension program or to usual care and followed them for six months.\n\n\\section{Methods}\nThe program consisted of weekly coaching on bedroom light, caffeine timing and nap placement. Blood pressure was measured with ambulatory monitors over 24 hours at baseline and at the end of follow-up.\n\n\\section{Results}\nNurses in the program slept 41 minutes longer per day, which is close to what the coaching protocol targeted. Systolic pressure fell by 3.1 mmHg, which is small but relevant at population scale. Adherence dropped in the final month, which suggests the coaching schedule was too dense. Night-shift nurses gained the most, which fits their larger baseline sleep debt. Six participants withdrew for scheduling reasons, which left 114 for the final analysis.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p7",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Palladium Nanoparticle Catalysts for Mild Suzuki Coupling}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe report a supported palladium catalyst for Suzuki coupling in aqueous ethanol and examine how it behaves over repeated use.\n\\end{abstract}\n\n\\section{Experimental}\nNanoparticles were deposited on a carbon support by reduction with sodium borohydride. Reactions were run in aqueous ethanol with potassium carbonate as base, and yields were determined by gas chromatography against an internal standard.\n\n\\section{Results}\nYields reached 92\\% at 40 degrees Celsius, which is 30 degrees below the usual operating temperature. The catalyst was recovered by centrifugation, which allowed five reuse cycles. Particle size stayed near 3 nm after reuse, which indicates little sintering. Palladium leaching was below 2 ppm, which meets the threshold for pharmaceutical intermediates. The reaction slowed with ortho-substituted substrates, which points to steric limits at the particle surface.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p8",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Tail Latency in Log-Structured Key-Value Stores}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nLog-structured key-value stores trade write speed for background work. We compare two engines on tail latency under mixed workloads. Both engines were configured with the same block size and the same number of background threads.\n\n\\section{Results}\nMedian latency was 0.4 ms on both engines, while the 99th percentile differed by a factor of six. Compaction stalls dominated the slow engine, while the faster one deferred compaction to idle periods. Write amplification reached 11 on the slow engine, while the faster design stayed near 6. Read-heavy workloads showed little gap, while write-heavy ones exposed it clearly. Memory use grew by 14\\% for the faster design, while throughput rose by 22\\%. We ran each configuration for one hour on identical hardware with a warm cache and repeated every run five times.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p9",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Vowel Reduction in Casual Conversational Speech}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nUnstressed vowels are often shortened in everyday speech. We measure how often this happens and which factors predict it.\n\n\\section{Corpus}\nThe corpus covers 30 speakers recorded in pairs, and this design gives natural turn-taking. Each speaker also read a short passage, which gave us a controlled baseline.\n\n\\section{Findings}\nSpeakers shortened unstressed vowels in 71\\% of tokens, and this effect was stronger in fast speech. Word frequency also mattered, and this held after controlling for speaking rate. Reduction was rarer in the read passages, and this gap was widest for older speakers. Listeners rated reduced tokens as less careful, and this rating did not depend on the listener's own dialect. Duration was measured from the spectrogram by two annotators, and this procedure produced agreement above 0.9.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p10",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Peer Feedback in Introductory Programming Courses}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe introduced structured peer code review into three sections of an introductory programming course and followed 210 students over one term.\n\\end{abstract}\n\n\\section{Design}\nEach student reviewed one classmate's submission per week using a short rubric. Teaching assistants spot-checked a random tenth of the reviews.\n\n\\section{Outcomes}\nStudents who reviewed a classmate's code not only wrote cleaner functions but also asked fewer basic questions in office hours. The scheme not only reduced the grading load for teaching assistants but also gave students feedback two days earlier. Reviewers not only spotted bugs but also proposed clearer variable names. Course evaluations not only improved overall but also showed higher ratings for fairness. The pilot not only ran smoothly in the first term but also scaled to two further sections without extra staff.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p11",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Estimating Seabird Population Trends from Sparse Surveys}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nSeabird colonies are surveyed irregularly, and counts differ widely between observers. We develop a hierarchical model that recovers regional trends from such records.\n\n\\section{Approach}\nBy pooling counts across neighboring colonies, we reduced the variance of annual estimates. By modeling observer identity as a random effect, we removed most of the bias from novice counters. By fitting a shared regional trend with local deviations, we recovered the decline reported at two well-studied sites. By holding out 20\\% of the surveys, we could check calibration of the predictive intervals. By restricting the analysis to the breeding season, we avoided double counting of migrants. The data cover 63 colonies and 25 years, and about a third of colony-years have no count at all.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p12",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Minimum Wage Changes and Teen Working Hours}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nWe study how a state-level minimum wage increase of 12\\% affected the weekly hours of teenage workers. The analysis uses monthly survey data from 2015 to 2022.\n\n\\section{Results}\nHours per worker fell by 1.2 per week in treated counties. This means that the adjustment occurred mostly on the intensive margin. Employment rates were almost unchanged. This means that few teenagers lost their jobs outright. The decline was largest in food service. This means that the sector with the thinnest margins absorbed the shock through scheduling. Hours recovered partly after eight months. This means that the long-run loss is smaller than the first-year estimate suggests. Neighboring control counties showed parallel trends in the two years before the increase. This means that the comparison is credible for the main specification.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p13",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Energy Use of Edge Inference Servers}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nSmall inference servers placed near users promise lower latency, but their energy cost is rarely reported. We measured power draw on 14 edge nodes running a vision model for one month.\n\n\\section{Measurements}\nIdle power accounted for 58\\% of total consumption. This means that consolidating requests onto fewer nodes saves more energy than tuning the model. Batching eight requests lowered energy per request by 31\\%. This means that a short queueing delay pays for itself. Nodes in unheated cabinets drew more power in winter. This means that fan control interacts with the thermal environment. Quantizing the model to eight bits cut peak draw by a fifth. This means that precision is a cheap lever once accuracy loss is acceptable. Power was sampled once per second from the node's smart plug and aggregated by hour.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p14",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Solvent Effects on Polymer Crystallization}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe examine how the choice of casting solvent changes the crystallinity of a semicrystalline polymer film.\n\\end{abstract}\n\n\\section{Experiments}\nFilms were cast from five solvents at room temperature and dried under nitrogen for 24 hours. Crystallinity was estimated from differential scanning calorimetry and confirmed with X-ray diffraction.\n\n\\section{Results}\nFilms cast from toluene reached 46\\% crystallinity. Thus the slow-evaporating solvent gave chains more time to order. Chloroform films reached only 31\\%. Thus fast drying locked chains into a disordered state. Annealing at 90 degrees Celsius raised every film above 40\\%. Thus the solvent effect is largely erased once chains can move again. Spherulite size grew with crystallinity in all samples. Thus the optical haze we observed follows the same trend. Variation between three replicate films was below two percentage points.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p15",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Urban Heat Islands and Street Tree Canopy}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nCities run warmer than their surroundings, and street trees are a popular remedy. We measured air temperature at 120 sensor sites in one metropolitan area during the summer of a single year.\n\n\\section{Results}\nSites with more than 40\\% canopy cover were 2.1 degrees cooler at 3 pm than sites with less than 10\\%. Therefore, shade is a measurable cooling mechanism at street scale. The difference shrank at night to 0.6 degrees. Therefore, canopy is less useful for relief after sunset. Cooling was stronger beside narrow streets. Therefore, planting priorities should favor dense neighborhoods. Sensors near large paved lots showed the highest readings regardless of canopy. Therefore, surface material remains an independent driver. Sensor placement followed a stratified design by land cover, and all units were calibrated against a reference station before deployment.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_p16",
+   "class": "skeleton",
+   "kind": "positive",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Population Codes for Whisker Deflection in Mouse Barrel Cortex}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nCortical neurons respond to whisker touch with highly variable firing. We recorded from 310 neurons in layer 4 of barrel cortex while mice received controlled whisker deflections.\n\n\\section{Results}\nSingle-neuron tuning to deflection angle was weak. In other words, no single cell carried a reliable estimate of direction. A linear decoder on the full population recovered angle within eight degrees. In other words, the information is spread across many cells. Removing the twenty most selective neurons barely changed decoding accuracy. In other words, the code does not depend on a few specialists. Trial-to-trial noise was correlated across nearby cells. In other words, adding neurons yields diminishing returns beyond about 150. Recordings used silicon probes, and spikes were sorted automatically and checked by hand.\n\n\\end{document}\n",
+   "marker": null
+  },
+  {
+   "id": "vis5_skeleton_n1",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Seasonal Stability of Soil Carbon Rankings Across Twenty-Four Fen Plots}\n\\begin{document}\n\\maketitle\n\n\\section{Sampling and Results}\nSampling followed a fixed protocol. We visited each of 24 plots in April and again in September, and at each visit we took three cores of 5 cm diameter. Because the plots differ in drainage, we recorded water table depth every time. Cores were sieved to 2 mm and frozen within four hours, so extraction yields reflect field conditions rather than storage time. Organic carbon was measured by dry combustion; nitrogen followed the same procedure. The sieving step follows earlier work (Almeida, 2017; Weng, 2020), and our deviations are listed in the supplement.\n\nOrganic carbon ranged from 1.8\\% to 6.4\\% of dry mass across plots. The two seasons agreed closely on rank order (Spearman $\\rho = 0.91$), which suggests that a single visit is enough to classify plots for most purposes. Fungal biomass rose with carbon. The ratio of fungal to bacterial markers was about 3:1 in the richest plots and near 1:1 in the poorest.\n\nDrainage mattered more than we expected. Wet plots held on average 1.4 percentage points more carbon than dry plots at the same vegetation cover, while the difference in nitrogen stayed within one standard error. Thus the carbon gain in wet soil is probably not a nitrogen effect. We did not test oxygen supply directly, and that gap limits what we can say about mechanism.\n\nOne practical result stands out: a two-visit design added little over one visit for ranking. Repeated sampling is still worth the cost when absolute stocks are needed, since the April and September means differed by 0.3 percentage points in the driest plots.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n2",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Minimum Order Sizes and Seller Exit on a Regional Wholesale Platform}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study how raising the minimum order size on a wholesale platform affects small sellers. Using 31 months of transaction records for 4,120 sellers, we find that a rise from 10 to 25 units lowered the monthly survival rate of the smallest quartile of sellers by 6.2 percentage points. Larger sellers were unaffected. We define seller fragility as the share of revenue earned from orders under 25 units, which gives a simple predictor of exit.\n\\end{abstract}\n\n\\section{Introduction}\nPlatforms often tune order minimums to cut handling costs, and the cost of that choice falls on sellers who depend on small orders. Our central finding is that the 2023 change from 10 to 25 units reduced the monthly survival rate of the smallest quartile of sellers by 6.2 percentage points, with no detectable effect on larger sellers. Section 2 describes the data, Section 3 reports the estimates, and Section 4 concludes.\n\n\\section{Data and Setup}\nThe panel covers 4,120 sellers from January 2021 to July 2023. We estimate a difference-in-differences model with seller and month fixed effects. Standard errors are clustered by seller, and all intervals are 95\\% confidence intervals. Sellers are grouped into quartiles by revenue in the year before the change.\n\n\\section{Results}\nExit rose sharply in the smallest quartile after the change. Table~1 gives the estimates.\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lrr}\n\\hline\nRevenue Quartile & Effect on Survival (pp) & Sellers \\\\\n\\hline\nSmallest & $-6.2$ & 1,030 \\\\\nSecond & $-1.9$ & 1,030 \\\\\nThird & $-0.4$ & 1,030 \\\\\nLargest & $0.1$ & 1,030 \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n\nBecause fragility is measured before the change, it cannot be driven by exit itself. This means the predictor is usable as an early warning. Sellers in the top fragility decile left at nearly three times the rate of the bottom decile.\n\n\\section{Conclusion}\nA higher order minimum cost the smallest sellers 6.2 percentage points of monthly survival, and platforms should weigh that against handling savings.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis5_skeleton_n3",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Why Participants Abandoned Nested Menus in a Mobile Banking Prototype}\n\\begin{document}\n\\maketitle\n\n\\section{Study Overview}\nWe asked 18 adults to complete five routine tasks in a prototype banking app, such as paying a bill or freezing a card. Sessions lasted about 40 minutes and began at 14:30 or 16:00 depending on the participant's availability. Each person used both a nested-menu layout and a flat layout with a search bar, in counterbalanced order.\n\n\\section{Findings}\nNested menus produced more abandoned tasks. Of 90 attempts, 21 were abandoned in the nested layout, compared with 6 in the flat layout. Median completion time was 74 seconds for nested menus and 41 seconds for the flat layout.\n\nThe reasons were mostly mundane. Participants could not guess which top-level heading held a feature, and several opened three or four menus before giving up. One participant said, ``I just gave up on the menu and went to find my card.'' That reaction was common enough that we coded it as its own category, which accounted for 12 of the 21 abandonments.\n\nThe flat layout was not free of problems. Search returned the wrong result for ``freeze'' on four occasions; the fix is a synonym list, not a redesign. Two participants also never noticed the search bar at all.\n\nIt is worth being plain about what this study cannot show. Our sample is small and skews young, so we make no claim about older users, who may rely on menus differently (Okafor, 2020). We also tested only one banking vocabulary. Still, the direction of the difference was the same for 15 of 18 participants, and we think the pattern is real enough to justify a larger comparison.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis5_skeleton_n4",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Smoothness Bounds for a Learned Gripper Force Controller}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe analyze a learned controller that maps gripper sensor readings to commanded force and derive a bound on how much its output can change between consecutive control steps. The bound, which depends only on the network's Lipschitz constant, is within 12\\% of measured changes on a physical gripper.\n\\end{abstract}\n\n\\section{Controller and Bound}\nLet $f: \\mathbb{R}^d \\to \\mathbb{R}$ denote the controller, written $f(x; \\theta)$ when the parameters $\\theta$ matter. The commanded force is clipped to the interval $[a; b]$ with $a = 0.5$ N and $b = 12$ N. Suppose $f$ is $L$-Lipschitz in its input, and sensor readings at consecutive steps differ by at most $\\delta$ in norm. Then\n\\begin{equation}\n|f(x_{t+1}; \\theta) - f(x_t; \\theta)| \\le L\\,\\|x_{t+1} - x_t\\| \\le L\\delta .\n\\end{equation}\nClipping cannot increase this difference because projection onto an interval is itself 1-Lipschitz. Thus the commanded force changes by at most $L\\delta$ per step.\n\nWe estimate $L$ as the product of spectral norms of the weight matrices, which is loose but cheap. For our three-layer network this product was 4.7. With $\\delta = 0.3$ N, taken from the sensor datasheet, the bound is 1.41 N per step.\n\n\\section{Measurements}\nWe ran 200 grasps of a ceramic mug on a two-finger gripper. The largest observed change in commanded force was 1.26 N per step, so the bound overestimated by 12\\%. Most steps changed by far less; the median was 0.18 N.\n\nCompared with the penalty approach of Varga and Lee (2019), our bound needs no retraining. It is also looser, and we do not claim otherwise.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n5",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Station-Level Warming Trends in the North Atlantic Margin, 1990 to 2020}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nCoastal stations in the North Atlantic have warmed unevenly, and published trends disagree on which sites lead. We reanalyze three decades of daily surface temperature from five stations: Tromsø, Norway; Reykjavik, Iceland; Nuuk, Greenland; Tórshavn, Faroe Islands; and Bergen, Norway. Our main result is that the three northernmost stations warmed between 0.31 and 0.42 degrees per decade, roughly twice the rate at the two southern ones.\n\n\\section{Data and Method}\nAll stations report readings at 06:00, 12:00 and 18:00 local time. We use the 12:00 reading to avoid sensor changes that affected the morning record after 2004. Missing days were filled by linear interpolation only when the gap was under three days. Trends come from an ordinary least squares fit to annual means, and we report 90\\% intervals.\n\n\\section{Results}\nWarming was strongest at Nuuk, at 0.42 degrees per decade, and weakest at Bergen, at 0.17. The gap between the northern and southern groups was close to 2:1 and held under two different gap-filling rules. Reykjavik sits between the groups in latitude, while its trend of 0.33 matches the northern stations more closely.\n\nBecause station histories are short in places, we checked the effect of dropping the first five years. The ranking did not change. The size of every trend fell by less than 0.04 degrees per decade.\n\n\\section{Discussion}\nSea ice loss near Nuuk and Tromsø offers one plausible explanation, though we did not test it here. A fuller treatment would pair these records with ice extent data, as in Haugen (2018; 2022). We leave that for later work.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n6",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Annotating Evidentiality in Elicited Narratives from a Small Language Community}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe present an annotation scheme for evidential markers in elicited narratives and apply it to 62 stories from a community of about 3,000 speakers. Two annotators agreed on 91\\% of marker labels. We define an evidential marker as a morpheme that encodes the speaker's source of information, which can be direct sight, hearsay or inference.\n\\end{abstract}\n\n\\section{Introduction}\nEvidentiality is easy to describe and hard to annotate consistently. Earlier work relied on a rule-based tagger (Okoye, 2015), whereas we ask annotators to label each marker by hand against a short guide. The rest of the paper covers the scheme, the corpus, and the agreement results.\n\n\\section{Annotation Scheme}\nEach marker receives one of four labels: sight, hearsay, inference or unclear. Annotators work in a spreadsheet exported from the transcription tool. Pre-processing used a one-line script, \\texttt{sed -e 's/\\textbackslash{}t/ /g; s/--/-/g'}, to normalize tabs and dashes before import.\n\nAnnotators were trained on six stories and then labeled the remaining 56 independently. Disagreements were settled by discussion, and we kept both original labels for the agreement analysis.\n\n\\section{Results}\nThe corpus contains 1,184 evidential markers. Hearsay was the most frequent label at 46\\%, followed by sight at 31\\%. Inference accounted for 17\\% and the rest were unclear. Agreement was 91\\% overall, and Cohen's $\\kappa$ was 0.87.\n\nMost disagreements involved the boundary between inference and hearsay. Narrators often mention a source and then qualify it, and annotators read the qualification differently. Elicitation sites were Cusco, Peru; Puno, Peru; and La Paz, Bolivia, so dialect variation may also play a part. We have not separated the three.\n\nIn short, the guide is usable by trained annotators, and the unclear label absorbs most of the genuine ambiguity.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis5_skeleton_n7",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Early Mobilization After Hip Fracture Surgery: A Single-Center Cohort Study}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe examined whether walking within 24 hours of hip fracture surgery shortens hospital stay. In a cohort of 540 patients, those who walked within 24 hours left hospital 2.1 days earlier than those who did not. The association held after adjustment for age, frailty and anesthesia type. We interpret this as evidence for early mobilization, not as proof of causation.\n\\end{abstract}\n\n\\section{Introduction}\nHip fractures carry high rates of complications, including pneumonia and pressure injury (Haas, 2019; Lund, 2021). Early mobilization is widely recommended, but many wards delay it for staffing reasons. We report a cohort from one teaching hospital, and our main finding is that walking within 24 hours of surgery was associated with a stay shorter by 2.1 days.\n\n\\section{Methods}\nWe included adults aged 65 years or older who underwent surgery between 2018 and 2022. Frailty was scored with the Clinical Frailty Scale (CFS). The outcome was length of stay in days, and we used linear regression with the covariates above. Patients who died in hospital were excluded.\n\n\\section{Results}\nOf 540 patients, 312 walked within 24 hours. Their median stay was 7.4 days, against 9.5 days for the others. The adjusted difference was 2.1 days (95\\% CI 1.4 to 2.8). Frail patients, defined as CFS of 6 or more, benefited by a similar amount.\n\nBecause assignment was not random, healthier patients may simply have walked sooner. We tried to address this with the frailty adjustment, but residual confounding remains possible. A trial would settle the question.\n\n\\section{Conclusion}\nEarly walking after hip fracture surgery was associated with a 2.1-day shorter stay, and we recommend a randomized comparison.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis5_skeleton_n8",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Tail Latency of a Log-Structured Key-Value Store Under Mixed Workloads}\n\\begin{document}\n\\maketitle\n\n\\section{Introduction}\nLog-structured stores trade write speed for read amplification. We measure how this trade-off shows up in tail latency when reads and writes are mixed, and we find that the 99th percentile read latency grows by 3.4 times as the write share rises from 10\\% to 50\\%. The next section describes our testbed, and later sections report the measurements and a short discussion.\n\n\\section{Experimental Setup}\n\\textbf{Hardware.} All runs used one server with 32 cores, 128 GB of memory and a single NVMe drive.\n\n\\textbf{Workloads.} We used a Zipfian key distribution with skew 0.9 over 200 million keys. Value sizes were fixed at 256 bytes. Write shares of 10\\%, 30\\% and 50\\% were tested.\n\n\\textbf{Statistics.} Each configuration was run five times for ten minutes after a two-minute warm-up. We report the mean and standard deviation over the five runs, and the tables do not repeat this.\n\n\\section{Results}\nTail latency rose steadily with write share, as Table~1 shows.\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lrrr}\n\\hline\nWrite Share & Median (ms) & p99 (ms) & Stddev of p99 \\\\\n\\hline\n10\\% & 0.21 & 1.8 & 0.12 \\\\\n30\\% & 0.24 & 3.9 & 0.31 \\\\\n50\\% & 0.29 & 6.1 & 0.55 \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n\nThe median barely moved, while p99 more than tripled. Compaction is the likely source, since background merges compete with foreground reads for drive bandwidth. We confirmed this by throttling compaction to half its default rate, which lowered p99 at 50\\% writes from 6.1 to 4.4 ms at the cost of a larger backlog.\n\n\\section{Discussion}\nOur testbed is a single machine, so we cannot speak to distributed deployments. Within that limit, the result is clear: mixed workloads hurt the tail far more than the median.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis5_skeleton_n9",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Snowmelt Timing and Fungal Diversity in Alpine Meadow Soil}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe ask whether fungal diversity in alpine meadow soil follows the timing of snowmelt. Across 36 plots in three valleys, plots that lost their snow cover one week earlier carried 11% fewer fungal taxa (95% confidence interval 6 to 15). We call this the melt-lag penalty, meaning the loss of taxa per week of earlier melt, and we find it only in plots with thin organic layers.\n\\end{abstract}\n\n\\section{Introduction}\nAlpine meadows are warming faster than the lowlands around them, and snow cover is leaving earlier each year. Soil fungi respond to the thaw, but how much of their diversity depends on its timing is unclear. Most work so far has compared single sites before and after a dry year (Hale, 2017; Ortiz and Banda, 2020). We instead follow plots across a gradient of melt dates so that timing can be separated from elevation. Thin-layer plots lose taxa fastest; deep-layer plots barely change. Section 2 describes the sampling, Section 3 reports the taxa counts, and Section 4 discusses the limits of the design.\n\n\\section{Sampling}\nWe placed 36 plots, 12 per valley, and cored each one twice. Sampling always ended by 14:30 so that afternoon warming did not alter the cores. While the cores thawed in the field lab, we logged their temperature every ten minutes. Each core was labelled in the form \\texttt{plot\\_id; core\\_no}. Thin-layer plots outnumbered deep-layer plots 3:1 in the northern valley, which we corrected by weighting. DNA extraction, amplification, sequencing and so on followed the protocol of Hale (2017).\n\n\\section{Results}\nPlots with earlier melt held fewer taxa. Mean richness fell from 412 taxa in late-melt plots to 367 in early-melt plots, a drop of 11%, and the slope was steep only where the organic layer was under 4 cm. Thus far the pattern holds in all three valleys, with slopes of $-0.9$, $-1.1$ and $-0.4$ taxa per day of earlier melt. The slope in deep-layer plots is shallow, so the penalty is not a general feature of the meadow. The model which includes elevation as a covariate gave the same slopes to within 0.1.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n10",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Market-Day Repayment Schedules and Default Among Stallholders}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe study whether repayment schedules aligned with market days reduce default among informal stallholders. In a field trial with 214 stalls in four towns, weekly repayments due on market day lowered default from 18% to 12%. We define default as a missed payment that stays unpaid for more than 14 days. The effect is largest for stalls that sell perishables.\n\\end{abstract}\n\n\\section{Introduction}\nInformal vendors earn in bursts, and lenders who ask for repayment on a fixed weekday often collect it on the wrong day. Earlier studies tie default to income shocks (Mehra, 2015; Soto and Ilves, 2019) but leave the due date itself untouched. We vary it. Our design randomizes the due day between market day and an ordinary weekday, and the central result is that market-day schedules cut default by six percentage points, from 18% to 12%. Section 2 describes the trial, Section 3 reports the estimates, and Section 4 concludes.\n\n\\section{Trial Design}\nStalls were enrolled between March and May and randomized one to one. Each loan was 120 units repaid in 20 weekly instalments. We recorded three outcomes: default, instalment size, and days late. Let $g: \\mathcal{S} \\to \\{0,1\\}$ map each stall to its arm, and write the outcome model as\n\\[\ny_i = \\alpha + \\tau D_i + X_i^{\\top}\\beta + \\varepsilon_i ,\n\\]\nwhere $D_i = g(i)$ and $X_i$ holds town and sector indicators. Standard errors are clustered by town, and intervals are 95% confidence intervals throughout.\n\n\\section{Results}\nMarket-day schedules lowered default by six points. Default was 18% among the 107 control stalls and 12% among the 107 treated stalls, giving an estimate of $\\hat\\tau = -0.06$ with interval $[-0.11; -0.01]$. Perishable sellers drive most of this, with a fall of nine points among fish and produce stalls against two points elsewhere. This means the schedule matters most where cash arrives and spoils quickly. Treated stalls paid 2.1 days late on average, while control stalls paid 3.4 days late. By contrast, instalment size had no measurable effect. The question is not so much whether schedules matter as for whom, and a design in which sectors are stratified in advance would answer it better. One stallholder told the enumerator, ``I pay when the money is in my hand.''\n\n\\section{Conclusion}\nTherefore, lenders in markets like these can cut default at no cost by moving the due date to market day.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis5_skeleton_n11",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Where Should Live Captions Go? A Placement Study for Video Calls}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nLive captions help in noisy video calls, but they take screen space. We test three caption placements with 28 remote workers and find that a strip directly under the speaker's face produces the fewest missed words, 4.1 per ten minutes against 7.8 for a side panel. We define a missed word as a word the participant could not repeat when asked.\n\\end{abstract}\n\n\\section{Introduction}\nRemote meetings now run for hours, and many participants rely on captions to follow them. Designers place captions wherever space is left over, and so far few studies have asked where they work best. Our question is simple: does placement change how much people miss? We compare an overlay, a side panel, and a strip under the speaker's video, and we report that the strip is best. The paper first describes the study, then the results, and then what we would change in call software.\n\n\\section{Experimental Setup}\n\\textbf{Participants.} We recruited 28 remote workers (14 women, 13 men, 1 undisclosed) through a mailing list.\n\n\\textbf{Procedure.} Each person joined three simulated calls of ten minutes, one per placement, in an order balanced across people. Every call was played with office noise at 55 dB so that captions were useful. Every two minutes the call paused and we asked the participant to repeat the last sentence.\n\n\\textbf{Measures.} We counted missed words and collected ratings from 1 to 7. We report means with 95\\% confidence intervals throughout.\n\n\\section{Results}\nThe strip placement produced the fewest missed words and the highest rating (Table~\\ref{tab:place}).\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lcc}\n\\hline\nPlacement & Missed Words & Rating \\\\\n\\hline\nOverlay & 6.2 & 4.8 \\\\\nSide panel & 7.8 & 4.1 \\\\\nStrip & 4.1 & 5.9 \\\\\n\\hline\n\\end{tabular}\n\\caption{Missed Words per Ten Minutes and Mean Rating by Placement}\n\\label{tab:place}\n\\end{table}\n\nThe side panel pulled gaze away from the speaker, so lip reading became impossible for several people. While reading the panel, people often lost the thread of the speech. The overlay covered hands, slides and so on, which participants disliked. In other words, the strip wins because it competes least with what people already want to look at. One participant said it was ``right where my eyes already were.''\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n12",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{A Force-Limited Soft Gripper for Strawberry Picking}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe present a soft two-finger gripper for picking ripe strawberries and show that it bruises fewer berries than a rigid gripper at the same picking speed. In 600 trials on a test rig, bruising fell from 14% to 5%. We call the controller force-limited, meaning it never commands more than 2.5 N at the fingertip.\n\\end{abstract}\n\n\\section{Introduction}\nStrawberry harvesting is still manual on most farms, and labour shortages make it costly (Lee, 2018; Voss and Adeyemi, 2020). Rigid grippers close fast and bruise the fruit. Our fingers are cast from silicone and ridged so that wet berries do not slide. Section 2 gives the controller, Section 3 describes the test rig, and Section 4 reports the trials.\n\n\\section{Controller}\nFingertip force is modelled as $f(x; \\theta)$, which maps finger displacement $x$ to force given parameters $\\theta$ fitted on a calibration berry. The controller stops closing when $f(x;\\theta) \\ge 2.5$ N. While grasping, it reads the load cell at 200 Hz. Slip raises the variance of the load signal, so we lift only after the variance settles. The gripper is soft by design, and for stiffer fruit such as apples we expect a different $\\theta$ to be needed. In other cases, such as clustered berries, the controller would have to be extended to handle contact with neighbouring fruit.\n\n\\section{Test Rig}\nThe rig moved a gripper at 0.4 m/s over a tray holding ripe and unripe berries in a 3:1 ratio. Each gripper made 300 picks, and a berry counted as bruised if a pressure-sensitive film showed a mark larger than 4 mm$^2$ after the pick. Pick time was measured from first contact to release.\n\n\\section{Results}\nThe soft gripper bruised 5% of berries against 14% for the rigid one, over 300 picks each. It was slower, taking 2.9 s per pick against 2.2 s. The extra 0.7 s comes from the settling wait before lifting. Of the 15 bruised berries in the soft arm, 11 were ones picked from the edge of the tray, where the fingers met the tray wall.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 1
+  },
+  {
+   "id": "vis5_skeleton_n13",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Vowel Duration Ratios in Three Baltic Coastal Communities}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe measure vowel duration in the speech of 45 speakers from three coastal communities and find that long vowels last about 1.6 times as long as short vowels. We define the duration ratio as mean long-vowel duration divided by mean short-vowel duration, which measures how strongly a community separates its two lengths.\n\\end{abstract}\n\n\\section{Introduction}\nThe so-called three-way length contrast, proposed for neighbouring varieties (Kask, 1998; M\\\"ae, 2011), has not been checked in the coastal communities. We recorded speakers in Haapsalu, Estonia; Ventspils, Latvia; and Klaip\\.eda, Lithuania. A first look at the data suggests that two lengths are enough to describe these speakers. Section 2 describes the recordings, Section 3 gives the measurements, and Section 4 discusses what remains open.\n\n\\section{Method}\nEach speaker read 60 words in the carrier sentence ``Say the word again.'' Recording sessions started at 14:30 in every town, and women outnumbered men 3:1 among the volunteers. Durations were measured by hand in Praat on the waveform and spectrogram. Let $d: \\mathcal{T} \\to \\mathbb{R}$ map each token to its duration in milliseconds. We then asked which of the two lengths a listener hears for each token, using a short perception check with five native listeners. In a design in which the listener hears only the vowel, consonant cues are removed, and we used that setting for the check.\n\n\\section{Results}\nLong vowels averaged 148 ms and short vowels 92 ms, a pooled ratio of 1.6. The ratio was 1.7 in Haapsalu, 1.6 in Ventspils and 1.5 in Klaip\\.eda. Thus the contrast is clearly present in all three places, though it is somewhat weaker in the south. The model which includes age as a predictor showed no effect of age. While reading, speakers sometimes lengthened vowels at the end of a phrase; we excluded those tokens before computing the ratios. Listeners agreed with the intended length category in 94% of the remaining tokens.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 3
+  },
+  {
+   "id": "vis5_skeleton_n14",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Low-Water Days and the Cost of Grain Barge Freight on the Lower Aldermere}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nBarges move most grain on the lower Aldermere, and their loads depend on river depth. Using 22 years of daily gauge data, we estimate that each additional low-water day raises freight cost per tonne by 0.8%. In 2019, 41 low-water days added about 33% to the cost of shipping a tonne of wheat to the port. The cost shock comes not so much from fuel as from the loads that barges must leave behind.\n\\end{abstract}\n\n\\section{Introduction}\nGrain moves by barge, and this means of transport depends on river depth more than rail or road does. When the gauge falls below 2.4 m, captains reduce loads so that the hull clears the channel floor. Thus far, studies of freight costs on the river have focused on fuel (Brandt, 2012; Okoro and Lind, 2016). We take a different route and ask how much a season can absorb. We use the term low-water day for a day on which the gauge reads below 2.4 m. The next section describes the data, and the following two sections give the estimates and their meaning.\n\n\\section{Data and Model}\nGauge readings come from the station at Harrow Bend, recorded daily from 2001 to 2022. Freight rates come from port records. The model which we fit regresses log cost per tonne on the count of low-water days in the preceding 30 days. We control for three things: fuel price, harvest size, and the exchange rate. Year effects absorb the rest. Intervals are 95% confidence intervals computed with clustered standard errors.\n\n\\section{Results}\nEach low-water day raised cost by 0.8% (interval 0.5 to 1.1). In 2019, which had 41 such days, cost rose by 33%. By contrast, 2014 had only 3 low-water days and a 2% increase. Fuel prices moved little in those years, so depth explains most of the difference. In seasons in which the gauge stayed above 3 m, the estimate is close to zero, and by design we do not extrapolate below the observed range of depth.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
+  },
+  {
+   "id": "vis5_skeleton_n15",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{A Palladium and Copper Catalyst for Mild Transfer Hydrogenation of Nitroarenes}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nWe report a bimetallic catalyst that reduces nitroarenes to anilines at $40^\\circ$C in three hours with a 94% yield. Under the same conditions, palladium alone gave 61%. The gain is largest for substrates with electron-poor rings.\n\\end{abstract}\n\n\\section{Introduction}\nNitroarene reduction is routinely run at $80^\\circ$C or above (Tran, 2016; Wolfe and Ibe, 2021), and the heat is a major part of the energy bill. A catalyst that works at $40^\\circ$C would also tolerate more fragile substituents. We prepared a catalyst on carbon in which palladium and copper sit in a 3:1 ratio, and we compare it with palladium alone.\n\n\\section{Experimental Setup}\n\\textbf{Conditions.} Reactions used 0.5 mol\\% catalyst, ethanol as solvent, ammonium formate as hydrogen donor, $40^\\circ$C and a three-hour run. While stirring, we sampled the mixture every 30 minutes for analysis by chromatography.\n\n\\textbf{Analysis.} Conversion and yield were computed as\n\\begin{align}\n\\text{conversion} &= \\frac{n_0 - n_{\\text{left}}}{n_0}; &\n\\text{yield} &= \\frac{n_{\\text{aniline}}}{n_0}.\n\\end{align}\nValues are means over three runs.\n\n\\section{Results}\nThe bimetallic catalyst gave higher yields for every substrate we tried (Table~\\ref{tab:yield}).\n\n\\begin{table}[h]\n\\centering\n\\begin{tabular}{lcc}\n\\hline\nSubstrate & Pd Alone (\\%) & Pd--Cu (\\%) \\\\\n\\hline\nNitrobenzene & 78 & 97 \\\\\n4-Chloronitrobenzene & 61 & 94 \\\\\n4-Cyanonitrobenzene & 52 & 91 \\\\\n\\hline\n\\end{tabular}\n\\caption{Aniline Yield After Three Hours at $40^\\circ$C}\n\\label{tab:yield}\n\\end{table}\n\nSo far we have tested only ring substituents of the kind listed (methyl, methoxy, chloro, cyano and so on), so the scope for bulky groups is open. The catalyst which we describe here lost 4% of its activity after five reuses. The improvement comes not so much from a faster first step as from a longer catalyst lifetime in the mixture. Therefore we recommend the copper-containing form for any run below $60^\\circ$C.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 0
+  },
+  {
+   "id": "vis5_skeleton_n16",
+   "class": "skeleton",
+   "kind": "control",
+   "split": "vis5",
+   "doc": "\\documentclass{article}\n\\title{Wristband Reminders and Hand Hygiene Compliance on Four Medical Wards}\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nHand hygiene on hospital wards stays below target even when staff know the guidelines. We tested a vibrating wristband that reminds nurses to clean their hands at room entry. Across four medical wards and 12 weeks, compliance rose from 52% to 71%. We define compliance as the share of observed room entries followed by hand cleaning within five seconds.\n\\end{abstract}\n\n\\section{Introduction}\nHospital-acquired infections remain common, and clean hands at room entry is among the cheapest ways to cut them (Haldane, 2014; Ibarra et al., 2020). Audits show that compliance on busy wards sits near half. We tested a wristband that vibrates when a nurse enters a room without using the dispenser. In our trial, compliance rose from 52% to 71% across four wards. Section 2 describes the trial, Section 3 reports compliance, and Section 4 concludes.\n\n\\section{Trial Design}\nThe design was a stepped rollout in which one ward received bands every three weeks. Observers watched room entries during three fixed windows each day, the last starting at 14:30. Day shifts ran at about three patients per nurse, and night shifts at about six. Each observation lasted 30 minutes; observers never announced themselves. Bands vibrated for two seconds, and the dispenser sensor was checked each morning.\n\n\\section{Results}\nCompliance rose from 52% (412 of 792 entries) to 71% (563 of 793 entries) after the bands were introduced. The gain was similar on all four wards, between 15 and 22 points. We also asked which of the two moments, entry or exit, gained more, and entry gained 24 points against 11 for exit. While wearing the band, nurses rarely ignored it. One nurse said, ``I forget until it buzzes.'' In week 12 the bands were removed on one ward and compliance there fell to 58%, so the effect depends on the band staying on the wrist.\n\n\\section{Conclusion}\nWristband reminders raised hand hygiene compliance from 52% to 71% across four medical wards in 12 weeks. The bands are cheap by design, at about nine units each, and a longer trial should test whether the gain survives staff turnover.\n\n\\end{document}\n",
+   "marker": null,
+   "max_fp": 2
   }
  ]
 }
