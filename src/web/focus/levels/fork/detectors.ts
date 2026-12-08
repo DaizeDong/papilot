@@ -1052,6 +1052,160 @@ function statBoilerplate(c: ForkCtx): void {
   }
 }
 
+/* NR-28: one sentence skeleton recurring far above its human rate in one document. */
+// Principle 5: a skeleton is a habit only when it recurs at least this often in one document. This count is also
+// the guard for short documents, so no length floor is added: four uses of one skeleton is recurrence at any length.
+const SKELETON_MIN_COUNT = 4;
+// Principle 5: the bibliography is not body prose; only a section titled exactly as a references heading is skipped.
+const BIB_TITLE = /^\s*(?:\d+[.)]?\s*)?(?:references|bibliography|works cited)\s*$/i;
+// Principle 5: a while-clause needs a subject and a verb, so it has at least two words before the next comma.
+const WHILE_MIN_WORDS = 2;
+// Principle 5: articles, conjunctions and prepositions cannot open the subject or predicate of a new clause, so a
+// skeleton followed by one of them is another sense of its words (while in use, and this in turn).
+const FUNCTION_WORDS = new Set<string>([
+  'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'yet', 'so', 'for', 'of', 'in', 'on', 'at', 'to', 'by', 'with',
+  'without', 'from', 'into', 'onto', 'over', 'under', 'about', 'above', 'below', 'across', 'after', 'before',
+  'between', 'among', 'through', 'throughout', 'during', 'within', 'against', 'toward', 'towards', 'via', 'per',
+  'upon', 'than', 'as', 'like', 'unlike', 'near', 'since', 'until', 'along', 'around', 'behind', 'beyond',
+  'beside', 'besides', 'despite', 'except', 'inside', 'outside', 'off', 'up', 'down',
+]);
+// Principle 5: a finite auxiliary; be, been and being are left out because they also fill short asides (while still being fast).
+const FINITE_AUX = /\b(?:is|are|was|were|am|has|have|had|does|do|did|can|could|will|would|shall|should|may|might|must)\b/i;
+// Principle 5: an -ed word right after a determiner is an adjective (the trained model), not the clause's verb.
+const ED_VERB = /\b(?!(?:the|a|an|its|their|our|this|these|those|his|her|my|your|each|every|no)\b)[a-z]+\s+[a-z]{3,}ed\b/i;
+const WORD_HEAD = /^[A-Za-z][A-Za-z'-]*/;
+interface Skeleton {
+  match: string; re: RegExp; pooled: number; threshold: number;
+  check?: (before: string, after: string) => boolean;
+}
+interface BodySent { s: Sent; text: string; words: number }
+
+// Principle 5 (other senses): a while-skeleton counts only when it opens a clause, a subject and a finite verb before
+// the next comma or the sentence end; a preposition, a participle or a lone adjective after it is a short aside.
+function whileClause(_before: string, after: string): boolean {
+  const clause = (after.split(/[,;:!?]|\.(?!\d)/)[0] ?? '').trim();
+  const words = clause.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+  const head = (WORD_HEAD.exec(words[0] ?? '')?.[0] ?? '').toLowerCase();
+  if (words.length < WHILE_MIN_WORDS || !head || FUNCTION_WORDS.has(head) || /(?:ing|ed)$/.test(head)) return false;
+  return FINITE_AUX.test(clause) || NEG_AUX_RE.test(clause) || PRONOUN_VERB_RE.test(clause) || COMMON_VERB_RE.test(clause) || ED_VERB.test(clause);
+}
+// Principle 5 (other senses): an and-this/these skeleton counts only when it opens a new clause: this or these,
+// optionally one noun, then a word that is not a function word and not the end of the clause.
+function thisClause(before: string, after: string): boolean {
+  const comma = before.lastIndexOf(',');
+  const item = comma >= 0 ? before.slice(comma + 1) : '';
+  // Principle 5: lists never count; a short verbless item before it means the phrase closes a list of items.
+  if (comma >= 0 && wordCount(item) <= LIST_MEMBER_MAX_WORDS && !hasVerb(item)) return false;
+  const toks = after.trim().split(/\s+/);
+  const t1 = toks[0] ?? '';
+  const w1 = WORD_HEAD.exec(t1)?.[0] ?? '';
+  if (!w1 || FUNCTION_WORDS.has(w1.toLowerCase())) return false;
+  // Principle 5: this or these followed directly by its verb opens a clause.
+  if (FINITE_AUX.test(w1) || NEG_AUX_RE.test(w1) || COMMON_VERB_RE.test(w1)) return true;
+  // Principle 5: punctuation right after the first word ends the clause there, so no predicate follows.
+  if (w1.length < t1.length) return false;
+  const w2 = WORD_HEAD.exec(toks[1] ?? '')?.[0] ?? '';
+  return w2 !== '' && !FUNCTION_WORDS.has(w2.toLowerCase());
+}
+
+// Principle 5: human pooled rate per 1k words and threshold max(3 x pooled, 1.5 x highest single paper, 1.5),
+// calibrated on three 2019 arXiv papers (18,601 words of body prose); never lower these.
+// Each pattern rules out the other senses of its words: so that, so far, so on, so-called, so as, so much; which of;
+// while + -ing meaning during and other short asides; This means of, This shows up; By contrast, By default and
+// other By phrases without an -ing verb and a following comma and we.
+// Principle 5: sentence-initial skeletons also match after a sentence boundary inside the text, because the
+// splitter can merge two sentences around LaTeX such as 46\% or a number; every use in a sentence is counted.
+// Principle 6: group 1 of every pattern is the skeleton exactly as written, so the reported match is a literal
+// substring of the quoted sentence.
+const SKELETONS: Skeleton[] = [
+  {
+    match: ', so', pooled: 0.0, threshold: 1.5,
+    re: /(,\s+so)\s+(?!that\b|far\b|on\b|called\b|as\b|much\b|many\b|long\b|forth\b|to\b|too\b|few\b|little\b|is\b|are\b|was\b|were\b|do\b|does\b|did\b)(?=[a-z])/gi,
+  },
+  { match: ', which', pooled: 0.38, threshold: 1.81, re: /(,\s+which)\s+(?!of\b)(?=[a-z])/gi },
+  { match: ', while', pooled: 0.38, threshold: 2.41, re: /(,\s+while)\s+(?=[a-z])/gi, check: whileClause },
+  { match: ', and this', pooled: 0.22, threshold: 1.5, re: /(,\s+and\s+(?:this|these))(?![a-z])/gi, check: thisClause },
+  { match: 'not only ... but', pooled: 0.11, threshold: 1.5, re: /\b(not only)\b[^.;!?]*?\bbut\b/gi },
+  {
+    match: 'By ...ing, we', pooled: 0.0, threshold: 1.5,
+    re: /(?:^|[.!?]\s+)(By\s+(?!(?:nothing|bring|thing|string|spring|king|ring|sing|during|morning|evening)\b)[a-z]{2,}ing)\b[^.;!?]*?,\s+we\b/g,
+  },
+  { match: 'This means', pooled: 0.11, threshold: 1.5, re: /(?:^|[.!?]\s+)(This\s+(?:means|implies|shows))\b(?!\s+(?:of|up)\b)/g },
+  // Principle 5: a math paper legitimately uses Thus/Therefore often, hence the higher threshold.
+  { match: 'Thus', pooled: 1.56, threshold: 4.68, re: /(?:^|[.!?]\s+)(Thus|Therefore|Hence|Consequently)\b/g },
+  { match: 'In other words', pooled: 0.16, threshold: 1.5, re: /\b(in other words)\b/gi },
+];
+
+// Principle 5: body prose only; lists, back matter, the bibliography, math, citations, code and quotations go.
+function bodySentences(c: ForkCtx): BodySent[] {
+  const out: BodySent[] = [];
+  for (const p of parasOf(c)) {
+    if (pv(p).list || isBackMatter(c, p) || BIB_TITLE.test(sectionOf(c, p).title ?? '')) continue;
+    for (const s of sentsOf(c, p)) {
+      const text = cleanText(c, s.latex || s.plain)
+        .replace(/[\u201c\x22][^\u201c\u201d\x22]*[\u201d\x22]/g, ' ')
+        .replace(/``[^']*''/g, ' ')
+        .replace(/^[^A-Za-z]+/, '');
+      const tokens = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w) && w !== 'X');
+      // Principle 5: only a remnant with no real word (a formula) is left out; short prose sentences still count.
+      if (!tokens.some((w) => /[A-Za-z]/.test(w))) continue;
+      out.push({ s, text, words: tokens.length });
+    }
+  }
+  return out;
+}
+// Every use of one skeleton in a text, each reported as the literal span of group 1.
+function skeletonHits(k: Skeleton, text: string): string[] {
+  const out: string[] = [];
+  const re = new RegExp(k.re.source, k.re.flags);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m[0] === '') {
+      re.lastIndex++;
+      continue;
+    }
+    const span = m[1] ?? '';
+    if (!span) continue;
+    if (k.check && !k.check(text.slice(0, m.index), text.slice(m.index + m[0].length))) continue;
+    out.push(span);
+  }
+  return out;
+}
+function repeatedSkeleton(c: ForkCtx): void {
+  if (dv(c).passage === true) return;
+  const body = bodySentences(c);
+  let total = 0;
+  for (const b of body) total += b.words;
+  if (total === 0) return;
+  for (const k of SKELETONS) {
+    let count = 0;
+    let first: Sent | undefined;
+    let found = '';
+    for (const b of body) {
+      const n = skeletonHits(k, b.text).length;
+      if (n === 0) continue;
+      count += n;
+      if (first) continue;
+      // Principle 6: the quote is the first sentence whose own text shows the skeleton literally, so the match
+      // points the editor at words that are really there.
+      const lit = skeletonHits(k, b.s.plain)[0];
+      if (lit && b.s.plain.indexOf(lit) >= 0) {
+        first = b.s;
+        found = lit;
+      }
+    }
+    const rate = (count * 1000) / total;
+    // Principle 5: flag only recurrence (the minimum count) at a rate well above the human baseline.
+    if (!first || !found || count < SKELETON_MIN_COUNT || rate <= k.threshold) continue;
+    c.emit(
+      null,
+      first.plain,
+      `${count} uses, ${rate.toFixed(2)} per 1k words of body prose; human baseline ${k.pooled.toFixed(2)}, threshold ${k.threshold.toFixed(2)} per 1k`,
+      { match: found },
+    );
+  }
+}
+
 /* Every impl runs behind a guard so unusual input can never break a level run. */
 function safe(f: ForkImpl): ForkImpl {
   return (c: ForkCtx): void => {
@@ -1092,6 +1246,6 @@ export const FORK_IMPLS: Record<string, ForkImpl> = {
   registerDrift() {},
   // NR-27: the same statistics phrase ("95% CI") repeated across captions or most result sentences.
   statBoilerplate: safe(statBoilerplate),
-  // NR-28: one sentence skeleton (", so", ", which", "This means", "Thus") recurring far above its human rate. Not implemented yet.
-  repeatedSkeleton() {},
+  // NR-28: one sentence skeleton (", so", ", which", "This means", "Thus") recurring far above its human rate.
+  repeatedSkeleton: safe(repeatedSkeleton),
 };
