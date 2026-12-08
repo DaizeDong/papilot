@@ -94,7 +94,7 @@ Three story checks trace the headline numbers: ST-D34 compares numbers in the ti
 
 ## Fork Detectors
 
-Fourteen rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
+Fifteen rules of this fork catch habits of generated prose that word lists miss. They follow the six principles in [writing-philosophy.md](writing-philosophy.md), which every rule, threshold and exemption must be justified by. Their `impl` functions live in `src/web/focus/levels/fork/detectors.ts` (`FORK_IMPLS`), which `engine.ts` registers next to its own, so the upstream engine stays close to upstream.
 
 | Rule | Level | Detector | What It Flags |
 | --- | --- | --- | --- |
@@ -105,6 +105,7 @@ Fourteen rules of this fork catch habits of generated prose that word lists miss
 | NR-22 | narration | `narratorSentences` | Short sentences about the text or that tease a finding without stating it ("This section separates the two.", "Two results stand out."). The roadmap paragraph is exempt. |
 | FW-18 | framework | `proseTables` | A table with at least four body cells, half or more of them are phrases of three or more words without a number. |
 | NR-23 | narration | `forwardReferences` | A counted group ("across the twelve datasets"), a pointer to later material ("the oracle at the end of this section") or a term used before the text introduces or defines it. A term explained where it is first used counts as introduced. |
+| FW-19 | framework | regex `run` spec (`FW-19.D1`) | An abstract or introduction sentence that sends the reader to a later section or the appendix for a definition, reason or intuition it never gives itself ("which we define in Section 3", "see Section 5 for why"). A sentence that carries the gist (an "as a ..." definition, a because clause) and the roadmap paragraph pass. |
 | NR-24 | narration | `numbersWithoutClaim` | Sentences or paragraphs that list many numbers with no sentence saying what they show; a conclusion paragraph with four or more numbers. Setup sections are exempt. |
 | ST-12 | story | `summaryJargon` | A term or symbol the body defines (`we define`, `we call`, `\emph{}` with a definition cue, `we denote by $x$`) that the abstract or TL;DR uses without explaining it. |
 | ST-13 | story | `claimDrift` | The central claim stated with different numbers, a different subject or a different strength in the abstract, the end of the introduction and the conclusion. |

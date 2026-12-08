@@ -23,4 +23,4 @@ The fork's writing toolkit (detectors, rules, rewrite prompts and their evals) f
 - A density threshold for a common construction is calibrated on real human papers: its rate per 1,000 words there is the baseline, and the threshold sits well above it.
 - Real human papers are the false-positive control for principles 5 and 6. Findings per 1,000 words on them must not rise beyond a bound fixed before a change is measured.
 
-The rules themselves live in `src/web/focus/style/levels.json` and are described in [writing-toolkit.md](writing-toolkit.md).
+The rules themselves live in `src/web/focus/style/levels.json` and are described in [writing-toolkit.md](writing-toolkit.md). The order of work that applies these principles to a draft (exemplar study, abstract map, backward read, first-time readers) is in [writing-process.md](writing-process.md).
