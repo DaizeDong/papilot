@@ -154,7 +154,7 @@ gist placed here would fix it. Then state in two sentences what the visible part
 paper claims so far. Do not suggest rewrites of style.
 ```
 
-Run the prompt for every k, each as a separate call that receives only its prefix. A dependency that appears at prefix k is fixed at prefix k: the definition or its one-sentence gist moves to the first use, and the later section keeps only detail and evidence (FW-21, FW-19). The step passes when no prefix reports a dependency on later text.
+Run the prompt for every k, each as a separate call that receives only its prefix. The step is executable: `scripts/prefix-read/prefixes.py <main.tex> <outdir>` cuts the prefixes (abstract alone, then up to the end of each main-text section, appendix never included, simple number macros resolved), and `scripts/prefix-read/prefix-read.workflow.js` runs one cold reader per prefix, a fixer, a second cut and a second read. It is mandatory after every round that changes prose, including rounds driven by other feedback, and before any rewrite is reported as done: a draft that was only read whole by its author has not passed this step. The abstract is read too, even when it is frozen; its issues go to the owner as proposals. A dependency that appears at prefix k is fixed at prefix k: the definition or its one-sentence gist moves to the first use, and the later section keeps only detail and evidence (FW-21, FW-19). The step passes when no prefix reports a dependency on later text.
 
 ## Step 5: First-Time Readers
 
