@@ -1517,6 +1517,9 @@ export class Builder {
   }
 }
 
+/** The number of unreferenced builds the cache keeps whatever their age. */
+const MAX_BUILDS = 40;
+
 /** Cache cleanup is shared across documents and needs no compilation settings. */
 export async function pruneBuildCache(cache: string, keep: Set<string>, maxAge = 3 * 86400) {
     let entries: fs.Dirent[];
@@ -1529,13 +1532,21 @@ export async function pruneBuildCache(cache: string, keep: Set<string>, maxAge =
           list = Array.isArray(value) ? value : [value];
         for (const item of list.slice(0, 2)) if (typeof (item as Recent)?.key === "string") kept.add((item as Recent).key);
       }
+    // Age alone lets a busy paper pile up a full source copy per build for
+    // days, so the cache is also capped by count: beyond the newest
+    // `MAX_BUILDS` folders, one goes as soon as it has been idle for an hour.
+    const folders: { name: string; folder: string; age: number }[] = [];
     for (const entry of entries) {
       const folder = path.join(cache, entry.name);
       if (!entry.isDirectory() || entry.name.endsWith(".lock") || kept.has(entry.name)) continue;
       const stat = await fs.promises.stat(folder).catch(() => null);
-      if (!stat || now() - stat.mtimeMs / 1000 <= maxAge) continue;
-      await withLock(path.join(cache, entry.name + ".lock"), () => fs.promises.rm(folder, { recursive: true, force: true }));
-      await fs.promises.rm(path.join(cache, entry.name + ".lock"), { force: true });
+      if (stat) folders.push({ name: entry.name, folder, age: now() - stat.mtimeMs / 1000 });
+    }
+    folders.sort((a, b) => a.age - b.age);
+    for (const [index, { name, folder, age }] of folders.entries()) {
+      if (age <= maxAge && (index < MAX_BUILDS || age <= 3600)) continue;
+      await withLock(path.join(cache, name + ".lock"), () => fs.promises.rm(folder, { recursive: true, force: true }));
+      await fs.promises.rm(path.join(cache, name + ".lock"), { force: true });
     }
     // Keep a missing refresh's pointer while its superseded output exists:
     // readers must rebuild, not silently fall back to that older PDF.
