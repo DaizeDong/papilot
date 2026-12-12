@@ -9,7 +9,11 @@ import { sentences } from './plain.ts';
 export type Glossary = string[] | Record<string, unknown>;
 export interface RareWord { word: string; start: number; end: number; count: number }
 
-const COMMON = new Set(commonFile.words.split(' '));
+// The list runs from most to least frequent; only its first stem_count words
+// vouch for an inflected form, so a base word at the threshold (incur) does
+// not make its rarer inflection (incurring) common.
+const LIST = commonFile.words.split(' ');
+const COMMON = new Set(LIST), STEM = new Set(LIST.slice(0, commonFile.stem_count));
 const TECHNICAL = new Set(technicalFile.words as string[]);
 
 // Simple stems: an inflection ending removed, then a dropped e restored, a
@@ -33,8 +37,9 @@ function stems(w: string): string[] {
 export function knownWord(word: string, extra?: Set<string>): boolean {
   const on = (w: string) => COMMON.has(w) || TECHNICAL.has(w) || Boolean(extra?.has(w));
   if (on(word)) return true;
+  const base = (w: string) => STEM.has(w) || TECHNICAL.has(w) || Boolean(extra?.has(w));
   const first = stems(word);
-  return first.some(on) || first.some(s => stems(s).some(on));
+  return first.some(base) || first.some(s => stems(s).some(base));
 }
 
 /** The glossary's words in lowercase, one entry per word of each name. */
@@ -72,10 +77,15 @@ export function rareWords(text: string, glossary?: Glossary, skip?: (start: numb
 }
 
 /** Names used across a document: the lowercase forms of words written with a
- *  capital inside a sentence at least twice. Pass them as glossary entries so
- *  a name that opens a sentence is not read as a rare word. */
+ *  capital inside a sentence at least twice, and of capitalised words that the
+ *  document never writes in lowercase (a product name that only opens
+ *  sentences). Pass them as glossary entries so a name that opens a sentence
+ *  is not read as a rare word. */
 export function properNames(texts: string[]): string[] {
-  const seen = new Map<string, number>();
-  for (const text of texts) for (const m of text.matchAll(/[a-z,;]\s+([A-Z][a-z]{4,})(?![\w-])/g)) seen.set(m[1].toLowerCase(), (seen.get(m[1].toLowerCase()) || 0) + 1);
-  return [...seen].filter(([, n]) => n >= 2).map(([w]) => w);
+  const seen = new Map<string, number>(), lower = new Set<string>(), capital = new Set<string>();
+  for (const text of texts) {
+    for (const m of text.matchAll(/[a-z,;]\s+([A-Z][a-z]{4,})(?![\w-])/g)) seen.set(m[1].toLowerCase(), (seen.get(m[1].toLowerCase()) || 0) + 1);
+    for (const m of text.matchAll(/\b[A-Za-z][a-z]{4,}\b/g)) (m[0] === m[0].toLowerCase() ? lower : capital).add(m[0].toLowerCase());
+  }
+  return [...new Set([...[...seen].filter(([, n]) => n >= 2).map(([w]) => w), ...[...capital].filter(w => !lower.has(w))])];
 }

@@ -1,7 +1,7 @@
 {
  "_about": {"title":"Papilot technical words","note":"Words that are rare in general English but ordinary in machine learning and systems papers, so the AI-trace rare-word check leaves them alone. Written by hand; add a word here when the check flags an ordinary field term. Inflections (s, es, ed, ing, ly, er, est) are matched by stemming and need no entry."},
  "words": [
-  "ablate", "ablation", "acyclic", "adamw", "addendum", "adjacency", "adjudicate", "adjudication", "adversarial", "adversarially", "adversary", "agentic",
+  "ablate", "ablation", "acyclic", "adamw", "adjacency", "adjudicate", "adjudication", "adversarial", "adversarially", "adversary", "agentic",
   "aggregated", "aggregation", "aggregator", "agnostic", "algorithmic", "algorithmically", "allocator", "allowlist", "analytically", "anaphora", "annealing", "annotate",
   "annotated", "annotation", "annotator", "anonymization", "anonymize", "anonymized", "append", "appendices", "argmax", "argmin", "artefact", "arxiv",
   "ascii", "assembler", "associative", "asymmetric", "asymmetry", "asymptotic", "asymptotically", "async", "asynchronous", "atomicity", "augment", "augmentation",
@@ -78,6 +78,6 @@
   "untrained", "untuned", "unweighted", "unzip", "uppercase", "uppercased", "upsample", "upsampling", "upscaling", "uptime", "upweight", "validator",
   "variadic", "variational", "vectorization", "vectorize", "vectorized", "verbatim", "verifiability", "verifiable", "verifier", "versioned", "versioning", "vertex",
   "vertices", "viewport", "virtualization", "wallclock", "warmup", "webhook", "whitelist", "whitespace", "wildcard", "wordpiece", "workflow", "workspace",
-  "worktree", "writable", "zeroshot"
+  "worktree", "writable", "zeroshot", "unmodified", "resize", "shortcut", "pessimistic", "underline", "checkable", "login", "rewrite"
  ]
 }

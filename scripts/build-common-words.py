@@ -2,7 +2,9 @@
 the AI-trace rare-word check compares against.
 
 Every lowercase alphabetic word whose wordfreq Zipf frequency is at least
-MIN_ZIPF, most frequent first, as one space-joined string.
+MIN_ZIPF, most frequent first, as one space-joined string. The first
+stem_count of them reach STEM_ZIPF: only those vouch for an inflected form
+(incur, at the threshold, does not make incurring common).
 
 Run: python scripts/build-common-words.py   (needs: pip install wordfreq)
 """
@@ -13,6 +15,7 @@ import wordfreq
 from importlib.metadata import version
 
 MIN_ZIPF = 3.3
+STEM_ZIPF = 3.4
 OUT = pathlib.Path(__file__).resolve().parent.parent / "src/web/focus/deai/common-words.json"
 
 words = []
@@ -31,6 +34,8 @@ data = {
     },
     "min_zipf": MIN_ZIPF,
     "count": len(words),
+    "stem_zipf": STEM_ZIPF,
+    "stem_count": sum(1 for w in words if wordfreq.zipf_frequency(w, "en") >= STEM_ZIPF),
     "words": " ".join(words),
 }
 OUT.write_text(json.dumps(data, ensure_ascii=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")

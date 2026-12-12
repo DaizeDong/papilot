@@ -56,11 +56,11 @@ The focus view's **AI 痕迹** toggle runs a rule-based check on every paragraph
 **Rare Words.** A word is reported when all of these hold:
 
 - It is at least five letters long, alphabetic and written in lowercase. A capitalised word inside a sentence is a name and is skipped; a word that opens a sentence is read in lowercase.
-- Neither the word nor a simple stem of it is on a list. The stem drops `s`, `es`, `ed`, `ing`, `ly`, `er` or `est`, then tries restoring a dropped `e`, undoing a doubled consonant and turning a final `i` back into `y`.
+- Neither the word nor a simple stem of it is on a list. The stem drops `s`, `es`, `ed`, `ing`, `ly`, `er` or `est`, then tries restoring a dropped `e`, undoing a doubled consonant and turning a final `i` back into `y`. A stem counts only when it is a clearly common word (Zipf frequency of at least 3.4), a technical word or a glossary word, so a base word at the threshold does not vouch for its rarer inflection: incur does not make incurring common.
 - The lists are `common-words.json` (English words with a Zipf frequency of at least 3.3 in [wordfreq](https://github.com/rspeer/wordfreq), written by `python scripts/build-common-words.py`), `technical-words.json` (words that are ordinary in ML and systems papers, such as tokenizer, ablation and runtime, kept by hand) and the glossary the caller passes.
 - A hyphenated compound is reported only when one of its parts is rare by the same test.
 
-The focus view passes as glossary the names used across the paper (words capitalised inside a sentence at least twice) and the words a paragraph writes as code (`\texttt`, `\verb`, backticks). When the check reports an ordinary field term, add it to `technical-words.json`; a term of one paper belongs in that paper's glossary.
+The focus view passes as glossary the names used across the paper (words capitalised inside a sentence at least twice, and capitalised words the paper never writes in lowercase) and the words a paragraph writes as code (`\texttt`, `\verb`, backticks). When the check reports an ordinary field term, add it to `technical-words.json`; a term of one paper belongs in that paper's glossary.
 
 A rare word is a weak signal. Each distinct word adds 0.5 to the paragraph's vocabulary weight and a paragraph's rare words together add at most 1.5, so they cannot dominate its score. The rest of the score is computed as `metrics.json` specifies.
 

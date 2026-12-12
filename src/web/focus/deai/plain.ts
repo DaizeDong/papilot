@@ -14,6 +14,8 @@ export function toPlain(latex: string, macros: Record<string, string> = {}): str
     .replace(/\\(?:label|url|footnote|footnotemark|footnotetext|vspace|hspace|index)\*?(?:\[[^\]]*\])?\{(?:[^{}]|\{[^{}]*\})*\}/g, '')
     .replace(/\\(?:paragraph|subparagraph)\*?\{((?:[^{}]|\{[^{}]*\})*)\}/g, '$1. ');
   for (let pass = 0; pass < 2; pass++) t = t.replace(/\\([A-Za-z]+)(\{\})?(?![A-Za-z])/g, (whole, name) => macros[name] !== undefined && !/\\/.test(macros[name]) ? macros[name] : whole);
+  // A link is its text, coloured text its body; other arguments stay separate words.
+  t = t.replace(/\\href\{[^{}]*\}/g, '').replace(/\\(?:textcolor|colorbox)(?:\[[^\]]*\])?\{[^{}]*\}/g, '').replace(/\}\{/g, '} {');
   for (let pass = 0; pass < 3; pass++) t = t.replace(KEEP_BODY, '$1');
   t = t.replace(/\\item\b/g, ' ').replace(/\\(?:begin|end)\{[^}]*\}/g, ' ')
     .replace(/---/g, '—').replace(/--/g, '–').replace(/``/g, '“').replace(/''/g, '”').replace(/`/g, '‘')
