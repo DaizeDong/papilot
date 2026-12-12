@@ -1,7 +1,7 @@
 import './style.css';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { renderLatex } from '../latex.ts';
-import { toPlain, toReadable, words } from '../deai/plain.ts';
+import { codeTerms, toPlain, toReadable, words } from '../deai/plain.ts';
 import { compare } from '../deai/fidelity.ts';
 import { useAnalyzer, FidelityNote, tone } from '../deai/panel.tsx';
 import { DEFAULT_STRATEGIES, passageFindings, type Comparison, type CraftRule, type Exemplar, type StyleData, type Strategy, type Variant } from './method.ts';
@@ -176,9 +176,9 @@ type Analyzer = NonNullable<ReturnType<typeof useAnalyzer>>;
 // A passage of several paragraphs scores as the word-weighted mean of its paragraphs.
 function scoreOf(analyzer: Analyzer | null, latex: string, macros: Record<string, string>) {
   if (!analyzer) return undefined;
-  const parts = latex.split(/\n\s*\n/).map(p => toPlain(p, macros)).filter(p => words(p).length >= 8);
+  const code = { glossary: codeTerms(latex) }, parts = latex.split(/\n\s*\n/).map(p => toPlain(p, macros)).filter(p => words(p).length >= 8);
   const n = parts.reduce((s, p) => s + words(p).length, 0);
-  return n ? Math.round(parts.reduce((s, p) => s + analyzer.analyze(p).score * words(p).length, 0) / n) : 0;
+  return n ? Math.round(parts.reduce((s, p) => s + analyzer.analyze(p, code).score * words(p).length, 0) / n) : 0;
 }
 
 export function CompareDialog({ open, onClose, list, current, setCurrent, macros, labels, data, agentName, onApply, onFuse, onAgain, onDiagnose }: {

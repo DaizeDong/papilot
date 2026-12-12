@@ -2,7 +2,7 @@ import 'katex/dist/katex.min.css';
 import './focus.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { loadSources, paragraphs, documentParagraphs, renderLatex, wordDiff, parseJson, type Paragraph } from './latex.ts';
-import { toPlain, toReadable } from './deai/plain.ts';
+import { codeTerms, toPlain, toReadable } from './deai/plain.ts';
 import { compare } from './deai/fidelity.ts';
 import { useAnalyzer, markSnippets, shown as shownHits, deaiInstructions, risky, Speak, ColdRead, DeaiHeader, DeaiRow, FidelityNote, type ValeAlert } from './deai/panel.tsx';
 import type { Analysis } from './deai/analyzer.ts';
@@ -175,7 +175,12 @@ export function FocusApp() {
   const baseline = useBaseline(projectId, main, baseRev, macros, api);
   const comparison = useMemo(() => baseRev && baseline && baseline.length ? align(baseline, paras) : null, [baseRev, baseline, paras]);
   const analyzer = useAnalyzer(deaiOn);
-  const analyses = useMemo<Record<string, Analysis>>(() => deaiOn && analyzer ? Object.fromEntries(paras.map(p => [p.key, analyzer.analyze(toPlain(p.src, macros))])) : {}, [deaiOn, analyzer, paras, macros]);
+  // Names used across the paper and words written as code are not rare words.
+  const analyses = useMemo<Record<string, Analysis>>(() => {
+    if (!deaiOn || !analyzer) return {};
+    const plains = paras.map(p => toPlain(p.src, macros)), names = analyzer.properNames(plains);
+    return Object.fromEntries(paras.map((p, i) => [p.key, analyzer.analyze(plains[i], { glossary: [...names, ...codeTerms(p.src)] })]));
+  }, [deaiOn, analyzer, paras, macros]);
   // Vale, when it is installed, checks every paragraph in one run.
   useEffect(() => {
     if (!deaiOn || !paras.length || !token) return;
@@ -654,7 +659,7 @@ function TaskPanel({ p, macros, labels, task, projectId, api, busy, onFollow, on
   // What the rewrite must not do, and how much AI trace it left.
   const fidelity = useMemo(() => revised?.text ? compare(p.src, revised.text) : null, [revised, p.src]);
   const analyzer = useAnalyzer(Boolean(revised?.text));
-  const scores = useMemo<[number, number] | undefined>(() => analyzer && revised?.text ? [analyzer.analyze(toPlain(p.src, macros)).score, analyzer.analyze(toPlain(revised.text, macros)).score] : undefined, [analyzer, revised, p.src, macros]);
+  const scores = useMemo<[number, number] | undefined>(() => analyzer && revised?.text ? [analyzer.analyze(toPlain(p.src, macros), { glossary: codeTerms(p.src) }).score, analyzer.analyze(toPlain(revised.text, macros), { glossary: codeTerms(revised.text) }).score] : undefined, [analyzer, revised, p.src, macros]);
   const apply = () => {
     if (fidelity && risky(fidelity) && !window.confirm(`保真核对发现${fidelity.numbersAdded.length ? `新增数字(${fidelity.numbersAdded.join('、')})` : ''}${fidelity.numbersAdded.length && fidelity.strengthUps.length ? '、' : ''}${fidelity.strengthUps.length ? '结论被加强' : ''}。确定仍要写入稿子吗?`)) return;
     onApply();

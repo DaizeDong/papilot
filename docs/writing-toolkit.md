@@ -8,7 +8,7 @@ The focus view checks a paper at five levels, from the largest unit to the small
 | `framework` | 框架 | What each section is for and what belongs where: mechanism in the method, every concrete setting in the setup, findings in the results, reference material in the appendix; section proportions by paper type; each subject and each number in one place; headings and floats. |
 | `paragraph` | 段落 | One point per paragraph, a first sentence that states it, a last sentence that lands it, transitions, length. |
 | `narration` | 叙述 | How sentences follow each other and at what altitude: given-to-new order, register (report, not engineering documentation or marketing), mechanism rather than inventory, numbers presented once and interpreted, and the narrative habits of generated text (contrast framing, staged reveals, signposting, summary closers). |
-| `wording` | 用词 | Word choice: one name per concept, plain verbs, calibrated hedges and boosters, "significant" only with a test, acronyms, spelling variety. The de-AI lexicon and rules in `src/web/focus/deai/` belong to this level and are referenced, not copied. |
+| `wording` | 用词 | Word choice: one name per concept, plain verbs, calibrated hedges and boosters, "significant" only with a test, acronyms, spelling variety. The de-AI lexicon, rules and rare-word check in `src/web/focus/deai/` ([ai-detection.md](ai-detection.md#ai-trace-check)) belong to this level and are referenced, not copied. |
 
 ## Altitude
 

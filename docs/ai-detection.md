@@ -42,6 +42,40 @@ The aggregate's overall score is the mean of the providers' overall scores. Each
 
 An API provider sends the passage to its vendor over HTTPS, and that vendor's retention policy applies. Turn a provider off in the panel to keep a passage away from that vendor. Local providers run in the sidecar on this machine, and the passage never leaves it. The models are downloaded from Hugging Face once, on first use.
 
+## AI-Trace Check
+
+The focus view's **AI 痕迹** toggle runs a rule-based check on every paragraph (`src/web/focus/deai/analyzer.ts`). It needs no model and no network. Each paragraph gets a score from 0 to 100 and a list of findings, each with a reason and a fix; the header shows the paper's mean and the most frequent findings. The enhancer below uses the same findings to pick sentences. The check reads the paragraph as plain text (`deai/plain.ts`), so math, citations, references, labels and URLs are not prose.
+
+| Finding | Data | What It Catches |
+| --- | --- | --- |
+| Lexicon term | `lexicon.json` | A word or phrase that models use far more often than people do (about 500 entries, each with a weight, a model family and a year). |
+| Sentence frame | `rules.json` | A regex rule on a sentence or a paragraph: "not X but Y", a participle tail, numbers piled into one sentence, and collocation rules. |
+| Rare word | `common-words.json`, `technical-words.json` | A word that is rare in general English and is not a field term, whether or not the lexicon lists it. |
+| Metric | `metrics.json` | A stylometric measure outside the human range: sentence-length spread, hedges, nominalizations and others. |
+
+**Rare Words.** A word is reported when all of these hold:
+
+- It is at least five letters long, alphabetic and written in lowercase. A capitalised word inside a sentence is a name and is skipped; a word that opens a sentence is read in lowercase.
+- Neither the word nor a simple stem of it is on a list. The stem drops `s`, `es`, `ed`, `ing`, `ly`, `er` or `est`, then tries restoring a dropped `e`, undoing a doubled consonant and turning a final `i` back into `y`.
+- The lists are `common-words.json` (English words with a Zipf frequency of at least 3.3 in [wordfreq](https://github.com/rspeer/wordfreq), written by `python scripts/build-common-words.py`), `technical-words.json` (words that are ordinary in ML and systems papers, such as tokenizer, ablation and runtime, kept by hand) and the glossary the caller passes.
+- A hyphenated compound is reported only when one of its parts is rare by the same test.
+
+The focus view passes as glossary the names used across the paper (words capitalised inside a sentence at least twice) and the words a paragraph writes as code (`\texttt`, `\verb`, backticks). When the check reports an ordinary field term, add it to `technical-words.json`; a term of one paper belongs in that paper's glossary.
+
+A rare word is a weak signal. Each distinct word adds 0.5 to the paragraph's vocabulary weight and a paragraph's rare words together add at most 1.5, so they cannot dominate its score. The rest of the score is computed as `metrics.json` specifies.
+
+**Collocation Rules.** A field term can be common and still be used on the wrong kind of noun. Rules with the id prefix `colloc-` catch this. `colloc-held-out-nondata` reports "held-out" followed within one word by agents, models, systems, judges, runs, median, pass rate, ranking or comparison: in papers people write, held-out describes data (a held-out set, split, task or example), and a group of agents is named plainly ("agents outside construction", "external agents").
+
+**Command Line.** `scripts/deai-scan.mts` runs the check on a whole file:
+
+```sh
+node --import tsx scripts/deai-scan.mts paper/main.tex --glossary glossary.json --out report.md
+```
+
+- **Input:** a `.tex` file, split into paragraphs as the focus view splits it (files it inputs included, from the abstract to `\appendix`), or a `.md` file. `--appendix` reads on to the end of the document. Listings and verbatim blocks are never read.
+- **`--glossary`:** a JSON file with the paper's own terms, either an array of names or an object whose keys are names (the format [detail polish](detail-polish.md) uses).
+- **Output:** the document score (the word-weighted mean of the paragraph scores), one line per finding as `line:col kind name snippet`, then the rare words and the lexicon terms with their counts, most frequent first. `--out` writes the same report as Markdown.
+
 ## Enhancer
 
 `POST /api/focus/:id/enhance` takes `{latex, macros?, providers?, rounds?, maxSentences?, threshold?, context?, model?}`. It works in rounds (three by default):

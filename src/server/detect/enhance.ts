@@ -13,7 +13,7 @@
  *  5. the anti-evasion guard passes (guard.ts).
  * It never tries to fool a detector with tricks; it only accepts edits a
  * careful author would make anyway. */
-import { sentences as split, toPlain, toReadable, words } from '../../web/focus/deai/plain.ts';
+import { codeTerms, sentences as split, toPlain, toReadable, words } from '../../web/focus/deai/plain.ts';
 import { analyze } from '../../web/focus/deai/analyzer.ts';
 import { compare, type Fidelity } from '../../web/focus/deai/fidelity.ts';
 import { newViolations } from '../../web/focus/style/levels.ts';
@@ -69,7 +69,7 @@ interface State { latex: string; units: Unit[]; plain: string; spans: Span[]; de
 async function measure(latex: string, opts: EnhanceOptions): Promise<State> {
   const list = units(latex), { text, spans } = plainOf(latex, list, opts.macros);
   const detection = await detect(text, opts.providers, spans, opts.signal);
-  return { latex, units: list, plain: text, spans, detection, deai: analyze(text).score };
+  return { latex, units: list, plain: text, spans, detection, deai: analyze(text, { glossary: codeTerms(latex) }).score };
 }
 
 /* Which sentences to rewrite. Each source gives a sentence a strength in
@@ -115,7 +115,7 @@ async function signals(state: State, opts: EnhanceOptions): Promise<Signals[]> {
     });
   }
   // AI-trace analyzer hits, placed by their offset in the passage text.
-  for (const h of analyze(state.plain).hits) {
+  for (const h of analyze(state.plain, { glossary: codeTerms(state.latex) }).hits) {
     if (!h.snippet) continue;
     const i = state.spans.findIndex(sp => h.start >= sp.start && h.start < sp.end);
     if (i >= 0) out[i].style.push(h.name_zh);
@@ -168,7 +168,7 @@ Return only JSON: {"rewrites":[{"id":<number>,"latex":"<the rewritten sentence>"
 
 function prompt(state: State, picked: { index: number; ai: number; signals?: Signals }[], feedback: Map<string, string[]>, fingerprint?: { model?: string; drivers: string[] }) {
   const numbered = state.units.map((u, i) => `[${i + 1}] ${u.latex}`).join('\n');
-  const hits = analyze(state.plain).hits.filter(h => h.snippet).slice(0, 8).map(h => `- ${h.name_zh}: "${h.snippet}"`).join('\n');
+  const hits = analyze(state.plain, { glossary: codeTerms(state.latex) }).hits.filter(h => h.snippet).slice(0, 8).map(h => `- ${h.name_zh}: "${h.snippet}"`).join('\n');
   const asks = picked.map(p => {
     const u = state.units[p.index], before = feedback.get(u.latex);
     return `[${p.index + 1}] (why picked: ${p.signals ? describe(p.signals) || 'combined signal' : `detector score ${p.ai.toFixed(2)}`})${before?.length ? `\n  An earlier rewrite of this sentence was rejected: ${before.join('; ')}` : ''}`;

@@ -70,3 +70,12 @@ export function sentences(text: string): Sentence[] {
 }
 
 export const words = (text: string) => text.match(/[A-Za-z][A-Za-z'’-]*|\d+(?:\.\d+)?%?/g) || [];
+
+/** Words written as code in the source (\texttt, \verb, \lstinline, \path, Markdown backticks):
+ *  identifiers and commands, which the rare-word check does not read as prose. */
+export function codeTerms(source: string): string[] {
+  const out = new Set<string>();
+  for (const m of source.matchAll(/\\(?:texttt|path|lstinline|code)\*?\{((?:[^{}]|\{[^{}]*\})*)\}|\\(?:verb|lstinline)\*?([|!+])(.*?)\2|`([^`\n]+)`/g))
+    for (const w of (m[1] ?? m[3] ?? m[4] ?? '').match(/[A-Za-z]+/g) || []) out.add(w.toLowerCase());
+  return [...out];
+}

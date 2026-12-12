@@ -1,19 +1,23 @@
-/* The AI-trace check for one paragraph: lexicon hits, sentence-frame rules
- * and stylometric metrics, combined into a 0-100 score as metrics.json
+/* The AI-trace check for one paragraph: lexicon hits, sentence-frame rules,
+ * rare words and stylometric metrics, combined into a 0-100 score as metrics.json
  * "score" specifies. A revision aid, not an authorship verdict. */
 import lexiconFile from './lexicon.json';
 import rulesFile from './rules.json';
 import metricsFile from './metrics.json';
 import { sentences, words, toPlain, type Sentence } from './plain.ts';
+import { rareWords, type Glossary } from './rare.ts';
 
 export { toPlain };
+export { properNames } from './rare.ts';
 
 interface LexEntry { term: string; kind: string; weight: number; family: string; year: number; source: string; note?: string; excess?: number }
 interface Rule { id: string; name_zh: string; pattern: string; scope: string; severity: number; family: string; year: number; why_zh: string; fix_zh: string; source: string; falsePositive?: string; maxPerParagraph?: number; maxPerSentence?: number }
 interface MetricSpec { id: string; name_zh: string; human_range: [number, number]; llm_direction: string; weight: number; why_zh: string; source: string }
 
-export interface Hit { ruleId?: string; term?: string; kind: 'lexicon' | 'rule' | 'metric'; name_zh: string; start: number; end: number; snippet: string; severity: number; weight: number; why_zh: string; fix_zh: string; source: string; note?: string }
+export interface Hit { ruleId?: string; term?: string; count?: number; kind: 'lexicon' | 'rule' | 'metric' | 'rare'; name_zh: string; start: number; end: number; snippet: string; severity: number; weight: number; why_zh: string; fix_zh: string; source: string; note?: string }
 export interface MetricValue { id: string; name_zh: string; value: number | null; human_range: [number, number]; direction: string; deviates: boolean; why_zh: string }
+/** `glossary` holds the paper's own names and code words, which the rare-word check leaves alone. */
+export interface AnalyzeOptions { glossary?: Glossary }
 export interface Analysis { score: number; confidence: number; words: number; sentences: number; hits: Hit[]; metrics: MetricValue[] }
 
 const recency = (year: number) => year >= 2025 ? 1 : year === 2024 ? 0.6 : 0.3;
@@ -138,7 +142,10 @@ const trimSnippet = (text: string, start: number, end: number) => {
   return { start: s, end: e, snippet: text.slice(s, e) };
 };
 
-export function analyze(text: string): Analysis {
+// A rare word weighs little, and a paragraph's rare words together at most RARE_CAP.
+const RARE_WEIGHT = 0.5, RARE_CAP = 1.5;
+
+export function analyze(text: string, opts: AnalyzeOptions = {}): Analysis {
   const sents = sentences(text), quotes = quoted(text);
   const inQuote = (start: number, end: number) => quotes.some(([a, b]) => start >= a && end <= b);
   const nW = words(text).length || 1, hits: Hit[] = [];
@@ -175,6 +182,16 @@ export function analyze(text: string): Analysis {
   lexical.sort((a, b) => (b.end - b.start) - (a.end - a.start) || b.weight - a.weight);
   let L = 0;
   for (const h of lexical) if (!hits.some(x => overlaps(x, h))) { hits.push(h); L += h.weight; }
+  // Rare words: one finding per distinct word, outside the spans already reported.
+  const taken = hits.slice();
+  let rare = 0;
+  for (const w of rareWords(text, opts.glossary, (start, end) => inQuote(start, end) || taken.some(x => overlaps(x, { start, end })))) {
+    const weight = rare + RARE_WEIGHT <= RARE_CAP ? RARE_WEIGHT : 0;
+    rare += weight;
+    hits.push({ ruleId: 'rare-word', term: w.word, count: w.count, kind: 'rare', name_zh: '生僻词', start: w.start, end: w.end, snippet: text.slice(w.start, w.end), severity: 1, weight, source: 'https://github.com/rspeer/wordfreq',
+      why_zh: `“${w.word}” 在一般英语里很少见,也不是本领域的常用术语${w.count > 1 ? `(本段 ${w.count} 处)` : ''};人写的论文很少用,AI 却爱用这类词。`, fix_zh: '换成常见词,或用几个普通的词把意思说出来;确属论文自己的术语就加进术语表。' });
+  }
+  L += rare;
   L = Math.min((L * 100 / nW) / 3, 2);
   R = Math.min(R / 3, 2);
   // Metrics: comma density overlaps participles and triads, so the three count as one.

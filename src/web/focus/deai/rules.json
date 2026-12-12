@@ -2078,6 +2078,21 @@
    "source": "https://resources.cochrane.org/style-manual/numbers-statistics-and-units/statistical-and-mathematical-presentation",
    "example_hit": "The effect is -1.3 points [-3.5, 0.9] on held-out tasks.",
    "example_miss": "The effect is within noise on held-out tasks (Table 4)."
+  },
+  {
+   "id": "colloc-held-out-nondata",
+   "name_zh": "held-out 修饰非数据名词",
+   "pattern": "\\bheld[- ]out\\s+(?:(?!(?:sets?|splits?|data|tasks?|examples?|samples?|instances?|problems?|test|validation|evaluation|benchmarks?|subsets?|portions?|partitions?|folds?|and|or|from)\\b)[a-z][\\w-]*\\s+)?(?:agents?|models?|systems?|judges?|runs?|median|pass\\s+rates?|rankings?|comparisons?)\\b",
+   "scope": "sentence",
+   "severity": 2,
+   "family": "academic",
+   "year": 2026,
+   "why_zh": "held-out 在人写的论文里修饰数据:留出不参与训练或调参的集合、划分、任务、样例(held-out set、held-out tasks)。用它修饰模型、智能体、评审、运行或某个统计量,是把术语搬到了不该搭配的名词上,读者几乎没在别处见过这种说法。",
+   "fix_zh": "直接说这组对象是谁、为什么被排除在外,如 agents outside construction、external agents、models not used to build the benchmark;统计量则写成 the median over those agents。",
+   "source": "https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets",
+   "falsePositive": "Papers on model selection or ensembling that really hold a model out of a pool (leave-one-model-out); a data noun between held-out and the head noun (held-out task runs) is not matched.",
+   "example_hit": "The held-out agents solve fewer tasks, and the held-out median drops by four points.",
+   "example_miss": "Agents outside construction solve fewer of the held-out tasks."
   }
  ]
 }
