@@ -495,6 +495,7 @@ export function FocusApp() {
           { label: '打开本地论文文件夹', title: '选一个 LaTeX 文件夹,加入论文列表', onSelect: () => void addPaper() },
           { label: '查看之前的改写版本', title: comparisons.length ? '打开最近几次改写生成的版本对比' : '还没有改写过', disabled: !comparisons.length, onSelect: () => setDialog('compare') },
           { label: '人工自查清单', title: '四件只有人能做的检查', onSelect: () => setDialog('coldread') },
+          { label: '修改审阅', title: '整篇稿子按阶段标出每处修改,逐条看原因和改前改后', href: '/?view=revisions' },
           { label: '打开经典界面', title: '去 Papilot 原来的任务、PDF 批注和 Git 界面', href: '/?classic=1' },
         ]}/>
       </div>

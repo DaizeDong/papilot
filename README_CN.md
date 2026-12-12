@@ -2,7 +2,7 @@
 
 <img src="docs/assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="docs/assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**面向科研论文的 AI LaTeX 编辑器**
 
-<p>在 PDF 上批注，再对照排版后的页面审阅 AI 助手的修改。这个分支新增了<a href="docs/writing-process.md">写作流程</a>（先读范文、从后往前读、模拟第一次读的读者）和<a href="docs/writing-toolkit.md">写作体检工具</a>，可检查论文的核心论点、结构和措辞。</p>
+<p>在 PDF 上批注，再对照排版后的页面审阅 AI 助手的修改。这个分支新增了<a href="docs/writing-process.md">写作流程</a>（先读范文、从后往前读、模拟第一次读的读者）、<a href="docs/writing-toolkit.md">写作体检工具</a>（检查论文的核心论点、结构和措辞）和<a href="docs/revision-review.md">修改审阅</a>页面：在全文里按阶段标出一轮修改的每一处，附原因、逐词对比，可逐条接受或拒绝。</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">在线演示</a>&emsp;<a href="#get-started">快速上手</a>&emsp;<a href="#agents">智能体</a>&emsp;<a href="#how-it-works">工作原理</a>
 

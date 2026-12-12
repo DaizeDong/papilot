@@ -2,7 +2,7 @@
 
 <img src="docs/assets/wordmark.svg#gh-light-mode-only" width="220" height="69" alt="Papilot"><img src="docs/assets/wordmark-dark.svg#gh-dark-mode-only" width="220" height="69" alt="Papilot"><br>**AI LaTeX Editor for Research Papers**
 
-<p>Annotate your PDF and review your agent’s edits on the typeset page. This fork adds a <a href="docs/writing-process.md">writing process</a> (exemplar study, backward read, first-time readers), a <a href="docs/writing-toolkit.md">writing toolkit</a> that checks the paper’s central claim, structure and wording, and a <a href="docs/detail-polish.md">detail-polish pass</a> that checks and fixes typesetting details such as color words, table markers, dashes and heading case.</p>
+<p>Annotate your PDF and review your agent’s edits on the typeset page. This fork adds a <a href="docs/writing-process.md">writing process</a> (exemplar study, backward read, first-time readers), a <a href="docs/writing-toolkit.md">writing toolkit</a> that checks the paper’s central claim, structure and wording, a <a href="docs/detail-polish.md">detail-polish pass</a> that checks and fixes typesetting details such as color words, table markers, dashes and heading case, and a <a href="docs/revision-review.md">revision review</a> page that marks every change of a revision in the full text by stage, with its reason, a word diff and accept or reject.</p>
 
 <a href="https://papilot.ai"><b>papilot.ai</b></a>&emsp;<a href="https://papilot.ai/demo">Online Demo</a>&emsp;<a href="#get-started">Get Started</a>&emsp;<a href="#agents">Agents</a>&emsp;<a href="#how-it-works">How It Works</a>
 
